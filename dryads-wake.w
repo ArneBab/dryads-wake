@@ -80,5 +80,5 @@ define : final-action? args
 
 define : main args
     when : not : final-action? args
-         pretty-print args
+         prologue
 
