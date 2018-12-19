@@ -29,9 +29,9 @@ define version "0.0.0 just-do-it"
 
 
 define : prologue
-    Enter : Old One
+    Enter : Old One :role narrator
     
-    Old One
+    Old One :eerie
         When the world was young
         lived in the trees
         a dryad from

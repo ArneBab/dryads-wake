@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # -*- wisp -*-
-guile -L $(dirname $(dirname $(realpath "$0"))) -c '(import (language wisp spec))'
-exec -a "$0" guile -L $(dirname $(dirname $(realpath "$0"))) --language=wisp -x .w -e '(enter)' -c '' "$@"
+guile -L $(dirname $(realpath "$0")) -c '(import (language wisp spec))'
+exec -a "$0" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(enter)' -c '' "$@"
 ; !#
 
 define-module : enter
@@ -11,11 +11,7 @@ use-modules : ice-9 optargs
               srfi srfi-1
               system syntax
               ice-9 rdelim
-
-;; FIXME: This version currently does not allow using the same first
-;; name several times. It will need a more refined macro generator
-;; which first gathers all the necessary definitions and then builds
-;; them.
+              ice-9 pretty-print
 
 define introduced-names '()
 
@@ -141,18 +137,46 @@ define-syntax say-words
               #` begin
                  newline
 
+define : clean-name nameparts
+    let loop : (name nameparts) (pure-name '())
+        cond
+            : null? name
+              reverse! pure-name
+            : pair? : first name
+              loop (cdr name) pure-name
+            : string-prefix? ":" : symbol->string : first name
+              loop (cdr name) pure-name
+            else
+              loop (cdr name) (cons (first name) pure-name)
+
+define : clean-name-definition nameparts
+    let loop : (name nameparts) (pure-name '())
+        cond
+            : null? name
+              reverse! pure-name
+            : pair? : first name
+              loop (cdr name) pure-name
+            : string-prefix? ":" : symbol->string : first name
+              when {(length name) < 2}
+                error 
+                  format #f "Name ~A contains keyword without value ~A"
+                    . nameparts : first name
+              loop (cdr (cdr name)) pure-name
+            else
+              loop (cdr name) (cons (first name) pure-name)
+
 
 define : say-name nameparts
        let 
          ;; symbols starting with : are not treated as part of the
          ;; name. They can be used as actor instructions
-         : pure-name : remove (lambda (x) (string-prefix? ":" (symbol->string x))) : remove pair? nameparts
+         : pure-name : clean-name nameparts
          if : not : member pure-name introduced-names
               error 
                 format #f "Tried to use ~A who did not Enter. Introduced names: ~A" 
                   . pure-name introduced-names
-       format #t "~A\n"
-         string-join : map symbol->string nameparts
+         format #t "~A\n"
+           string-join : map symbol->string pure-name
 
 
 define-syntax say
@@ -207,6 +231,9 @@ define-syntax Speak-indirect
               #` Speak (((name ...))) lines ...
 
 
+define : introduce! nameparts
+    set! introduced-names : cons (clean-name-definition nameparts) introduced-names
+
 define-syntax Enter
  lambda (x)
   syntax-case x ()
@@ -225,16 +252,16 @@ define-syntax Enter
            : _ more ... symbol :::
              #' Speak (((name more ...))) symbol :::
            : _ symbols :::
-               ; this does not correctly make the second name part of
-               ; the name, preventing differentiation between name and
-               ; modifier
+               ; TODO: this does not correctly make the second name
+               ; part of the name, preventing differentiation between
+               ; name and modifier
                #` Speak-indirect (((name symbols :::)))
        ;; process the rest of the names
        Enter b ...
        ;; record that the name was introduced. I do not see a way to do
        ;; this directly in the compiler, therefore it is checked later
        ;; during runtime.
-       set! introduced-names : cons '(name more ...) introduced-names
+       introduce! '(name more ...)
        ;; add debug output, must be added it here, not in front
        ; write 
        ;   quote : list Enter (name more ...) b ...
@@ -243,7 +270,7 @@ define-syntax Enter
      ; existing binding: Just allow using this.
      #' begin
         Enter b ...
-        set! introduced-names : cons '(name more ...) introduced-names
+        introduce! '(name more ...)
    : _ b ...
      #' begin #t
 
