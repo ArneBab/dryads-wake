@@ -10,7 +10,7 @@ else
 fi;
 ; !#
 
-;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file)
+;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 
 define-module : dryads-wake
     . #:export : main
@@ -49,6 +49,9 @@ define : prologue
         her spirit wakes,
         no longer good.
         The seas are close again.    
+
+
+
 
 
 define : help args
