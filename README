@@ -5,4 +5,4 @@ Play with
 
     ./dryads-wake.w
 
-Requires Guile 2.2 or later.
+Requires [Guile 2.2 or later](http://gnu.org/s/guile).
