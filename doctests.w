@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # -*- wisp -*-
-guile -L $(dirname $(dirname $(realpath "$0"))) -c '(import (language wisp spec))'
-exec -a "$0" guile -L $(dirname $(dirname $(realpath "$0"))) --language=wisp -x .w -e '(doctests)' -c '' "$@"
+guile -L $(dirname $(realpath "$0")) -c '(import (language wisp spec))'
+exec -a "$0" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(doctests)' -c '' "$@"
 ; !#
 
 ;;; doctests --- simple testing by adding procedure-properties with tests.
