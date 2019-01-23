@@ -155,6 +155,20 @@ define : clean-name nameparts
             else
               loop (cdr name) (cons (first name) pure-name)
 
+define : described-name nameparts
+    define black : string->symbol : assoc-ref colortable 'black
+    define default : string->symbol : assoc-ref colortable #f
+    let loop : (name nameparts) (pure-name '())
+        cond
+            : null? name
+              reverse! pure-name
+            : pair? : first name
+              loop (cdr name) pure-name
+            : string-prefix? ":" : symbol->string : first name
+              loop (cdr name) (append (list default (first name) black) pure-name)
+            else
+              loop (cdr name) (cons (first name) pure-name)
+
 define : clean-name-definition nameparts
     let loop : (name nameparts) (pure-name '())
         cond
@@ -177,12 +191,13 @@ define : say-name nameparts
          ;; symbols starting with : are not treated as part of the
          ;; name. They can be used as actor instructions
          : pure-name : clean-name nameparts
+           described-name : described-name nameparts
          if : not : member pure-name introduced-names
               error 
                 format #f "Tried to use ~A who did not Enter. Introduced names: ~A" 
                   . pure-name introduced-names
          format #t "~A\n"
-           string-join : map symbol->string pure-name
+           string-join : map symbol->string described-name
 
 
 define-syntax say
