@@ -5,7 +5,12 @@ exec -a "$0" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(ent
 ; !#
 
 define-module : enter
-    . #:export : introduced-names ->string show colortable color say-words say-name say Speak Speak-indirect Enter Scene main
+    . #:export
+    introduced-names ->string list->textline 
+        . show colortable color 
+        . say-words say-name say ask Speak Speak-indirect Ask
+        . Enter Scene 
+        . main 
 
 use-modules : ice-9 optargs
               srfi srfi-1
@@ -287,6 +292,41 @@ define-syntax Scene
              define-module (scene thisscene)
              import c
              . #t
+
+define : list->textline L
+         string-join : map ->string L
+                     . " "
+
+define : choose choices
+    let
+        : questions : map list->textline : map first choices
+        say-words
+           : ,(let ((counter 0))
+               (string-join
+                 (map (λ (x)
+                       (set! counter (+ 1 counter))
+                       (string-append (number->string counter) "  " x)) questions) "\n  "))
+    let*
+      : choice : list-ref choices (- (string->number (format #f "~a" (peek-char))) 1)
+        answer : car choice
+        consequences : cdr choice
+      drain-input (current-input-port)
+      say-words
+        : ,@answer
+      map : λ (x) : say-words : : ,@x
+          . consequences
+      
+define-syntax-rule : Choose . choices
+    ##
+        example
+            Choose
+                : to the trees
+                  ,(color 'red) NO ,(color #f)
+                : to the stones
+                  Yes
+                  There
+    . "ask questions, apply consequences"
+    choose : quasiquote choices
 
 
 define : main args
