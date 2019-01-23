@@ -83,7 +83,7 @@ define : first-encounter
         It took long enough. 
 
     Juli Fin
-        And it is moist for sure
+        And it is moist for sure.
 
     Melter Lark
         I will dry it out
