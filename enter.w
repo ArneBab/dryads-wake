@@ -353,7 +353,7 @@ define-syntax Respond1
       : _ ((question consequences ...) choices ...)
         #` begin
            respond `(consequences ...)
-      : _ (choices ...) ;; TODO: ask again
+      : _ (choices ...)
         #` begin #f
 
 define-syntax Respond2
@@ -401,7 +401,7 @@ define-syntax-rule : Choose . choices
    . "ask questions, apply consequences"
    let loop : ;; FIXME: invalid replies result in asking twice
        define resp : string->number : Ask choices
-       or 
+       or
          cond
            : equal? resp 1
              Respond1 choices

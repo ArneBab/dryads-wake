@@ -95,12 +95,53 @@ define : first-encounter
         in my home?
     
     Choose
-        : explain
-          (explain-your-home)
+        : explain ;; TODO: this currently asks twice if given only one question
+          ,(explain-your-home)
+        : fast-talk
+          ,(fast-talk-the-dryad)
           
+
+define : fast-talk-the-dryad
+    Enter : Juli Fin :profile juli
+            Old One :role narrator
+    
+    Juli Fin
+        We’ve bought this house.
+        It will be full of light and heat,
+        you’ll be happier in the woods.
+
+    let : : succeeded : check 12 9 3 ;; TODO: use profile values, increase used skills
+      cond 
+        succeeded
+           Old One
+               ,(color 'green) You succeeded. ,(color #f)
+           the-groove-lives
+        else
+           Old One
+               ,(color 'red) You failed. ,(color #f)
+           haunted-house
+
+
+define : the-groove-lives
+    Enter : Rooted Breeze :profile dryad
+    Rooted Breeze
+        I will move into the floor,
+        bring the plank into the forest
+        and I will leave you be.
+        ;; TODO: store state
+    . ""
+
+define : haunted-house
+    Enter : Rooted Breeze :profile dryad
+    Rooted Breeze
+        No fire will take hold in this house,
+        and it is you and your people who will leave!
+        ;; TODO: store state
+    . ""
     
 define : explain-your-home
     Enter : Juli Fin :profile juli
+            Old One :role narrator
     
     Juli Fin
         Who are you?
@@ -108,9 +149,16 @@ define : explain-your-home
         We mean you no harm.
         Tell us what you need so we can live together in peace.
     
-    if : check 12 9 3
-         kindred-house-dryad
-         fight-the-dryad
+    let : : succeeded : check 12 9 3 ;; TODO: use profile values, increase used skills
+      cond 
+        succeeded
+           Old One
+               ,(color 'green) You managed to convince Rooted Breeze. ,(color #f)
+           kindred-house-dryad
+        else
+           Old One
+               ,(color 'red) You failed to convince Rooted Breeze. You will have to fight. ,(color #f)
+           fight-the-dryad
 
 define : kindred-house-dryad
     Enter : Rooted Breeze :profile dryad
@@ -120,8 +168,9 @@ define : kindred-house-dryad
         I need water at my core.
         Build clean water in the back,
         and I will protect your home.
-        ,(color 'red) Rooted Breeze becomes your kindred house dryad ,(color #f)
+        ,(color 'green) Rooted Breeze becomes your kindred house dryad ,(color #f)
         ;; TODO: store state
+    . ""
 
 define : fight-the-dryad
     Enter : Rooted Breeze :profile dryad
@@ -137,6 +186,7 @@ define : fight-the-dryad
              You are mine now, and you will pay! 
              ,(color 'red) Takes Melter into the woods ,(color #f)
              ;; TODO: store state
+    . ""
 
 
 define : help args
@@ -147,7 +197,7 @@ define : help args
 define %this-module : current-module
 define : test
   doctests-testmod %this-module
-  explain-your-home
+  first-encounter
 
 define : final-action? args
    if {(length args) > 1}
