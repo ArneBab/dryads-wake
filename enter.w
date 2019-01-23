@@ -330,18 +330,12 @@ define-syntax QuoteFirsts
     syntax-case x (7c227022-d695-4485-834c-6d41ceabda4f)
       : _ () 7c227022-d695-4485-834c-6d41ceabda4f firsts ...
         #` begin
-           write '(1 firsts ...)
-           newline
            quote (firsts ...)
       : _ ((firstfirst firstrest ...) rest ...) 7c227022-d695-4485-834c-6d41ceabda4f firsts ...
         #` begin
-           write '(2 (rest ...) 7c227022-d695-4485-834c-6d41ceabda4f firstfirst firsts ...)
-           newline
-           QuoteFirsts (rest ...) 7c227022-d695-4485-834c-6d41ceabda4f firstfirst firsts ...
+           QuoteFirsts (rest ...) 7c227022-d695-4485-834c-6d41ceabda4f firsts ... firstfirst
       : _ ((firstfirst firstrest ...) rest ...)
         #` begin
-           write '(3 ((firstfirst firstrest ...) rest ...) 7c227022-d695-4485-834c-6d41ceabda4f)
-           newline
            QuoteFirsts ((firstfirst firstrest ...) rest ...) 7c227022-d695-4485-834c-6d41ceabda4f
 
 define-syntax Ask
@@ -349,10 +343,6 @@ define-syntax Ask
     syntax-case x ()
       : _ (choices ...)
         #` begin
-           write '(choices ...)
-           newline
-           write '(,(QuoteFirsts (choices ...)))
-           newline
            ask (QuoteFirsts (choices ...))
 
 define-syntax Respond
