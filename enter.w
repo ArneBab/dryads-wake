@@ -10,7 +10,7 @@ define-module : enter
         . show colortable color 
         . say-words say-name say Speak Speak-indirect
         . Choose ask respond
-        . Enter Scene 
+        . Enter Scene
         . main 
 
 use-modules : ice-9 optargs
@@ -354,7 +354,7 @@ define-syntax Respond1
         #` begin
            respond `(consequences ...)
       : _ (choices ...) ;; TODO: ask again
-        #` error "~a" '(choices ...)
+        #` begin #f
 
 define-syntax Respond2
   lambda (x)
@@ -363,7 +363,7 @@ define-syntax Respond2
         #` begin
            Respond1 (choices ...)
       : _ (choices ...)
-        #` error "~a" '(choices ...)
+        #` begin #f
 
 define-syntax Respond3
   lambda (x)
@@ -371,7 +371,7 @@ define-syntax Respond3
       : _ (a b choices ...)
         #` Respond1 (choices ...)
       : _ (choices ...)
-        #` error "~a" '(choices ...)
+        #` begin #f
 
 define-syntax Respond4
   lambda (x)
@@ -379,7 +379,7 @@ define-syntax Respond4
       : _ (a b c choices ...)
         #` Respond1 (choices ...)
       : _ (choices ...)
-        #` error "~a" '(choices ...)
+        #` begin #f
 
 define-syntax Respond5
   lambda (x)
@@ -387,7 +387,7 @@ define-syntax Respond5
       : _ (a b c d choices ...)
         #` Respond1 (choices ...)
       : _ (choices ...)
-        #` error "~a" '(choices ...)
+        #` begin #f
 
 define-syntax Respond6
   lambda (x)
@@ -395,28 +395,30 @@ define-syntax Respond6
       : _ (a b c d e choices ...)
         #` Respond1 (choices ...)
       : _ (choices ...)
-        #` error "~a" '(choices ...)
+        #` begin #f
 
 define-syntax-rule : Choose . choices
-    . "ask questions, apply consequences"
-    let
-       : resp : string->number : Ask choices
-       cond
-         : equal? resp 1
-           Respond1 choices
-         : equal? resp 2
-           Respond2 choices
-         : equal? resp 3
-           Respond3 choices
-         : equal? resp 4
-           Respond4 choices
-         : equal? resp 5
-           Respond5 choices
-         : equal? resp 6
-           Respond6 choices
-         else
-             write 'choices
-             newline
+   . "ask questions, apply consequences"
+   let loop : ;; FIXME: invalid replies result in asking twice
+       define resp : string->number : Ask choices
+       or 
+         cond
+           : equal? resp 1
+             Respond1 choices
+           : equal? resp 2
+             Respond2 choices
+           : equal? resp 3
+             Respond3 choices
+           : equal? resp 4
+             Respond4 choices
+           : equal? resp 5
+             Respond5 choices
+           : equal? resp 6
+             Respond6 choices
+           else
+             . #f
+         loop
+  
 
 define : main args
   Enter : First Witch
