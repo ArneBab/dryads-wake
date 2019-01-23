@@ -337,6 +337,8 @@ define-syntax QuoteFirsts
       : _ ((firstfirst firstrest ...) rest ...)
         #` begin
            QuoteFirsts ((firstfirst firstrest ...) rest ...) 7c227022-d695-4485-834c-6d41ceabda4f
+      : _ ()
+        #` #f
 
 define-syntax Ask
   lambda (x)
@@ -345,24 +347,76 @@ define-syntax Ask
         #` begin
            ask (QuoteFirsts (choices ...))
 
-define-syntax Respond
+define-syntax Respond1
   lambda (x)
-    syntax-case x (a b c)
-      : _ a ((question consequences ...) choices ...)
+    syntax-case x ()
+      : _ ((question consequences ...) choices ...)
         #` begin
            respond `(consequences ...)
-      : _ b (choice choices ...)
+      : _ (choices ...) ;; TODO: ask again
+        #` error "~a" '(choices ...)
+
+define-syntax Respond2
+  lambda (x)
+    syntax-case x ()
+      : _ (choice choices ...)
         #` begin
-           Respond 1 (choices ...)
-      : _ resp (choice choices ...)
-        #` begin
-           Respond a (choices ...)
+           Respond1 (choices ...)
+      : _ (choices ...)
+        #` error "~a" '(choices ...)
+
+define-syntax Respond3
+  lambda (x)
+    syntax-case x ()
+      : _ (a b choices ...)
+        #` Respond1 (choices ...)
+      : _ (choices ...)
+        #` error "~a" '(choices ...)
+
+define-syntax Respond4
+  lambda (x)
+    syntax-case x ()
+      : _ (a b c choices ...)
+        #` Respond1 (choices ...)
+      : _ (choices ...)
+        #` error "~a" '(choices ...)
+
+define-syntax Respond5
+  lambda (x)
+    syntax-case x ()
+      : _ (a b c d choices ...)
+        #` Respond1 (choices ...)
+      : _ (choices ...)
+        #` error "~a" '(choices ...)
+
+define-syntax Respond6
+  lambda (x)
+    syntax-case x ()
+      : _ (a b c d e choices ...)
+        #` Respond1 (choices ...)
+      : _ (choices ...)
+        #` error "~a" '(choices ...)
 
 define-syntax-rule : Choose . choices
     . "ask questions, apply consequences"
     let
-       : resp : string->symbol : Ask choices
-       Respond resp choices
+       : resp : string->number : Ask choices
+       cond
+         : equal? resp 1
+           Respond1 choices
+         : equal? resp 2
+           Respond2 choices
+         : equal? resp 3
+           Respond3 choices
+         : equal? resp 4
+           Respond4 choices
+         : equal? resp 5
+           Respond5 choices
+         : equal? resp 6
+           Respond6 choices
+         else
+             write 'choices
+             newline
 
 define : main args
   Enter : First Witch
