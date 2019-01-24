@@ -1,5 +1,26 @@
 #!/usr/bin/env bash
 # -*- wisp -*-
+# enter.w --- support for writing the storypart of games with wisp
+
+# Copyright (C) 2019 Arne Babenhauserheide <babenhauserheide@dev113>
+
+# Author: Arne Babenhauserheide <babenhauserheide@dev113>
+
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 3 of the License, or (at your option) any later version.
+
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library. If not, see
+# <http://www.gnu.org/licenses/>.
+
+
 guile -L $(dirname $(realpath "$0")) -c '(import (language wisp spec))'
 exec -a "$0" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(enter)' -c '' "$@"
 ; !#
