@@ -343,14 +343,14 @@ define : ask choices
                 : to the stones
                   Yes
                   There
-    let
-        : questions : map list->textline choices
-        say-words
-           : ,(let ((counter 0))
-               (string-join
-                 (map (λ (x)
-                       (set! counter (+ 1 counter))
-                       (string-append (number->string counter) "  " x)) questions) "\n  "))
+    define questions : map list->textline choices
+    drain-input (current-input-port)
+    say-words
+       : ,(let ((counter 0))
+           (string-join
+             (map (λ (x)
+                   (set! counter (+ 1 counter))
+                   (string-append (number->string counter) "  " x)) questions) "\n  "))
     let*
       : input (format #f "~a" (peek-char))
       drain-input (current-input-port)
