@@ -344,7 +344,6 @@ define : ask choices
                   Yes
                   There
     define questions : map list->textline choices
-    drain-input (current-input-port)
     say-words
        : ,(let ((counter 0))
            (string-join
@@ -353,7 +352,10 @@ define : ask choices
                    (string-append (number->string counter) "  " x)) questions) "\n  "))
     let*
       : input (format #f "~a" (peek-char))
-      drain-input (current-input-port)
+      ;; drain all user input, most importantly the linebreak after the answer
+      while : char-ready? (current-input-port)
+          read-char (current-input-port)
+      pretty-print : list input
       . input
       
 define : respond consequences
