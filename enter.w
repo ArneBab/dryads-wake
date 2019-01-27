@@ -355,7 +355,6 @@ define : ask choices
       ;; drain all user input, most importantly the linebreak after the answer
       while : char-ready? (current-input-port)
           read-char (current-input-port)
-      pretty-print : list input
       . input
       
 define : respond consequences
