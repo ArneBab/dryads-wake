@@ -86,7 +86,7 @@ define : first-encounter
         And it is moist for sure.
 
     Melter Lark
-        I will dry it out
+        I will dry it out.
 
     Rooted Breeze :eerie
         My slumber breaks
