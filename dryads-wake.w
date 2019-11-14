@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # -*- wisp -*-
-guile -L $(dirname $(realpath "$0")) -c '(import (language wisp spec))' >/dev/null 2>&1
+if ! guile --language=wisp -c '' 2>/dev/null; then
+    guile -L $(dirname $(realpath "$0")) -c '(import (language wisp spec))' >/dev/null 2>&1
+fi
 PROG="$0"
 if [[ "$1" == "-i" ]]; then
     shift
