@@ -6,7 +6,7 @@ if [[ "$1" == "-i" ]]; then
     shift
     exec -a "${PROG}" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -- "${@}"
 else
-    exec -a "${PROG}" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}"
+    exec -a "${PROG}" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}" 2>/dev/null
 fi;
 ; !#
 
@@ -57,7 +57,7 @@ define : not-implemented-yet
     
     Old One
         not implemented yet
-        ,(welcome-screen)
+        ,(begin (welcome-screen) "")
         
 
 define : welcome-menu
@@ -67,7 +67,7 @@ define : welcome-menu
           ;; ,(begin (prologue) "")
           ,(begin (first-encounter) "")
         : load game
-          ,(not-implemented-yet)
+          ,(begin (not-implemented-yet) "")
         : show prologue
           ,(begin (prologue) (welcome-screen) "")
         : exit
