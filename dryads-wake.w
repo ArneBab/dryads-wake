@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # -*- wisp -*-
-guile -L $(dirname $(realpath "$0")) -c '(import (language wisp spec))'
+guile -L $(dirname $(realpath "$0")) -c '(import (language wisp spec))' >/dev/null 2>&1
 PROG="$0"
 if [[ "$1" == "-i" ]]; then
     shift
@@ -52,6 +52,28 @@ define : prologue
         The seas are close again.    
 
 
+define : not-implemented-yet
+    Enter : Old One :role narrator
+    
+    Old One
+        not implemented yet
+        ,(welcome-screen)
+        
+
+define : welcome-menu
+    Choose ;; TODO: commands in selections are executed back to front,
+           ;; so there can be only one useful command OR text
+        : new game
+          ;; ,(begin (prologue) "")
+          ,(begin (first-encounter) "")
+        : load game
+          ,(not-implemented-yet)
+        : show prologue
+          ,(begin (prologue) (welcome-screen) "")
+        : exit
+          also not implemented yet, but exiting anyway
+
+
 define : welcome-screen
     Enter : Old One :role narrator
     
@@ -59,16 +81,7 @@ define : welcome-screen
         I am your companion in this story.
         Where do you want to go?
 
-    Choose
-        : new game
-          ;; ,(begin (prologue) "")
-          ,(begin (first-encounter) "")
-        : load game
-          not implemented yet
-        : show prologue
-          ,(begin (prologue) (welcome-screen) "")
-        : exit
-          also not implemented yet
+    welcome-menu
 
 
 define : first-encounter
