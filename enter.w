@@ -76,12 +76,11 @@ define colortable
     `
       #f . "\x1b[0m"
       black . "\x1b[1;30m"
-      red . "\x1b[1;31m"
-      green . "\x1b[1;32m"
-      yellow . "\x1b[1;33m"
       blue . "\x1b[1;34m"
+      yellow . "\x1b[1;33m"
       magenta . "\x1b[1;35m"
       cyan . "\x1b[1;36m"
+      green . "\x1b[1;32m"
       white . "\x1b[1;37m"
       
 
@@ -170,8 +169,7 @@ define-syntax say-words
             : _ (() lines ...) ; finished showing the line, show the next one
               #` say-words (lines ...)
             : _ (lines ...)
-              #` begin
-                 newline
+              #` begin #f
 
 define : clean-name nameparts
     let loop : (name nameparts) (pure-name '())
@@ -226,7 +224,7 @@ define : say-name nameparts
               error 
                 format #f "Tried to use ~A who did not Enter. Introduced names: ~A" 
                   . pure-name introduced-names
-         format #t "~A\n"
+         format #t "\n~A\n"
            string-join : map symbol->string described-name
 
 
@@ -358,7 +356,12 @@ define : ask choices
            (string-join
              (map (λ (x)
                    (set! counter (+ 1 counter))
-                   (string-append (number->string counter) "  " x)) questions) "\n  "))
+                   (string-append 
+                       (cdr (list-ref colortable (+ 1 counter)))
+                       (number->string counter)
+                       (cdr (list-ref colortable 0))
+                       "  "
+                       x)) questions) "\n  "))
     let*
       : input (format #f "~a" (peek-char))
       ;; drain all user input, most importantly the linebreak after the answer
@@ -367,7 +370,7 @@ define : ask choices
       . input
       
 define-syntax-rule : respond line lines ...
-        say-words : line lines ...
+    say-words : line lines ...
 
 define-syntax QuoteFirsts
   lambda (x)
