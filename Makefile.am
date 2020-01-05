@@ -4,7 +4,7 @@
 SUFFIXES = .w .scm .sh
 
 # define the programs to install
-nobase_bin_SCRIPTS = dryads-wake.w
+nobase_bin_SCRIPTS = dryads-wake
 
 # where to install guile modules to import
 # nobase_ as prefix prevents stripping leading directories
@@ -46,6 +46,9 @@ dryads-wake.go : dryads-wake.w enter.go doctests.go
 	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ --language=wisp -x .w -c 'import : dryads-wake' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
 enter.go : enter.w doctests.go
 language/wisp/spec.go: language/wisp/spec.scm language/wisp.go 
+
+dryads-wake : dryads-wake.w
+	cp "$<" "$@"
 
 TESTS=simpletest.sh
 
