@@ -41,7 +41,9 @@ AM_DISTCHECK_CONFIGURE_FLAGS="--quiet"
 	$(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ $(GUILE_WARNINGS) -o "$@" "$<"
 .w.go: language/wisp/spec.go
 	$(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
+## dryads wake needs cached files from dependencies that do not get created by guild, so we import from guile once
 dryads-wake.go : dryads-wake.w enter.go doctests.go
+	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ --language=wisp -x .w -c 'import : dryads-wake' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
 enter.go : enter.w doctests.go
 language/wisp/spec.go: language/wisp/spec.scm language/wisp.go 
 
