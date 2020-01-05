@@ -10,9 +10,9 @@ nobase_bin_SCRIPTS = dryads-wake.w
 # nobase_ as prefix prevents stripping leading directories
 # see https://www.gnu.org/software/automake/manual/html_node/Alternative.html#index-nobase_005f
 siteschemedir = $(datarootdir)/guile/site/$(GUILE_EFFECTIVE_VERSION)
-nobase_sitescheme_DATA = d6.w doctests.w dryads-wake.w enter.w language/wisp.scm language/wisp/spec.scm
+nobase_sitescheme_DATA = language/wisp.scm language/wisp/spec.scm
 sitewispdir = $(datarootdir)/guile/site/$(GUILE_EFFECTIVE_VERSION)
-nobase_sitewisp_DATA = d6.w doctests.w dryads-wake.w enter.w language/wisp.scm language/wisp/spec.scm
+nobase_sitewisp_DATA = d6.w doctests.w dryads-wake.w enter.w
 
 GOSCMBJECTS = $(nobase_sitescheme_DATA:%.scm=%.go)
 nobase_goscm_DATA = $(GOSCMBJECTS)
