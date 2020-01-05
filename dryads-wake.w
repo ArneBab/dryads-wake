@@ -103,7 +103,7 @@ define : first-encounter
         in my home?
     
     Choose
-        : explain ;; TODO: this currently asks twice if given only one question
+        : explain
           ,(explain-your-home)
         : fast-talk
           ,(fast-talk-the-dryad)
