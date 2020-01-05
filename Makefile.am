@@ -40,7 +40,7 @@ AM_DISTCHECK_CONFIGURE_FLAGS="--quiet"
 .scm.go:
 	$(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ $(GUILE_WARNINGS) -o "$@" "$<"
 .w.go: language/wisp/spec.go
-	$(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -x .go -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
+	$(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
 dryads-wake.go : dryads-wake.w enter.go doctests.go
 enter.go : enter.w doctests.go
 language/wisp/spec.go: language/wisp/spec.scm language/wisp.go 
