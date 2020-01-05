@@ -54,14 +54,6 @@ define : prologue
         The seas are close again.    
 
 
-define : not-implemented-yet
-    Enter : Old One :role narrator
-    
-    Old One
-        not implemented yet
-        ,(begin (welcome-screen) "")
-        
-
 define : welcome-menu
     Choose ;; TODO: commands in selections are executed back to front,
            ;; so there can be only one useful command OR text
@@ -69,7 +61,8 @@ define : welcome-menu
           ;; ,(begin (prologue) "")
           ,(begin (first-encounter) "")
         : load game
-          ,(begin (not-implemented-yet) "")
+          not implemented yet
+          ,(begin (welcome-screen) "")
         : show prologue
           ,(begin (prologue) (welcome-screen) "")
         : exit
