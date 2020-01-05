@@ -20,9 +20,16 @@
 # License along with this library. If not, see
 # <http://www.gnu.org/licenses/>.
 
-
-guile -L $(dirname $(realpath "$0")) -c '(import (language wisp spec))'
-exec -a "$0" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(enter)' -c '' "$@"
+if ! guile --language=wisp -c '' 2>/dev/null; then
+    guile -L $(dirname $(realpath "$0")) -c '(import (language wisp spec))' >/dev/null 2>&1
+fi
+PROG="$0"
+if [[ "$1" == "-i" ]]; then
+    shift
+    exec -a "${PROG}" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(enter)' -- "${@}"
+else
+    exec -a "${PROG}" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(enter)' -c '' "${@}" 2>/dev/null
+fi
 ; !#
 
 define-module : enter
@@ -30,7 +37,7 @@ define-module : enter
     introduced-names ->string list->textline 
         . show colortable color 
         . say-words say-name say Speak Speak-indirect
-        . Choose ask respond
+        . Ask Choose ask respond
         . Enter Scene
         . main 
 
