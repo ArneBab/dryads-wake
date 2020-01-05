@@ -31,8 +31,8 @@ guile_install_go_files = install-nobase_goDATA
 $(guile_install_go_files): install-nobase_siteDATA
 
 EXTRA_DIST = $(nobase_bin_SCRIPTS) m4 AUTHORS.in simpletest.sh $(nobase_sitewisp_DATA) $(nobase_sitescheme_DATA)
-CLEANFILES = 1 2 $(GOSCMBJECTS) $(GOWBJECTS)
-DISTCLEANFILES = $(bin_SCRIPTS) $(nobase_site_DATA)
+CLEANFILES = $(GOSCMBJECTS) $(GOWBJECTS)
+DISTCLEANFILES = 
 # don't spout out lots of stuff at each distcheck. Disable for debugging.
 AM_DISTCHECK_CONFIGURE_FLAGS="--quiet"
 
