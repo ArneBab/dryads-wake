@@ -136,7 +136,6 @@ define : the-groove-lives
         bring the plank into the forest
         and I will leave you be.
         ;; TODO: store state
-    . ""
 
 define : haunted-house
     Enter : Rooted Breeze :profile dryad
@@ -144,7 +143,6 @@ define : haunted-house
         No fire will take hold in this house,
         and it is you and your people who will leave!
         ;; TODO: store state
-    . ""
     
 define : explain-your-home
     Enter : Juli Fin :profile juli
@@ -177,7 +175,6 @@ define : kindred-house-dryad
         and I will protect your home.
         ,(color 'green) Rooted Breeze becomes your kindred house dryad ,(color #f)
         ;; TODO: store state
-    . ""
 
 define : fight-the-dryad
     Enter : Rooted Breeze :profile dryad
@@ -186,14 +183,13 @@ define : fight-the-dryad
     if : check 6 18 3
          Rooted Breeze
              You will suffer for this!
-             ,(color 'red) gained a dryad core ,(color #f)
+             ,(color 'red) gained dryad essence ,(color #f)
              ;; TODO: store state
          Rooted Breeze
              You tried to fight and you lost.
              You are mine now, and you will pay! 
              ,(color 'red) Takes Melter into the woods ,(color #f)
              ;; TODO: store state
-    . ""
 
 
 define : help args
