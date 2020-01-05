@@ -364,10 +364,8 @@ define : ask choices
           read-char (current-input-port)
       . input
       
-define : respond consequences
-      map : λ (x) : say-words : : ,@x
-          . consequences
-
+define-syntax-rule : respond line lines ...
+        say-words : line lines ...
 
 define-syntax QuoteFirsts
   lambda (x)
@@ -395,8 +393,9 @@ define-syntax Respond1
   lambda (x)
     syntax-case x ()
       : _ ((question consequences ...) choices ...)
+      ;; TODO: must stay in macro to avoid evaluating too early
         #` begin
-           respond `(consequences ...)
+           respond consequences ...
       : _ (choices ...)
         #` begin #f
 
