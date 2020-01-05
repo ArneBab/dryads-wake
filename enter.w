@@ -446,7 +446,9 @@ define-syntax Respond6
 
 define-syntax-rule : Choose . choices
    . "Ask questions, apply consequences"
-   let loop : ;; FIXME: invalid replies result in asking twice
+   begin 
+     say-words : ("") ;; newline before choose, because it might not be asked by the previous speaker.
+     let loop :
        define resp : string->number : Ask choices
        or
          cond
