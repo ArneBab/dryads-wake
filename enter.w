@@ -395,7 +395,6 @@ define-syntax Respond1
   lambda (x)
     syntax-case x ()
       : _ ((question consequences ...) choices ...)
-      ;; TODO: must stay in macro to avoid evaluating too early
         #` begin
            respond consequences ...
       : _ (choices ...)
@@ -443,7 +442,7 @@ define-syntax Respond6
         #` begin #f
 
 define-syntax-rule : Choose . choices
-   . "ask questions, apply consequences"
+   . "Ask questions, apply consequences"
    let loop : ;; FIXME: invalid replies result in asking twice
        define resp : string->number : Ask choices
        or
