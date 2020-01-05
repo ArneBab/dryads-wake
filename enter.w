@@ -169,7 +169,7 @@ define-syntax say-words
             : _ (() lines ...) ; finished showing the line, show the next one
               #` say-words (lines ...)
             : _ (lines ...)
-              #` begin #f
+              #` begin ""
 
 define : clean-name nameparts
     let loop : (name nameparts) (pure-name '())
