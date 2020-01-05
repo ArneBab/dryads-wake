@@ -56,10 +56,9 @@ define : prologue
 
 
 define : welcome-menu
-    Choose ;; TODO: commands in selections are executed back to front,
-           ;; so there can be only one useful command OR text
+    Choose
         : new game
-          ;; ,(begin (prologue) "")
+          ,(begin (prologue) "")
           ,(begin (first-encounter) "")
         : load game
           not implemented yet
