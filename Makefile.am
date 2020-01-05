@@ -9,12 +9,18 @@ nobase_bin_SCRIPTS = dryads-wake.w
 # where to install guile modules to import
 # nobase_ as prefix prevents stripping leading directories
 # see https://www.gnu.org/software/automake/manual/html_node/Alternative.html#index-nobase_005f
-sitedir = $(datarootdir)/guile/site/$(GUILE_EFFECTIVE_VERSION)
-nobase_site_DATA = d6.w doctests.w dryads-wake.w enter.w
+siteschemedir = $(datarootdir)/guile/site/$(GUILE_EFFECTIVE_VERSION)
+nobase_sitescheme_DATA = d6.w doctests.w dryads-wake.w enter.w language/wisp.scm language/wisp/spec.scm
+sitewispdir = $(datarootdir)/guile/site/$(GUILE_EFFECTIVE_VERSION)
+nobase_sitewisp_DATA = d6.w doctests.w dryads-wake.w enter.w language/wisp.scm language/wisp/spec.scm
 
-GOBJECTS = $(nobase_site_DATA:%.scm=%.go)
-nobase_go_DATA = $(GOBJECTS)
-godir=$(libdir)/guile/$(GUILE_EFFECTIVE_VERSION)/site-ccache
+GOSCMBJECTS = $(nobase_sitescheme_DATA:%.scm=%.go)
+nobase_goscm_DATA = $(GOSCMBJECTS)
+goscmdir=$(libdir)/guile/$(GUILE_EFFECTIVE_VERSION)/site-ccache
+
+GOWBJECTS = $(nobase_sitewisp_DATA:%.w=%.go)
+nobase_gow_DATA = $(GOWBJECTS)
+gowdir=$(libdir)/guile/$(GUILE_EFFECTIVE_VERSION)/site-ccache
 
 # Make sure source files are installed first, so that the mtime of
 # installed compiled files is greater than that of installed source
@@ -24,8 +30,8 @@ godir=$(libdir)/guile/$(GUILE_EFFECTIVE_VERSION)/site-ccache
 guile_install_go_files = install-nobase_goDATA
 $(guile_install_go_files): install-nobase_siteDATA
 
-EXTRA_DIST = $(nobase_bin_SCRIPTS) m4 AUTHORS.in simpletest.sh $(nobase_site_DATA)
-CLEANFILES = 1 2 $(GOBJECTS)
+EXTRA_DIST = $(nobase_bin_SCRIPTS) m4 AUTHORS.in simpletest.sh $(nobase_sitewisp_DATA) $(nobase_sitescheme_DATA)
+CLEANFILES = 1 2 $(GOSCMBJECTS) $(GOWBJECTS)
 DISTCLEANFILES = $(bin_SCRIPTS) $(nobase_site_DATA)
 # don't spout out lots of stuff at each distcheck. Disable for debugging.
 AM_DISTCHECK_CONFIGURE_FLAGS="--quiet"
@@ -33,6 +39,10 @@ AM_DISTCHECK_CONFIGURE_FLAGS="--quiet"
 # precompile all scheme files
 .scm.go:
 	$(GUILE_TOOLS) compile -L @abs_top_builddir@ $(GUILE_WARNINGS) -o "$@" "$<"
+.w.go:
+	$(GUILE_TOOLS) compile -L @abs_top_builddir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
+dryads-wake.go : dryads-wake.w enter.go doctests.go
+enter.go : enter.w doctests.go
 
 TESTS=simpletest.sh
 

@@ -9,13 +9,14 @@ if [[ "$1" == "-i" ]]; then
     exec -a "${PROG}" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -- "${@}"
 else
     exec -a "${PROG}" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}" 2>/dev/null
-fi;
+fi
 ; !#
 
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 
 define-module : dryads-wake
     . #:export : main
+
 
 import
     only (srfi srfi-19) current-date date->string string->date date->time-utc time-utc->date
