@@ -38,7 +38,7 @@ define-module : enter
         . show colortable color 
         . say-words say-name say Speak Speak-indirect
         . Ask Choose ask respond
-        . Enter Scene
+        . Enter Scene Call
         . main 
 
 use-modules : ice-9 optargs
@@ -462,6 +462,13 @@ define-syntax-rule : Choose . choices
              . #f
          loop
   
+define-syntax-rule : Call form ... last
+    begin form ...
+        let : : res last
+            if : unspecified? res
+               . ""
+               . res
+
 
 define : main args
   Enter : First Witch
