@@ -78,8 +78,9 @@ define colortable
       black . "\x1b[1;30m"
       blue . "\x1b[1;34m"
       yellow . "\x1b[1;33m"
-      magenta . "\x1b[1;35m"
+      red . "\x1b[1;31m"
       cyan . "\x1b[1;36m"
+      magenta . "\x1b[1;35m"
       green . "\x1b[1;32m"
       white . "\x1b[1;37m"
       
