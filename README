@@ -1,8 +1,25 @@
 Dryads Wake
 ===========
 
-Play with 
+Play
+----
 
     ./dryads-wake.w
 
 Requires [Guile 2.2 or later](http://gnu.org/s/guile).
+
+Install from release
+--------------------
+
+    ./configure && make && make install
+
+Install and develop from clone
+------------------------------
+
+    ./setup.sh # just autoreconf -i
+    ./configure
+    make && make install && make distcheck
+
+Also see
+
+    make help
