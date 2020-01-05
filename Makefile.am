@@ -4,7 +4,7 @@
 SUFFIXES = .w .scm .sh
 
 # define the programs to install
-bin_SCRIPTS = dryads-wake.w
+nobase_bin_SCRIPTS = dryads-wake.w
 
 # where to install guile modules to import
 # nobase_ as prefix prevents stripping leading directories
@@ -24,7 +24,7 @@ godir=$(libdir)/guile/$(GUILE_EFFECTIVE_VERSION)/site-ccache
 guile_install_go_files = install-nobase_goDATA
 $(guile_install_go_files): install-nobase_siteDATA
 
-EXTRA_DIST = m4 AUTHORS.in simpletest.sh
+EXTRA_DIST = $(nobase_bin_SCRIPTS) m4 AUTHORS.in simpletest.sh $(nobase_site_DATA)
 CLEANFILES = 1 2 $(GOBJECTS)
 DISTCLEANFILES = $(bin_SCRIPTS) $(nobase_site_DATA)
 # don't spout out lots of stuff at each distcheck. Disable for debugging.
