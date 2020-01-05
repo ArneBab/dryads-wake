@@ -55,6 +55,8 @@ define : ->string x
            symbol->string x
          : number? x
            format #f "~a" x
+         : unspecified? x
+           . ""
          else
            format #f "~A" x
 
@@ -462,14 +464,6 @@ define-syntax-rule : Choose . choices
              . #f
          loop
   
-define-syntax-rule : Call form ... last
-    begin form ...
-        let : : res last
-            if : unspecified? res
-               . ""
-               . res
-
-
 define : main args
   Enter : First Witch
           Second Witch

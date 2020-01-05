@@ -58,12 +58,12 @@ define : prologue
 define : welcome-menu
     Choose
         : new game
-          ,(Call (prologue) (first-encounter))
+          ,(prologue) ,(first-encounter)
         : load game
           not implemented yet
-          ,(Call (welcome-screen))
+          ,(welcome-screen)
         : show prologue
-          ,(Call (prologue) (welcome-screen))
+          ,(prologue) ,(welcome-screen)
         : exit
           also not implemented yet, but exiting anyway
 
@@ -103,9 +103,9 @@ define : first-encounter
     
     Choose
         : explain
-          ,(Call (explain-your-home))
+          ,(explain-your-home)
         : fast-talk
-          ,(Call (fast-talk-the-dryad))
+          ,(fast-talk-the-dryad)
           
 
 define : fast-talk-the-dryad
