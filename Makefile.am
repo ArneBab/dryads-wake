@@ -39,7 +39,7 @@ AM_DISTCHECK_CONFIGURE_FLAGS="--quiet"
 # precompile all scheme files
 .scm.go:
 	$(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ $(GUILE_WARNINGS) -o "$@" "$<"
-.w.go: language/wisp/spec.go
+.w.go:
 	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
 ## dryads wake needs cached files from dependencies that do not get created by guild, so we import from guile once
 dryads-wake.go : dryads-wake.w enter.go doctests.go
