@@ -143,7 +143,7 @@ define : first-encounter
         Finally we have our own home!
     
     Melter Lark
-        It took long enough. 
+        It took long enough.
     
     Juli Fin
         And it is moist for sure.
