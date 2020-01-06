@@ -27,8 +27,10 @@ gowdir=$(libdir)/guile/$(GUILE_EFFECTIVE_VERSION)/site-ccache
 # files.  See
 # <http://lists.gnu.org/archive/html/guile-devel/2010-07/msg00125.html>
 # for details. The missing underscore before DATA is intentional.
-guile_install_go_files = install-nobase_goDATA
-$(guile_install_go_files): install-nobase_siteDATA
+guile_install_gow_files = install-nobase_gowDATA
+$(guile_install_gow_files): install-nobase_sitewispDATA
+guile_install_goscm_files = install-nobase_goscmDATA
+$(guile_install_goscm_files): install-nobase_siteschemeDATA
 
 EXTRA_DIST = $(nobase_bin_SCRIPTS) m4 AUTHORS.in simpletest.sh $(nobase_sitewisp_DATA) $(nobase_sitescheme_DATA)
 CLEANFILES = $(GOSCMBJECTS) $(GOWBJECTS)
@@ -47,8 +49,8 @@ dryads-wake.go : dryads-wake.w enter.go doctests.go
 enter.go : enter.w doctests.go
 language/wisp/spec.go: language/wisp/spec.scm language/wisp.go 
 
-dryads-wake : dryads-wake.w
-	cp "$<" "$@"
+dryads-wake : dryads-wake.w Makefile.am
+	head -n "$$(grep -hnm1 '!#' "$<"  | cut -f1 -d:)" "$<" | sed 's,-L $$(dirname $$(realpath "$$0")) -C $$(dirname $$(realpath "$$0")),-L "$(sitewispdir)" -C "$(gowdir)" -C "$(goscmdir)",' > "$@"
 
 TESTS=simpletest.sh
 
