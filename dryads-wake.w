@@ -110,7 +110,6 @@ define : prologue
 define : welcome-menu
     Choose
         : new game
-          ,(prologue) 
           ,(first-encounter)
         ;; : load game ;; TODO: implement persistent game states
         ;;   not implemented yet
@@ -278,5 +277,6 @@ define : final-action? args
 
 define : main args
     when : not : final-action? args
+         prologue
          welcome-screen
 
