@@ -118,7 +118,7 @@ define : welcome-menu
         : show prologue
           ,(prologue) ,(welcome-screen)
         : exit
-          also not implemented yet, but exiting anyway
+          We hope you enjoyed our game!
 
 
 define : welcome-screen
