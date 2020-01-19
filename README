@@ -1,5 +1,7 @@
-Dryads Wake
-===========
+Dryads Wake --- a world is reborn
+=================================
+
+Dryads Wake is a game of dialogue and choices.
 
 Play
 ----
@@ -23,3 +25,28 @@ Install and develop from clone
 Also see
 
     make help
+
+Copyright and License
+---------------------
+
+Dryads Wake is built by Arne Babenhauserheide.
+
+It is licensed under the AGPLv3 or later, so you can use it anyway you
+see fit as long as you stick to the license and provide all who play
+it with a way to access the source. See COPYING.AGPLv3
+
+The source is located at https://hg.sr.ht/~arnebab/dryads-wake
+
+enter.w is licensed under the LGPLv3 or later.
+
+Game engine
+-----------
+
+Dryads Wake is built with Enter Three Witches, a game engine that
+gives dialogue the center stage, similar to interactive fiction
+systems. Different from typical interactive fiction, it is embedded in
+Wisp, a Scheme dialect, so authors can seamlessly add their own tools when
+they hit the limits of predefined options.
+
+It is realized in Guile Scheme, the official GNU language for
+extensions.
