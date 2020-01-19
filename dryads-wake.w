@@ -31,17 +31,16 @@ import
 
 define version "0.0.0 just-do-it"
 
-define game-state '() ;; alist for games: '((id (playtime-seconds . seconds) (profiles (juli (explain 12) (fast-talk 12) (fight 6)))))
 define game-state-initial
     ' : profiles (juli (player-character) (explain . 12) (fast-talk . 12) (fight . 6)) (dryad (explain . 9) (fast-talk . 9) (fight . 18))
 
-;; Game logic helpers
-define : generate-game-id
-    let loop : : id : random 1000
-        if : assoc id game-state
-             loop : random 1000
-             . id
+define %game-state '() ;; alist for games: '((id (playtime-seconds . seconds) (profiles (juli (explain 12) (fast-talk 12) (fight 6)))))
+define : game-state
+    . %game-state
+define : game-state-set! state
+    set! %game-state state
 
+;; Game logic helpers
 define : profile-ability-score state profile-name ability
     . "Get the ability for the given profile."
     ##
@@ -51,14 +50,14 @@ define : profile-ability-score state profile-name ability
                     . 'juli 'explain
     cdr : assoc ability : cdr : assoc profile-name : cdr : assoc 'profiles state
 
-define : profile-state game-id profile-name
+define : profile-state profile-name
     . "Get the profile for the PROFILE-NAME."
-    cdr : assoc profile-name : cdr : assoc 'profiles : cdr : assoc game-id game-state
+    cdr : assoc profile-name : cdr : assoc 'profiles : game-state
 
 
-define : increase-ability-probabilistic game-id profile ability
+define : increase-ability-probabilistic profile ability
     . "Use the cost mechanic of 1d6 without actually tracking costs: if it costs 3 points to increase an ability, increase it with 33% probability."
-    define state : cdr : assoc game-id game-state
+    define state : game-state
     define score : profile-ability-score state profile ability
     define cost : max 1 : floor/ {score - 6} 3
     when : = 0 : random cost
@@ -71,17 +70,17 @@ define : increase-ability-probabilistic game-id profile ability
                 alist-cons profile profile-value profiles
             set! state
                 alist-cons 'profiles profiles state
-            set! game-state ;; TODO: this is a memory leak. Need to cleanup duplicates.
-                alist-cons game-id state game-state
+            game-state-set! ;; TODO: this is a memory leak. Need to cleanup duplicates.
+                . state
             when : assoc 'player-character profile-value
                 say-words : : ,(color 'white) the ,ability score of ,profile increased from ,score to ,(profile-ability-score state profile ability) ,(color #f)
 
-define : challenge game-id profile1 profile2 ability threshold
-    define state : cdr : assoc game-id game-state
+define : challenge profile1 profile2 ability threshold
+    define state : game-state
     define score1 : profile-ability-score state profile1 ability
     define score2 : profile-ability-score state profile2 ability
-    increase-ability-probabilistic game-id profile1 ability
-    increase-ability-probabilistic game-id profile2 ability
+    increase-ability-probabilistic profile1 ability
+    increase-ability-probabilistic profile2 ability
     check score1 score2 threshold
 
 define : prologue
@@ -131,13 +130,12 @@ define : welcome-screen
 
 
 define : first-encounter
-    define game-id : generate-game-id
     Enter : Juli Fin :profile juli
             Melter Lark :profile melter
             Rooted Breeze :profile dryad
     
-    set! game-state 
-        alist-cons game-id game-state-initial game-state
+    game-state-set!
+        . game-state-initial
 
     Juli Fin
         Finally we have our own home!
@@ -159,12 +157,12 @@ define : first-encounter
     
     Choose
         : explain
-          ,(explain-your-home game-id)
+          ,(explain-your-home)
         : fast-talk
-          ,(fast-talk-the-dryad game-id)
+          ,(fast-talk-the-dryad)
           
 
-define : fast-talk-the-dryad game-id
+define : fast-talk-the-dryad
     Enter : Juli Fin :profile juli
             Old One :role narrator
     
@@ -173,7 +171,7 @@ define : fast-talk-the-dryad game-id
         It will be full of light and heat,
         you’ll be happier in the woods.
 
-    let : : succeeded : challenge game-id 'juli 'dryad 'fast-talk 3
+    let : : succeeded : challenge 'juli 'dryad 'fast-talk 3
       cond 
         succeeded
            Old One
@@ -200,7 +198,7 @@ define : haunted-house
         and it is you and your people who will leave!
         ;; TODO: store state
     
-define : explain-your-home game-id
+define : explain-your-home
     Enter : Juli Fin :profile juli
             Old One :role narrator
     
@@ -209,7 +207,7 @@ define : explain-your-home game-id
         We mean you no harm.
         Tell us what you need so we can live together in peace.
     
-    let : : succeeded : challenge game-id 'juli 'dryad 'explain 3
+    let : : succeeded : challenge 'juli 'dryad 'explain 3
       cond 
         succeeded
            Old One
