@@ -36,7 +36,8 @@ define-module : enter
     . #:export
     introduced-names ->string list->textline 
         . show colortable color 
-        . say-words say-name say Speak Speak-indirect
+        . say-lines say-name say Speak Speak-indirect
+        . print-lines Print
         . Ask Choose ask respond
         . Enter Scene Call
         . main 
@@ -95,11 +96,10 @@ define : color col
            format #t : assoc-ref colortable #f
            . #f
 
-define-syntax say-words 
+define-syntax say-words
     lambda (x)
-        syntax-case x (fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0)
-            : _ (((word words ...))) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
-              ;; TODO: move out to a helper macro
+        syntax-case x ()
+            : _ word word2 words ...
               #` begin
                  let : : w `word
                    cond
@@ -108,24 +108,48 @@ define-syntax say-words
                      : equal? w '..
                        show "."
                      else
-                       show " "
                        show : ->string w
-                 say-words (((words ...))) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
+                       show " "
+                 say-words word2 words ...
+            : _ word words ...
+              #` begin
+                 let : : w `word
+                   cond
+                     : equal? w #f
+                       . #f
+                     : equal? w '..
+                       show "."
+                     else
+                       show : ->string w
+                 say-words words ...
+            : _
+              #` begin ""
+
+
+
+define-syntax say-lines 
+    lambda (x)
+        syntax-case x (fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0)
+            : _ (((word words ...))) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
+              ;; TODO: move out to a helper macro
+              #` begin
+                 say-words word words ...
+                 say-lines ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
             : _ ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0  (() lines ...)
               #` begin
                  usleep 200000
                  newline
-                 say-words (lines ...)
+                 say-lines (lines ...)
             ;; lines of form ,(...)
             : _ ((unq (word words ...)) lines ...)
               #` if : equal? 'unquote `unq ;; FIXME: This guard seems to not actually work
               #` begin ; add an extra level of parens
-                 show " "
-                 say-words (((unq (word words ...)))) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
+                 show "  " ;; indentation of dialogue
+                 say-lines (((unq (word words ...)))) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
             : _ (((unq word)) lines ...)
               #` if : equal? 'unquote-splicing `unq ;; FIXME: This guard seems to not actually work
               #` begin ; include the unquoting without extra level of parentheses
-                 ;; TODO: clean this up. This duplicates logic in the first case, and duplicates it again internally.
+                 ;; TODO: clean this up. This duplicates logic in the first case, and duplicates it again internally. Also it is inconsistent with the handling of the show-words macro.
                  show " "
                  apply
                      λ (unq x)
@@ -162,15 +186,42 @@ define-syntax say-words
                                 show " "
                                 show : ->string x
                      list 'unq word
-                 say-words ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
+                 say-lines ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
             : _ ((word words ...) lines ...) ; start of a line
               #` begin
-                 show " "
-                 say-words (((word words ...))) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
+                 show "  " ;; indentation of dialogue
+                 say-lines (((word words ...))) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
             : _ (() lines ...) ; finished showing the line, show the next one
-              #` say-words (lines ...)
+              #` say-lines (lines ...)
             : _ (lines ...)
               #` begin ""
+
+
+define-syntax print-lines ;; this is say-lines without indentation and without unquote-splicing support (because that’s nasty)
+    lambda (x)
+        syntax-case x (fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0)
+            : _ (((word words ...))) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
+              #` begin
+                 say-words word words ...
+                 print-lines ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
+            : _ ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0  (() lines ...)
+              #` begin
+                 usleep 200000
+                 newline
+                 print-lines (lines ...)
+            ;; lines of form ,(...)
+            : _ ((unq (word words ...)) lines ...)
+              #` if : equal? 'unquote `unq ;; FIXME: This guard seems to not actually work
+              #` begin ; add an extra level of parens
+                 print-lines (((unq (word words ...)))) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
+            : _ ((word words ...) lines ...) ; start of a line
+              #` begin
+                 print-lines (((word words ...))) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
+            : _ (() lines ...) ; finished showing the line, show the next one
+              #` print-lines (lines ...)
+            : _ (lines ...)
+              #` begin ""
+
 
 define : clean-name nameparts
     let loop : (name nameparts) (pure-name '())
@@ -235,7 +286,18 @@ define-syntax say
       : _ nameparts lines
         #` begin
            say-name nameparts
-           say-words lines
+           say-lines lines
+
+
+
+define-syntax Print
+ lambda (x)
+  with-ellipsis :::
+   syntax-case x ()
+     ;; Support form for modifiers: enclose by double parens (used later)
+     : _ (word :::) line :::
+         #` begin
+            print-lines : (word :::) line :::
 
 
 define-syntax Speak
@@ -246,7 +308,7 @@ define-syntax Speak
      : _ (((name :::))) ((mod :::)) (word :::) line :::
          #` begin
             say-name : quasiquote : name ::: mod :::
-            say-words : (word :::) line :::
+            say-lines : (word :::) line :::
      ;; extend mod keywords
      : _ (((name :::))) ((mod :::)) modifier line :::
          ;; extend the modifier keyword list
@@ -352,7 +414,7 @@ define : ask choices
                   Yes
                   There
     define questions : map list->textline choices
-    say-words
+    say-lines
        : ,(let ((counter 0))
            (string-join
              (map (λ (x)
@@ -371,7 +433,7 @@ define : ask choices
       . input
       
 define-syntax-rule : respond line lines ...
-    say-words : line lines ...
+    say-lines : line lines ...
 
 define-syntax QuoteFirsts
   lambda (x)
@@ -448,7 +510,7 @@ define-syntax Respond6
 define-syntax-rule : Choose . choices
    . "Ask questions, apply consequences"
    begin 
-     say-words : ("") ;; newline before choose, because it might not be asked by the previous speaker.
+     say-lines : ("") ;; newline before choose, because it might not be asked by the previous speaker.
      let loop :
        define resp : string->number : Ask choices
        or

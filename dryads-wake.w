@@ -73,7 +73,7 @@ define : increase-ability-probabilistic profile ability
             game-state-set! ;; TODO: this is a memory leak. Need to cleanup duplicates.
                 . state
             when : assoc 'player-character profile-value
-                say-words : : ,(color 'white) the ,ability score of ,profile increased from ,score to ,(profile-ability-score state profile ability) ,(color #f)
+                say-lines : : ,(color 'white) the ,ability score of ,profile increased from ,score to ,(profile-ability-score state profile ability) ,(color #f)
 
 define : challenge profile1 profile2 ability threshold
     define state : game-state
@@ -117,6 +117,16 @@ define : welcome-menu
           ,(prologue) ,(welcome-screen)
         : exit
           We hope you enjoyed our game!
+
+
+define : title-screen
+    Print
+        Welcome to
+        ""
+        ~~~ Dryads Wake ~~~
+        ""
+        A game of choices 
+        and dialogue.
 
 
 define : welcome-screen
@@ -274,6 +284,7 @@ define : final-action? args
 
 define : main args
     when : not : final-action? args
+         title-screen
          prologue
          welcome-screen
 
