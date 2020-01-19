@@ -205,7 +205,6 @@ define : explain-your-home game-id
             Old One :role narrator
     
     Juli Fin
-        Who are you?
         I am Juli. We just got this house.
         We mean you no harm.
         Tell us what you need so we can live together in peace.
