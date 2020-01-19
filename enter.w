@@ -126,7 +126,7 @@ define-syntax say-words
               #` if : equal? 'unquote-splicing `unq ;; FIXME: This guard seems to not actually work
               #` begin ; include the unquoting without extra level of parentheses
                  ;; TODO: clean this up. This duplicates logic in the first case, and duplicates it again internally.
-                 show " " ;; FIXME: this adds a space in front of the name when calling a function in a simple dialog
+                 show " "
                  apply
                      λ (unq x)
                         cond
