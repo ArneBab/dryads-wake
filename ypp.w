@@ -12,7 +12,9 @@ function cook () {
 }
 trap cook TERM EXIT
 # direct reading which requires at least one char to read.
-stty cbreak min 1 
+# keep echo for debugging
+stty cbreak min 1
+# stty cbreak min 1 -echo
 if [[ "$1" == "-i" ]]; then
     shift
     exec -a "${PROG}" guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(ypp)' -- "${@}"
@@ -311,7 +313,7 @@ define : game-loop
               striking user-command
               set! user-command {user-command - 1}
         flip-buffer!
-        usleep 500000
+        usleep 100000
         loop
     
 define : input-loop
