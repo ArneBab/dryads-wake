@@ -17,7 +17,7 @@ if [[ "$1" == "-i" ]]; then
     shift
     exec -a "${PROG}" guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(ypp)' -- "${@}"
 else
-    exec -a "${PROG}" guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(ypp)' -c '' "${@}" 2>/dev/null || echo "${PROG} died" >2 && false
+    exec -a "${PROG}" guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(ypp)' -c '' "${@}" # 2>/dev/null || echo "${PROG} died" >2 && false
 fi
 ; !#
 
@@ -50,10 +50,17 @@ define-record-type <pose>
     vulnerable pose-vulnerable
     striking pose-striking
     blocking pose-blocking
+
+define-record-type <figure>
+    figure x y pose
+    . figure?
+    x figure-x figure-x-set!
+    y figure-y figure-y-set!
+    pose figure-pose figure-pose-set!
     
 define : strings->pose base-x base-y drawing categorization
     pose base-x base-y '() '() '() '()
-    
+
 define elegant-standing-0
     pose 1 0
         ' : 2 5 \
@@ -114,6 +121,34 @@ define elegant-striking-1
             2 1 \
         '
 
+define brace-standing-0
+    pose 1 0
+        ' : -2 4 /
+            -2 3 3
+            -2 2 \
+        ' : 0 3 o
+            -1 2 /
+            0 1 x
+            0 2 x
+            -1 0 /
+            1 0 \
+        '
+        '
+
+define brace-standing-1
+    pose 1 0
+        ' : -2 3 /
+            -2 2 3
+            -2 1 \
+        ' : 0 3 o
+            -1 2 /
+            0 1 x
+            0 2 x
+            -1 0 /
+            1 0 \
+        '
+        '
+
 define WIDTH 80
 define HEIGHT 30
 
@@ -160,7 +195,20 @@ define : draw-pose-elements x y px py to-draw
                     + x px dx
                     + y py dy
                 loop : cdr to-draw
-    
+
+define : pose-element-positions x y px py to-draw
+    let loop : (positions '()) (to-draw to-draw)
+        if : null? to-draw
+            . positions
+            let 
+                : dx : first : car to-draw
+                  dy : second : car to-draw
+                loop
+                    cons
+                        cons : + x px dx
+                               + y py dy
+                        . positions
+                    cdr to-draw
 
 define : show-pose x y pose
     define px : pose-x pose
@@ -182,23 +230,80 @@ define standing
                     {step = 1} elegant-standing-1
             set! step : modulo {step + 1} 2
 
+define player-figure : figure 10 0 elegant-standing-0
+define enemy-figure : figure 24 0 brace-standing-0
+
+define brace
+    let
+        : step 0
+          pos 24
+          dpos 1
+        λ (. args)
+            when : not : null? args
+                set! step : car args
+            figure-pose-set! enemy-figure 
+                cond
+                    {step = 0} brace-standing-0
+                    {step = 1} brace-standing-1
+            show-pose
+                figure-x enemy-figure
+                figure-y enemy-figure
+                figure-pose enemy-figure
+            let : : pos : figure-x enemy-figure
+                set! step : modulo {step + 1} 2
+                when {pos < 15} : set! dpos 1
+                when {pos > 30} : set! dpos -1
+                figure-x-set! enemy-figure : + pos dpos
+
+
+define : touches-any-xy? left right
+    let loop : (l left) (r right)
+        cond
+            : null? r
+              . #f
+            : null? l
+              loop left : cdr r
+            : equal? (car l) (car r)
+              . #t
+            else
+              loop (cdr l) r
 
 define striking
     let : : step 2
         λ (. args)
             when : not : null? args
                 set! step : car args
-            show-pose 10 0
+            figure-pose-set! player-figure 
                 cond
                     {step = 2} elegant-striking-0
                     {step = 1} elegant-striking-1
                     else elegant-striking-1
+            let*
+                : striking-elements : pose-striking : figure-pose player-figure
+                  striking-px : pose-x : figure-pose player-figure
+                  striking-py : pose-y : figure-pose player-figure
+                  player-x : figure-x player-figure
+                  player-y : figure-y player-figure
+                  vulnerable-elements : pose-vulnerable : figure-pose enemy-figure
+                  vulnerable-px : pose-x : figure-pose enemy-figure
+                  vulnerable-py : pose-y : figure-pose enemy-figure
+                  enemy-x : figure-x enemy-figure
+                  enemy-y : figure-y enemy-figure
+                  striking : pose-element-positions player-x player-y striking-px striking-py striking-elements
+                  vulnerable : pose-element-positions enemy-x enemy-y vulnerable-px vulnerable-py vulnerable-elements
+                if : touches-any-xy? striking vulnerable
+                     display 'hit
+            show-pose 
+                figure-x player-figure
+                figure-y player-figure
+                figure-pose player-figure
             set! step : modulo {step - 1} 2
 
 
 define user-command 0
 define : game-loop
     let loop :
+        brace
         cond
             : zero? user-command
               standing
@@ -206,7 +311,7 @@ define : game-loop
               striking user-command
               set! user-command {user-command - 1}
         flip-buffer!
-        sleep 1
+        usleep 500000
         loop
     
 define : input-loop
