@@ -139,9 +139,9 @@ define brace-standing-0
 
 define brace-standing-1
     pose 1 0
-        ' : -2 3 /
-            -2 2 3
-            -2 1 \
+        ' : -2 4 /
+            -2 3 E
+            -2 2 \
         ' : 0 3 o
             -1 2 /
             0 1 x
@@ -322,6 +322,9 @@ define : input-loop
             : peek-char
               set! user-command 2
               read-char
+              ;; clear output
+              display "\x1b[K"
+
         loop
 
 define : game
