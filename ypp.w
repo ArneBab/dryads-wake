@@ -104,7 +104,13 @@ define : empty-buffer
 
 define buffer : empty-buffer
 
+define : init-buffer!
+    set! buffer : empty-buffer
+    display buffer
+
 define : flip-buffer!
+    ;; cursor movement: https://www.tldp.org/HOWTO/Bash-Prompt-HOWTO/x361.html
+    display : string-append "\x1b[" (number->string HEIGHT) "A"
     display buffer
     set! buffer : empty-buffer
 
@@ -141,6 +147,7 @@ define : show-pose x y pose
             
         
 define : game
+         init-buffer!
          show-pose 10 0 elegant-standing
          flip-buffer!
          sleep 1
@@ -170,5 +177,5 @@ define : intro
         
 
 define : main args
-         ;; intro
+         intro
          game
