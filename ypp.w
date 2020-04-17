@@ -4,6 +4,15 @@ if ! guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --langu
     guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) -c '(import (language wisp spec))' >/dev/null 2>&1
 fi
 PROG="$0"
+# set terminal to cbreak mode: deliver every character directly to Guile
+# but as safety, first register a trap which undoes the change.
+function cook () {
+  # undo raw
+  stty cooked
+}
+trap cook TERM EXIT
+# direct reading which requires at least one char to read.
+stty cbreak min 1 
 if [[ "$1" == "-i" ]]; then
     shift
     exec -a "${PROG}" guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(ypp)' -- "${@}"
@@ -24,6 +33,7 @@ import
     only (srfi srfi-9) define-record-type
     only (ice-9 pretty-print) pretty-print
     only (ice-9 format) format
+    only (ice-9 futures) future ;; for an asynchronous game-loop
     only (srfi srfi-1) first second third alist-cons assoc lset<= lset-intersection lset-difference
     enter
     only (d6) roll check
@@ -44,12 +54,27 @@ define-record-type <pose>
 define : strings->pose base-x base-y drawing categorization
     pose base-x base-y '() '() '() '()
     
-define elegant-standing
+define elegant-standing-0
     pose 1 0
         ' : 2 5 \
             3 4 "|"
             3 3 "|"
             2 2 /
+        ' : 0 3 o
+            1 2 \
+            0 1 x
+            0 2 x
+            -1 0 /
+            1 0 \
+        '
+        '
+
+define elegant-standing-1
+    pose 1 0
+        ' : 2 4 \
+            3 3 "|"
+            3 2 "|"
+            2 1 /
         ' : 0 3 o
             1 2 \
             0 1 x
@@ -145,21 +170,59 @@ define : show-pose x y pose
     draw-pose-elements x y px py : pose-striking pose
     draw-pose-elements x y px py : pose-blocking pose
             
-        
-define : game
-         init-buffer!
-         show-pose 10 0 elegant-standing
-         flip-buffer!
-         sleep 1
-         show-pose 10 0 elegant-striking-0
-         flip-buffer!
-         sleep 1
-         show-pose 10 0 elegant-striking-1
-         flip-buffer!
-         sleep 1
-         show-pose 10 0 elegant-standing
-         flip-buffer!
 
+define standing
+    let : : step 0
+        λ (. args)
+            when : not : null? args
+                set! step : car args
+            show-pose 10 0
+                cond
+                    {step = 0} elegant-standing-0
+                    {step = 1} elegant-standing-1
+            set! step : modulo {step + 1} 2
+
+
+define striking
+    let : : step 2
+        λ (. args)
+            when : not : null? args
+                set! step : car args
+            show-pose 10 0
+                cond
+                    {step = 2} elegant-striking-0
+                    {step = 1} elegant-striking-1
+                    else elegant-striking-1
+            set! step : modulo {step - 1} 2
+
+
+define user-command 0
+define : game-loop
+    let loop :
+        cond
+            : zero? user-command
+              standing
+            else
+              striking user-command
+              set! user-command {user-command - 1}
+        flip-buffer!
+        sleep 1
+        loop
+    
+define : input-loop
+    let loop :
+        cond 
+            : peek-char
+              set! user-command 2
+              read-char
+        loop
+
+define : game
+    init-buffer!
+    setvbuf (current-input-port) 'none
+    future : game-loop
+    input-loop
+    
 define : intro
     Enter : Ypp
     Ypp
@@ -177,5 +240,5 @@ define : intro
         
 
 define : main args
-         intro
+         ;; intro
          game
