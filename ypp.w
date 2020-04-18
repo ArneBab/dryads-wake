@@ -140,7 +140,7 @@ define brace-standing-0
 define brace-standing-1
     pose 1 0
         ' : -2 4 /
-            -2 3 E
+            -2 3 3
             -2 2 \
         ' : 0 3 o
             -1 2 /
@@ -226,7 +226,9 @@ define standing
         λ (. args)
             when : not : null? args
                 set! step : car args
-            show-pose 10 0
+            show-pose
+                figure-x player-figure
+                figure-y player-figure
                 cond
                     {step = 0} elegant-standing-0
                     {step = 1} elegant-standing-1
@@ -364,5 +366,5 @@ define : intro
         
 
 define : main args
-         ;; intro
+         intro
          game
