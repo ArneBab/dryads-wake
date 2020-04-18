@@ -61,6 +61,7 @@ define-record-type <figure>
     pose figure-pose figure-pose-set!
     
 define : strings->pose base-x base-y drawing categorization
+    ;; TODO: implement
     pose base-x base-y '() '() '() '()
 
 define elegant-standing-0
