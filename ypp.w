@@ -339,7 +339,7 @@ define : input-loop
                                           . 1
                   display " "
               ;; clear output
-              display "\x1b[K"
+              ;; display "\x1b[K"
 
         loop
 
