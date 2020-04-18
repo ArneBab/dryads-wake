@@ -296,28 +296,33 @@ define striking
                   enemy-y : figure-y enemy-figure
                   striking : pose-element-positions player-x player-y striking-px striking-py striking-elements
                   vulnerable : pose-element-positions enemy-x enemy-y vulnerable-px vulnerable-py vulnerable-elements
+                show-pose
+                    figure-x player-figure
+                    figure-y player-figure
+                    figure-pose player-figure
+                set! step : modulo {step - 1} 2
                 if : touches-any-xy? striking vulnerable
-                     display 'hit
-            show-pose 
-                figure-x player-figure
-                figure-y player-figure
-                figure-pose player-figure
-            set! step : modulo {step - 1} 2
+                     . 'hit
+                     . #f
 
 
 define user-command 0
+define game-over #f
 define : game-loop
     let loop :
+        define result #f
         brace
         cond
             : zero? user-command
               standing
             else
-              striking user-command
+              set! game-over : striking user-command
               set! user-command {user-command - 1}
         flip-buffer!
-        usleep 100000
-        loop
+        usleep 300000
+        if game-over
+            display "hit the any key to continue"
+            loop
     
 define : input-loop
     let loop :
@@ -340,15 +345,28 @@ define : input-loop
                                           . 1
               ;; clear output
               ;; display "\x1b[K"
-
-        loop
+        when : not game-over
+            loop
 
 define : game
     init-buffer!
     setvbuf (current-input-port) 'none
     future : game-loop
     input-loop
-    
+    over
+
+define : over
+    Enter : Ypp
+    if : equal? game-over 'hit
+        Ypp
+            You won!
+            You returned 
+            the eternal flame 
+            to its glory.
+            Congratulations!
+        Ypp
+            You lost. Try again.
+
 define : intro
     Enter : Ypp
     Ypp
@@ -365,6 +383,21 @@ define : intro
         " |   | "
         
 
+define : menu
+    Choose
+        : start game
+          ,(game)
+    
+
+define : epilog
+    Enter : Ypp
+    Ypp
+        Created by Arne Babenhauserheide
+        Made with Guile
+        Made with Wisp
+        Have fun!
+
+
 define : main args
          intro
-         game
+         menu
