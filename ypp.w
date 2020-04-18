@@ -337,7 +337,6 @@ define : input-loop
                                       +
                                           figure-x player-figure
                                           . 1
-                  display " "
               ;; clear output
               ;; display "\x1b[K"
 
