@@ -125,8 +125,8 @@ define : title-screen
         ""
         ~~~ Dryads Wake ~~~
         ""
-        A game of choices 
-        and dialogue.
+        A game of uncertain
+        choices & dialogue.
 
 
 define : welcome-screen
