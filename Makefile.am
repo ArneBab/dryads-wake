@@ -32,7 +32,7 @@ $(guile_install_gow_files): install-nobase_sitewispDATA
 guile_install_goscm_files = install-nobase_goscmDATA
 $(guile_install_goscm_files): install-nobase_siteschemeDATA
 
-EXTRA_DIST = $(nobase_bin_SCRIPTS) m4 AUTHORS.in simpletest.sh $(nobase_sitewisp_DATA) $(nobase_sitescheme_DATA)
+EXTRA_DIST = $(nobase_bin_SCRIPTS) m4 AUTHORS.in simpletest.sh README.Ypp $(nobase_sitewisp_DATA) $(nobase_sitescheme_DATA)
 CLEANFILES = $(GOSCMBJECTS) $(GOWBJECTS)
 DISTCLEANFILES = 
 # don't spout out lots of stuff at each distcheck. Disable for debugging.
