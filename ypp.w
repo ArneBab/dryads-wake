@@ -321,7 +321,21 @@ define : input-loop
         cond 
             : peek-char
               set! user-command 2
-              read-char
+              let : : ch : read-char
+                  if : equal? 91 : char->integer ch ;; prefix for arrows
+                      let : : second-char : char->integer : read-char
+                          cond
+                              {second-char = 68} ;; left arrow
+                                  figure-x-set! player-figure
+                                      -
+                                          figure-x player-figure
+                                          . 1
+                              {second-char = 67} ;; right arrow
+                                  figure-x-set! player-figure
+                                      +
+                                          figure-x player-figure
+                                          . 1
+                  display " "
               ;; clear output
               display "\x1b[K"
 
