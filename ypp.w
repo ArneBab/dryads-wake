@@ -28,6 +28,8 @@ fi
 define-module : ypp
     . #:export : main
 
+;; TODO: shot ((lambda (q) `(,q ',q)) '(lambda (q) `(,q ',q))) ;; classical
+;;       and  ((λ (x) `(,(reverse x) ',x)) '(`(,(reverse x) ',x) (x) λ)) ;; Author: Tanaka Tomoyuki
 
 import
     only (srfi srfi-19) current-date date->string string->date date->time-utc time-utc->date
