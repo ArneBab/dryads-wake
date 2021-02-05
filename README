@@ -29,7 +29,12 @@ Also see
 Install with Guix
 -----------------
 
-guix install -l guix.scm
+(preliminary, still with hacks)
+
+    autoreconf -i; ./configure --prefix=/tmp/; make check
+    rm -rf autom4te.cache/ config.* configure
+    guix build -f guix.scm
+    guix package -f guix.scm
 
 Copyright and License
 ---------------------
