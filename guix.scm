@@ -14,7 +14,7 @@
     (version "0.1")
    (source (local-file "./" "dryads-wake" #:recursive? #t))
    (build-system gnu-build-system)
-   (inputs `(
+   (propagated-inputs `(
                         ("guile" ,guile-3.0)
                         ("guile-wisp" ,guile-wisp)
                         ))
@@ -30,20 +30,9 @@
     When the world was young
     lived in the trees
     a dryad from
-    the hidden seas.
-
-Old One
-    Then humans came,
-    logged for their hold
-    the dryad lived on
-    dried and cold.
-
-Old One
-    But when new life
-    grows in the wood,
-    her spirit wakes,
-    no longer good.
-    The seas are close again.    
+    the hidden seas
+    ...
+    The seas are close again.
 ")
    (license license:gpl3+)))
 
