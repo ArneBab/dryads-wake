@@ -26,6 +26,11 @@ Also see
 
     make help
 
+Install with Guix
+-----------------
+
+guix install -l guix.scm
+
 Copyright and License
 ---------------------
 
