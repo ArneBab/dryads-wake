@@ -918,7 +918,7 @@ define last-names
         Taymiyyah Teixeira television Temple Templeton
         Ten Tenchini Tengmalm Terry Tesla
         Tessmann Tetrode th Thaer Thalén
-        Thanikaimoni the The Theimer Theodor
+        Thanikaimoni Theimer Theodor
         Theodore Theophilus Theorell Theoretical Thérèse
         Thessalonica Thévenot Thibaut Thiele Thiéry
         Thilorier Thirsk Thom Thomae Thomas
