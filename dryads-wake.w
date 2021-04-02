@@ -136,6 +136,24 @@ define : profile-state state profile-name
                 profile-state '((profiles (juli (explain . 12))) (scene . first-encounter)) 'juli
     cdr : assoc profile-name : cdr : assoc 'profiles state
 
+define : score->description score
+       . "Give the descriptive label for the given SCORE: ... is <label> at …"
+       ##
+         tests
+           test-equal "good"
+             score->description 12
+       cond
+         {score < 3} "horrible"
+         {score < 6} "bad"
+         {score < 9} "weak"
+         {score < 12} "normal"
+         {score < 15} "good"
+         {score < 18} "very good"
+         {score < 21} "excellent"
+         {score < 24} "superb"
+         else "legendary"
+
+
 
 define : increase-ability-probabilistic profile ability
     . "Use the cost mechanic of 1d6 without actually tracking costs: if it costs 3 points to increase an ability, increase it with 33% probability."
@@ -259,6 +277,7 @@ define : first-encounter
     Enter : Juli Fin :profile juli
             Melter Lark :profile melter
             Rooted Breeze :profile dryad
+            Old One
     
     Print
         Please choose your name
@@ -288,17 +307,16 @@ define : first-encounter
         who are you strangers
         in my home?
 
-    first-choice
-
-
-define : first-choice
-    Print
+    Old One
         How do you answer?
-        Juli has an explain skill of ,(profile-ability-score (game-state) 'juli 'explain)
+        Juli is ,(score->description (profile-ability-score (game-state) 'juli 'explain))
+            . at explaining
+        and ,(score->description (profile-ability-score (game-state) 'juli 'fast-talk))
+            . at fast-talk.
     Choose
-        : explain you
+        : explain your situation to appease the dryad
           ,(explain-your-home)
-        : fast-talk
+        : fast-talk the dryad to get her to leave
           ,(fast-talk-the-dryad)
           
 
@@ -323,23 +341,6 @@ define : fast-talk-the-dryad
            haunted-house
 
 
-define : the-groove-lives
-    Enter : Rooted Breeze :profile dryad
-    game-state-scene-set! the-groove-lives
-    save-state : game-state-key
-    Rooted Breeze
-        I will move into the floor,
-        bring the plank into the forest
-        and I will leave you be.
-
-define : haunted-house
-    Enter : Rooted Breeze :profile dryad
-    game-state-scene-set! haunted-house
-    save-state : game-state-key
-    Rooted Breeze
-        No fire will take hold in this house,
-        and it is you and your people who will leave!
-    
 define : explain-your-home
     Enter : Juli Fin :profile juli
             Old One :role narrator
@@ -360,6 +361,25 @@ define : explain-your-home
                ,(color 'red) You failed to convince Rooted Breeze. You will have to fight. ,(color #f)
            fight-the-dryad
 
+
+;; different outcomes of the first confrontation
+define : the-groove-lives
+    Enter : Rooted Breeze :profile dryad
+    game-state-scene-set! the-groove-lives
+    save-state : game-state-key
+    Rooted Breeze
+        I will move into the floor,
+        bring the plank into the forest
+        and I will leave you be.
+
+define : haunted-house
+    Enter : Rooted Breeze :profile dryad
+    game-state-scene-set! haunted-house
+    save-state : game-state-key
+    Rooted Breeze
+        No fire will take hold in this house,
+        and it is you and your people who will leave!
+
 define : kindred-house-dryad
     Enter : Rooted Breeze :profile dryad
     game-state-scene-set! kindred-house-dryad
@@ -377,15 +397,26 @@ define : fight-the-dryad
             Juli Fin :profile juli
             Melter Lark :profile melter
     if : check 6 18 3
-         Rooted Breeze
-             You will suffer for this!
-             ,(color 'red) gained dryad essence ,(color #f)
-             ;; TODO: store state
-         Rooted Breeze
-             You tried to fight and you lost.
-             You are mine now, and you will pay! 
-             ,(color 'red) Takes Melter into the woods ,(color #f)
-             ;; TODO: store state
+        killed-the-dryad
+        dryad-abducted-melter
+
+define : killed-the-dryad
+    Enter : Rooted Breeze :profile dryad
+    game-state-scene-set! killed-the-dryad
+    save-state : game-state-key
+    Rooted Breeze
+        You will suffer for this!
+        ,(color 'red) gained dryad essence ,(color #f)
+
+define : dryad-abducted-melter
+    Enter : Rooted Breeze :profile dryad
+    game-state-scene-set! dryad-abducted-melter
+    save-state : game-state-key
+    Rooted Breeze
+        You tried to fight and you lost.
+        You are mine now, and you will pay!
+        ,(color 'red) Takes Melter into the woods ,(color #f)
+
 
 
 define : help args
