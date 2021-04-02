@@ -25,7 +25,7 @@ import
     only (srfi srfi-9) define-record-type
     only (ice-9 pretty-print) pretty-print
     only (ice-9 format) format
-    only (srfi srfi-1) first second third alist-cons assoc lset<= lset-intersection lset-difference remove
+    only (srfi srfi-1) first second third alist-cons assoc lset<= lset-intersection lset-difference remove drop
     only (ice-9 ftw) scandir
     only (ice-9 rdelim) read-line
     enter
@@ -393,6 +393,13 @@ define : final-action? args
          . #t
        : equal? "--test" : second args
          test
+         . #t
+       : equal? "--scene" : second args
+         game-state-init!
+         apply
+           module-ref (resolve-module '(dryads-wake))
+             string->symbol : third args
+           drop args 3
          . #t
        else #f
      . #f
