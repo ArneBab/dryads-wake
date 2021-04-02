@@ -36,21 +36,23 @@ import
 define version "0.0.0 just-do-it"
 
 define game-state-initial
-    ' : profiles (juli (player-character) (explain . 12) (fast-talk . 12) (fight . 6)) (dryad (explain . 9) (fast-talk . 9) (fight . 18))
+    '
+      profiles
+          juli (player-character) (explain . 12) (fast-talk . 12) (fight . 6) 
+          dryad (explain . 9) (fast-talk . 9) (fight . 18)
       scene . first-encounter
 
-
-
-
-define %game-state '() ;; alist for games: '((id (playtime-seconds . seconds) (profiles (juli (explain 12) (fast-talk 12) (fight 6)))))
+;; the game state is an alist, see game-state-initial for an example
+define %game-state '()
 define : game-state
     if : null? %game-state
          . game-state-initial
          . %game-state
-
 define : game-state-set! state
     set! %game-state state
+
 define : game-state-scene . states
+    . "get the last saved scene. The game should continue from this scene after loading."
     ##
         tests
             test-equal 'first-encounter
@@ -60,24 +62,31 @@ define : game-state-scene . states
         assoc 'scene : car states
 define : game-state-scene-set! scene
     set! %game-state : alist-cons 'scene (procedure-name scene) : game-state
+
 define : game-state-key
+    . "The identifier for the save-game."
     let : : key : assoc 'key : game-state
         if key
             cdr key
             . #f
+define : game-state-key-set! key
+    set! %game-state : alist-cons 'key key : game-state
 define : game-state-name
+    . "The name of the player."
     let : : name : assoc 'name : game-state
         if name
             cdr name
             . #f
-define : game-state-key-set! key
-    set! %game-state : alist-cons 'key key : game-state
 define : game-state-name-set! name
     set! %game-state : alist-cons 'name name : game-state
+
 define : name->key name
+    . "convert the name into a filesystem-save representation."
     string-downcase
         string-filter char-set:ascii name
+
 define : game-state-init!
+    . "Create a game-state, used when starting a new game."
     set! *random-state*
         random-state-from-platform
     set! %game-state
