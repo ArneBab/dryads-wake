@@ -63,25 +63,32 @@ define : game-state-scene . states
 define : game-state-scene-set! scene
     set! %game-state : alist-cons 'scene (procedure-name scene) : game-state
 
-define : game-state-key
+define : game-state-key key
+    . "An arbitrary alist entry in the game state, used to keep decisions and outcomes."
+    define value : assoc key : game-state
+    and value
+        cdr value
+define : game-state-key-set! key value
+    set! %game-state : alist-cons key value : game-state
+
+define : game-state-id
     . "The identifier for the save-game."
-    let : : key : assoc 'key : game-state
-        if key
-            cdr key
-            . #f
-define : game-state-key-set! key
-    set! %game-state : alist-cons 'key key : game-state
+    let : : id : assoc 'id : game-state
+        and id
+            cdr id
+define* : game-state-id-set! id
+    set! %game-state : alist-cons 'id id : game-state
+
 define : game-state-name
     . "The name of the player."
     let : : name : assoc 'name : game-state
-        if name
+        and name
             cdr name
-            . #f
 define : game-state-name-set! name
     set! %game-state : alist-cons 'name name : game-state
 
-define : name->key name
-    . "convert the name into a filesystem-save representation."
+define : name->id name
+    . "convert the name into a filesystem-safe representation."
     string-downcase
         string-filter char-set:ascii name
 
@@ -89,14 +96,12 @@ define : game-state-init!
     . "Create a game-state, used when starting a new game."
     set! *random-state*
         random-state-from-platform
-    set! %game-state
-        alist-cons 'key
-            name->key
-                string-append
-                    list-ref first-names : random : length first-names
-                    . "-"
-                    list-ref last-names : random : length last-names
-            game-state
+    game-state-id-set!
+        name->id
+            string-append
+                list-ref first-names : random : length first-names
+                . "-"
+                list-ref last-names : random : length last-names
 
 define %data-folder
     string-join `(,(getenv "HOME") ".local" "share" "dryads-wake") file-name-separator-string
@@ -283,9 +288,9 @@ define : first-encounter
         Please choose your name
     game-state-init!
     game-state-name-set! : read-line
-    game-state-key-set! : name->key : game-state-name
+    game-state-id-set! : name->id : game-state-name
     game-state-scene-set! first-encounter
-    save-state : game-state-key
+    save-state : game-state-id
     Print
         Welcome ,(game-state-name)!
 
@@ -366,7 +371,8 @@ define : explain-your-home
 define : the-groove-lives
     Enter : Rooted Breeze :profile dryad
     game-state-scene-set! the-groove-lives
-    save-state : game-state-key
+    game-state-key-set! 'dryad 'dryad-left-the-groove-lives
+    save-state : game-state-id
     Rooted Breeze
         I will move into the floor,
         bring the plank into the forest
@@ -375,7 +381,8 @@ define : the-groove-lives
 define : haunted-house
     Enter : Rooted Breeze :profile dryad
     game-state-scene-set! haunted-house
-    save-state : game-state-key
+    game-state-key-set! 'dryad 'angry-dryad-haunts-the-house
+    save-state : game-state-id
     Rooted Breeze
         No fire will take hold in this house,
         and it is you and your people who will leave!
@@ -383,7 +390,8 @@ define : haunted-house
 define : kindred-house-dryad
     Enter : Rooted Breeze :profile dryad
     game-state-scene-set! kindred-house-dryad
-    save-state : game-state-key
+    game-state-key-set! 'dryad 'kindred-house-dryad
+    save-state : game-state-id
     Rooted Breeze
         I am Rooted Breeze,
         held captive for centuries.
@@ -403,7 +411,8 @@ define : fight-the-dryad
 define : killed-the-dryad
     Enter : Rooted Breeze :profile dryad
     game-state-scene-set! killed-the-dryad
-    save-state : game-state-key
+    game-state-key-set! 'dryad 'killed-the-dryad
+    save-state : game-state-id
     Rooted Breeze
         You will suffer for this!
         ,(color 'red) gained dryad essence ,(color #f)
@@ -411,7 +420,8 @@ define : killed-the-dryad
 define : dryad-abducted-melter
     Enter : Rooted Breeze :profile dryad
     game-state-scene-set! dryad-abducted-melter
-    save-state : game-state-key
+    game-state-key-set! 'dryad 'dryad-abducted-melter
+    save-state : game-state-id
     Rooted Breeze
         You tried to fight and you lost.
         You are mine now, and you will pay!
@@ -428,7 +438,7 @@ define %this-module : current-module
 define : test
   doctests-testmod %this-module
   game-state-init!
-  save-state : game-state-key
+  save-state : game-state-id
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
 
