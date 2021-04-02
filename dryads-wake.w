@@ -9,7 +9,7 @@ if [[ "$1" == "-i" ]]; then
     shift
     exec -a "${PROG}" ${GUILE} -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -- "${@}"
 else
-    exec -a "${PROG}" ${GUILE} -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}" 2>/dev/null || echo "${PROG} died" >2 && false
+    exec -a "${PROG}" ${GUILE} -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}" # 2>/dev/null || echo "${PROG} died" >2 && false
 fi
 ; !#
 
@@ -274,9 +274,13 @@ define : first-encounter
         my mind awakes
         who are you strangers
         in my home?
-    
+
+    first-choice
+
+
+define : first-choice
     Choose
-        : explain
+        : explain you
           ,(explain-your-home)
         : fast-talk
           ,(fast-talk-the-dryad)

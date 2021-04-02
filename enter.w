@@ -414,17 +414,23 @@ define : ask choices
                   Yes
                   There
     define questions : map list->textline choices
+    define counter 0
     say-lines
-       : ,(let ((counter 0))
-           (string-join
-             (map (λ (x)
-                   (set! counter (+ 1 counter))
-                   (string-append 
-                       (cdr (list-ref colortable (+ 1 counter)))
-                       (number->string counter)
-                       (cdr (list-ref colortable 0))
-                       "  "
-                       x)) questions) "\n  "))
+      :
+        :
+          unquote
+            string-join
+              map 
+                 λ (x)
+                   set! counter (+ 1 counter)
+                   string-append
+                       cdr (list-ref colortable (+ 1 counter))
+                       number->string counter
+                       cdr (list-ref colortable 0)
+                       . "  "
+                       . x
+                 . questions
+              . "\n  "
     let*
       : input (format #f "~a" (peek-char))
       ;; drain all user input, most importantly the linebreak after the answer
