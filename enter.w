@@ -422,7 +422,7 @@ define : ask choices
             string-join
               map 
                  λ (x)
-                   set! counter (+ 1 counter)
+                   set! counter (modulo (+ 1 counter) (- (length colortable) 1))
                    string-append
                        cdr (list-ref colortable (+ 1 counter))
                        number->string counter
