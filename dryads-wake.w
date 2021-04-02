@@ -117,11 +117,15 @@ define : profile-ability-score state profile-name ability
             test-equal 12
                 profile-ability-score '((profiles (juli (explain . 12))))
                     . 'juli 'explain
-    cdr : assoc ability : cdr : assoc profile-name : cdr : assoc 'profiles state
+    cdr : assoc ability : profile-state state profile-name
 
-define : profile-state profile-name
+define : profile-state state profile-name 
     . "Get the profile for the PROFILE-NAME."
-    cdr : assoc profile-name : cdr : assoc 'profiles : game-state
+    ##
+        tests
+            test-equal '((explain . 12))
+                profile-state '((profiles (juli (explain . 12))) (scene . first-encounter)) 'juli
+    cdr : assoc profile-name : cdr : assoc 'profiles state
 
 
 define : increase-ability-probabilistic profile ability
@@ -279,6 +283,9 @@ define : first-encounter
 
 
 define : first-choice
+    Print
+        How do you answer?
+        Juli has an explain skill of ,(profile-ability-score (game-state) 'juli 'explain)
     Choose
         : explain you
           ,(explain-your-home)
@@ -382,7 +389,7 @@ define : test
   doctests-testmod %this-module
   game-state-init!
   save-state : game-state-key
-  load-game
+  ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
 
 define : final-action? args

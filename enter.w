@@ -414,8 +414,8 @@ define : ask choices
                   Yes
                   There
     define questions : map list->textline choices
-    define counter 0
-    say-lines
+    let : : counter 0
+     say-lines
       :
         :
           unquote
