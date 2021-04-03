@@ -343,7 +343,7 @@ define : first-encounter
     game-state-scene-set! first-encounter
     save-state : game-state-id
     Print
-        Welcome ,(game-state-name)!
+        Welcome ,(string-append (game-state-name) "!")
 
     Juli Fin
         Finally we have our own home!
@@ -425,9 +425,7 @@ define : the-groove-lives
         I will move into the floor,
         bring the plank into the forest
         and I will leave you be.
-    game-state-scene-set! summer-market
     game-state-key-set! 'dryad 'dryad-left-the-groove-lives
-    save-state : game-state-id
     summer-market
 
 define : haunted-house
@@ -435,9 +433,7 @@ define : haunted-house
     Rooted Breeze
         No fire will take hold in this house,
         and it is you and your people who will leave!
-    game-state-scene-set! summer-market
     game-state-key-set! 'dryad 'angry-dryad-haunts-the-house
-    save-state : game-state-id
     summer-market
 
 define : kindred-house-dryad
@@ -449,9 +445,7 @@ define : kindred-house-dryad
         Build clean water in the back,
         and I will protect your home.
         ,(color 'green) Rooted Breeze becomes your kindred house dryad ,(color #f)
-    game-state-scene-set! summer-market
     game-state-key-set! 'dryad 'kindred-house-dryad
-    save-state : game-state-id
     summer-market
 
 define : fight-the-dryad
@@ -468,9 +462,7 @@ define : killed-the-dryad
         You will suffer for this!
         ,(color 'red) gained dryad essence ,(color #f)
     game-state-things-add-one! 'dryad-essence
-    game-state-scene-set! summer-market
     game-state-key-set! 'dryad 'killed-the-dryad
-    save-state : game-state-id
     summer-market
 
 define : dryad-abducted-melter
@@ -479,12 +471,10 @@ define : dryad-abducted-melter
         You tried to fight and you lost.
         You are mine now, and you will pay!
         ,(color 'red) Takes Melter into the woods ,(color #f)
-    game-state-scene-set! summer-market
     game-state-key-set! 'dryad 'dryad-abducted-melter
-    save-state : game-state-id
     summer-market
 
-define : summer-market
+define-scene : summer-market
     Enter : Juli Fin :profile juli
             Melter Lark :profile melter
             Old One
@@ -500,6 +490,9 @@ define : summer-market
         Juli and Melter get to know the villagers.
         The days seem quiet,
         filled with work.
+
+    Print
+        ...
 
     Melter Lark
         Are you ready for the market?
@@ -534,15 +527,11 @@ define : summer-market
 
     second-dryad-the-child
 
-define : second-dryad-the-child
+define-scene : second-dryad-the-child
     Enter : Becky Waly ;; the merchant
             Geb Namia ;; the child
             Juli Fin
             Melter Lark
-
-    game-state-scene-set! second-dryad-the-child
-    game-state-key-set! 'dryad 'dryad-abducted-melter
-    save-state : game-state-id
 
     Becky Waly
         Step back. It has to die!
