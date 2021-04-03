@@ -38,8 +38,9 @@ define version "0.0.0 just-do-it"
 define game-state-initial
     '
       profiles
-          juli (player-character) (explain . 12) (fast-talk . 12) (fight . 6) 
+          juli (player-character) (explain . 9) (fast-talk . 12) (fight . 6)
           dryad (explain . 9) (fast-talk . 9) (fight . 18)
+      things ()
       scene . first-encounter
 
 ;; the game state is an alist, see game-state-initial for an example
@@ -70,12 +71,47 @@ define : game-state-key key
         cdr value
 define : game-state-key-set! key value
     set! %game-state : alist-cons key value : game-state
+define : game-state-key-equal? key value
+    . "An arbitrary alist entry in the game state, used to keep decisions and outcomes."
+    equal? value : assoc key : game-state
+
+define : game-state-things
+    . "The set of things you have, equipment and other stuff."
+    define things : assoc 'things : game-state
+    and things
+        cdr things
+define : game-state-things-contains? thing
+    . "#f iff the things do not contain the thing, otherwise not #f"
+    member thing : assoc 'things : game-state
+define : game-state-things-add-one! thing
+    . "Add the given thing by its key"
+    define things : assoc 'things : game-state
+    set! things : cons thing things
+    set! %game-state : alist-cons 'things things : game-state
+define : game-state-things-remove-one! thing
+    . "Remove the given thing by its key, returning what was removed or #false"
+    define things : assoc 'things : game-state
+    define removed #f
+    set! things
+        let loop : (out '()) (things things)
+            cond
+                : null? things
+                  reverse! out
+                : equal? thing : car things
+                  set! removed thing
+                  append : reverse! out
+                           cdr things
+                else
+                  loop : cons (car things) out
+                         cdr things
+    set! %game-state : alist-cons 'things things : game-state
+    . removed
 
 define : game-state-id
     . "The identifier for the save-game."
-    let : : id : assoc 'id : game-state
-        and id
-            cdr id
+    define id : assoc 'id : game-state
+    and id
+        cdr id
 define* : game-state-id-set! id
     set! %game-state : alist-cons 'id id : game-state
 
@@ -133,7 +169,7 @@ define : profile-ability-score state profile-name ability
                     . 'juli 'explain
     cdr : assoc ability : profile-state state profile-name
 
-define : profile-state state profile-name 
+define : profile-state state profile-name
     . "Get the profile for the PROFILE-NAME."
     ##
         tests
@@ -151,7 +187,7 @@ define : score->description score
          {score < 3} "horrible"
          {score < 6} "bad"
          {score < 9} "weak"
-         {score < 12} "normal"
+         {score < 12} "ok"
          {score < 15} "good"
          {score < 18} "very good"
          {score < 21} "excellent"
@@ -190,13 +226,13 @@ define : challenge profile1 profile2 ability threshold
 
 define : prologue
     Enter : Old One :role narrator
-    
+
     Old One :eerie
         When the world was young
         lived in the trees
         a dryad from
         the hidden seas.
-    
+
     Old One
         Then humans came,
         logged for their hold
@@ -208,13 +244,13 @@ define : prologue
         grows in the wood,
         her spirit wakes,
         no longer good.
-        The seas are close again.    
+        The seas are close again.
 
 define : load-game
     define states
         remove : λ (x) : string-prefix? "." x
             game-states
-    cond 
+    cond
       : null? states
         Print
             No save games found. Starting new game.
@@ -270,7 +306,7 @@ define : title-screen
 
 define : welcome-screen
     Enter : Old One :role narrator
-    
+
     Old One
         I am your companion in this story.
         Where do you want to go?
@@ -283,7 +319,7 @@ define : first-encounter
             Melter Lark :profile melter
             Rooted Breeze :profile dryad
             Old One
-    
+
     Print
         Please choose your name
     game-state-init!
@@ -296,13 +332,13 @@ define : first-encounter
 
     Juli Fin
         Finally we have our own home!
-    
+
     Melter Lark
         It took long enough.
-    
+
     Juli Fin
         And it is moist for sure.
-    
+
     Melter Lark
         I will dry it out.
 
@@ -321,21 +357,21 @@ define : first-encounter
     Choose
         : explain your situation to appease the dryad
           ,(explain-your-home)
-        : fast-talk the dryad to get her to leave
+        : fast-talk the dryad to get her to leave and risk her anger
           ,(fast-talk-the-dryad)
-          
+
 
 define : fast-talk-the-dryad
     Enter : Juli Fin :profile juli
             Old One :role narrator
-    
+
     Juli Fin
         We’ve bought this house.
         It will be full of light and heat,
         you’ll be happier in the woods.
 
     let : : succeeded : challenge 'juli 'dryad 'fast-talk 3
-      cond 
+      cond
         succeeded
            Old One
                ,(color 'green) You succeeded. ,(color #f)
@@ -349,14 +385,14 @@ define : fast-talk-the-dryad
 define : explain-your-home
     Enter : Juli Fin :profile juli
             Old One :role narrator
-    
+
     Juli Fin
         I am Juli. We just got this house.
         We mean you no harm.
         Tell us what you need so we can live together in peace.
-    
+
     let : : succeeded : challenge 'juli 'dryad 'explain 3
-      cond 
+      cond
         succeeded
            Old One
                ,(color 'green) You managed to convince Rooted Breeze. ,(color #f)
@@ -370,28 +406,27 @@ define : explain-your-home
 ;; different outcomes of the first confrontation
 define : the-groove-lives
     Enter : Rooted Breeze :profile dryad
-    game-state-scene-set! the-groove-lives
-    game-state-key-set! 'dryad 'dryad-left-the-groove-lives
-    save-state : game-state-id
     Rooted Breeze
         I will move into the floor,
         bring the plank into the forest
         and I will leave you be.
+    game-state-scene-set! summer-market
+    game-state-key-set! 'dryad 'dryad-left-the-groove-lives
+    save-state : game-state-id
+    summer-market
 
 define : haunted-house
     Enter : Rooted Breeze :profile dryad
-    game-state-scene-set! haunted-house
-    game-state-key-set! 'dryad 'angry-dryad-haunts-the-house
-    save-state : game-state-id
     Rooted Breeze
         No fire will take hold in this house,
         and it is you and your people who will leave!
+    game-state-scene-set! summer-market
+    game-state-key-set! 'dryad 'angry-dryad-haunts-the-house
+    save-state : game-state-id
+    summer-market
 
 define : kindred-house-dryad
     Enter : Rooted Breeze :profile dryad
-    game-state-scene-set! kindred-house-dryad
-    game-state-key-set! 'dryad 'kindred-house-dryad
-    save-state : game-state-id
     Rooted Breeze
         I am Rooted Breeze,
         held captive for centuries.
@@ -399,6 +434,10 @@ define : kindred-house-dryad
         Build clean water in the back,
         and I will protect your home.
         ,(color 'green) Rooted Breeze becomes your kindred house dryad ,(color #f)
+    game-state-scene-set! summer-market
+    game-state-key-set! 'dryad 'kindred-house-dryad
+    save-state : game-state-id
+    summer-market
 
 define : fight-the-dryad
     Enter : Rooted Breeze :profile dryad
@@ -410,23 +449,88 @@ define : fight-the-dryad
 
 define : killed-the-dryad
     Enter : Rooted Breeze :profile dryad
-    game-state-scene-set! killed-the-dryad
-    game-state-key-set! 'dryad 'killed-the-dryad
-    save-state : game-state-id
     Rooted Breeze
         You will suffer for this!
         ,(color 'red) gained dryad essence ,(color #f)
+    game-state-things-add-one! 'dryad-essence
+    game-state-scene-set! summer-market
+    game-state-key-set! 'dryad 'killed-the-dryad
+    save-state : game-state-id
+    summer-market
 
 define : dryad-abducted-melter
     Enter : Rooted Breeze :profile dryad
-    game-state-scene-set! dryad-abducted-melter
-    game-state-key-set! 'dryad 'dryad-abducted-melter
-    save-state : game-state-id
     Rooted Breeze
         You tried to fight and you lost.
         You are mine now, and you will pay!
         ,(color 'red) Takes Melter into the woods ,(color #f)
+    game-state-scene-set! summer-market
+    game-state-key-set! 'dryad 'dryad-abducted-melter
+    save-state : game-state-id
+    summer-market
 
+define : summer-market
+    Enter : Juli Fin :profile juli
+            Melter Lark :profile melter
+            Old One
+
+    when : game-state-key-equal? 'dryad 'dryad-abducted-melter
+        Old One
+            The next day Melter returned,
+            strange and absent,
+            missing something he had been before.
+
+    Old One
+        As a year goes by,
+        Juli and Melter get to know the villagers.
+        The days seem quiet,
+        filled with work.
+
+    Melter Lark
+        Are you ready for the market?
+
+    Juli Fin
+        I packed your knives and my poaches.
+
+    Melter Lark
+        Remember your spear.
+
+    Juli Fin
+        But they welcomed us so nicely,
+        and the king is far away.
+        What should happen?
+
+    if : game-state-key-equal? 'dryad 'angry-dryad-haunts-the-house
+        Melter Lark
+            The dark water spread further.
+            Nothing can catch fire anywhere near our house.
+            Something is getting stranger.
+        Melter Lark
+            The wind is too moist,
+            my steel spoils at the lightest touch.
+            I don’t trust the peace.
+
+    Old One
+        The day goes by,
+        friends and neighbors join.
+        They buy and talk.
+        Then a child stumbles and falls,
+        and a foreign merchant raises a crossbow.
+
+    second-dryad-the-child
+
+define : second-dryad-the-child
+    Enter : Becky Waly ;; the merchant
+            Geb Namia ;; the child
+            Juli Fin
+            Melter Lark
+
+    game-state-scene-set! second-dryad-the-child
+    game-state-key-set! 'dryad 'dryad-abducted-melter
+    save-state : game-state-id
+
+    Becky Waly
+        Step back. It has to die!
 
 
 define : help args
@@ -444,7 +548,7 @@ define : test
 
 define : final-action? args
    if {(length args) > 1}
-     cond 
+     cond
        : equal? "--help" : second args
          help args
          . #t
@@ -475,4 +579,3 @@ define : main args
          when : null? states
              prologue
          welcome-screen
-
