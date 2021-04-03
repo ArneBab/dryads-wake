@@ -224,6 +224,21 @@ define : challenge profile1 profile2 ability threshold
     increase-ability-probabilistic profile2 ability
     check score1 score2 threshold
 
+
+define-syntax-rule : define-scene (scene-name) body ...
+    . "A scene that saves its state. Loading the game again will start at the last entered scene."
+    define : scene-name
+        game-state-scene-set! scene-name
+        save-state : game-state-id
+        define : scene ;; defining an inner procedure to allow setting properties
+            . body ...
+        let : : name : procedure-property scene-name 'name
+            set-procedure-properties! scene-name : procedure-properties scene
+            set-procedure-property! scene-name 'name name
+        scene
+
+;; The game story
+
 define : prologue
     Enter : Old One :role narrator
 
