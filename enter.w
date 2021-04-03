@@ -107,13 +107,14 @@ define-syntax say-words
                        . #f
                      : equal? w '..
                        show "."
+                       show " "
                      else
                        show : ->string w
                        show " "
                  say-words word2 words ...
-            : _ word words ...
+            : _ last-word words ...
               #` begin
-                 let : : w `word
+                 let : : w `last-word
                    cond
                      : equal? w #f
                        . #f
