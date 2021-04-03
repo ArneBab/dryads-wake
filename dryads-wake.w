@@ -433,6 +433,7 @@ define : haunted-house
     Rooted Breeze
         No fire will take hold in this house,
         and it is you and your people who will leave!
+        ,(color 'white) The dryad disappears to haunt the house. ,(color #f)
     game-state-key-set! 'dryad 'angry-dryad-haunts-the-house
     summer-market
 
@@ -490,9 +491,7 @@ define-scene : summer-market
         Juli and Melter get to know the villagers.
         The days seem quiet,
         filled with work.
-
-    Print
-        ...
+        ... ,(begin (usleep 300000) #f) ... ,(begin (usleep 600000) #f) ... ,(begin (sleep 1) #f)
 
     Melter Lark
         Are you ready for the market?
