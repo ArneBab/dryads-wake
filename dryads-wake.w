@@ -547,8 +547,8 @@ define : to-be-continued
         Please come back with our next release
         to continue.
     
-    Print
-        Load your game with the next releas
+    Old One
+        Load your game with the next release
         to continue in the last scene.
         Thank you for playing!
         
