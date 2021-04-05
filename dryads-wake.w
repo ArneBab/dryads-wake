@@ -532,8 +532,27 @@ define-scene : second-dryad-the-child
             Juli Fin
             Melter Lark
 
-    Becky Waly
+    Becky Waly :aims-with-the-crossbow
         Step back. It has to die!
+        
+    to-be-continued
+
+
+define : to-be-continued
+    Enter : Old One
+    
+    Old One
+        You reached the end of the story
+        that is already written.
+        Please come back with our next release
+        to continue.
+    
+    Print
+        Load your game with the next releas
+        to continue in the last scene.
+        Thank you for playing!
+        
+        
 
 
 define : help args
