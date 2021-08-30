@@ -574,7 +574,7 @@ import : web response
     
     
 define : as-webserver
-    . "serve dryads wake over a server port."
+    . "serve dryads wake over a server port. This REQUIRES guile-websocket installed."
     ;; TODO: understand https://git.dthompson.us/guile-websocket.git/tree/web/socket/server.scm and create a port with make-soft-port that writes character by character to the websocket instead of only reacting to messages. Maybe put the characters to write into a queue. Soft port that has (write-frame (response (make-text-frame char))) as write function and make handle-data-frame write into an input queue on which the getting-one-character thunk in the soft port can poll-wait.
     
     ;; Use with 
