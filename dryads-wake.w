@@ -568,6 +568,18 @@ define : test
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
 
+import : web server
+
+define : as-webserver
+    . "serve dryads wake over a server port."
+    ;; TODO: understand https://git.dthompson.us/guile-websocket.git/tree/web/socket/server.scm and create a port with make-soft-port that writes character by character to the websocket instead of only reacting to messages. Maybe put the characters to write into a queue. Soft port that has (write-frame (response (make-text-frame char))) as write function and make handle-data-frame write into an input queue on which the getting-one-character thunk in the soft port can poll-wait.
+    define : handler request body
+        values '((content-type . (text/plain)))
+            lambda : port
+                with-output-to-port port
+                    λ () : title-screen
+    run-server handler
+
 define : final-action? args
    if {(length args) > 1}
      cond
@@ -580,6 +592,9 @@ define : final-action? args
          . #t
        : equal? "--test" : second args
          test
+         . #t
+       : equal? "--servertest" : second args
+         as-webserver
          . #t
        : equal? "--scene" : second args
          game-state-init!
