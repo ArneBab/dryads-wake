@@ -568,17 +568,45 @@ define : test
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
 
-import : web server
+import : only (websocket) run-server websocket-available? make-server-socket
 
+import : web response
+    
+    
 define : as-webserver
     . "serve dryads wake over a server port."
     ;; TODO: understand https://git.dthompson.us/guile-websocket.git/tree/web/socket/server.scm and create a port with make-soft-port that writes character by character to the websocket instead of only reacting to messages. Maybe put the characters to write into a queue. Soft port that has (write-frame (response (make-text-frame char))) as write function and make handle-data-frame write into an input queue on which the getting-one-character thunk in the soft port can poll-wait.
-    define : handler request body
-        values '((content-type . (text/plain)))
-            lambda : port
-                with-output-to-port port
-                    λ () : title-screen
-    run-server handler
+    
+    ;; Use with 
+    ;; var ws = new WebSocket("ws://127.0.0.1:8080");
+    ;;      console.log("initialized websocket");
+    ;;      ws.onmessage = function(evt) {
+    ;;          document.write(evt.data);
+    ;;      };
+    ;;      ws.onopen = function() {
+    ;;          console.log("connected");
+    ;;          ws.send("Hello, there!");
+    ;;      }
+    ;;      ws.onclose = function() {
+    ;;          console.log("closed websocket");
+    ;;      }
+    ;; ws.send("")
+    define : handler client-socket write-frame make-text-frame data
+        define stdout : current-output-port
+        define p
+            make-soft-port
+             vector
+                 λ (c) : write-frame (make-text-frame (string c)) client-socket
+                 λ (s) : write-frame (make-text-frame s) client-socket
+                 λ () : display "." stdout
+                 λ () : char-upcase : read-char
+                 λ () : display "@" stdout
+             . "rw"
+        with-output-to-port p
+            λ () : title-screen
+    if : websocket-available?
+        run-server handler : make-server-socket #:port 8080
+        . #f
 
 define : final-action? args
    if {(length args) > 1}

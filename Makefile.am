@@ -52,7 +52,7 @@ enter.go : enter.w doctests.go
 language/wisp/spec.go: language/wisp/spec.scm language/wisp.go 
 
 dryads-wake : dryads-wake.w Makefile.am
-	head -n "$$(grep -hnm1 '!#' "$<"  | cut -f1 -d:)" "$<" | sed 's,-L $$(dirname $$(realpath "$$0")) -C $$(dirname $$(realpath "$$0")),-L "$(sitewispdir)" -C "$(gowdir)" -C "$(goscmdir)",' > "$@"
+	head -n "$$(grep -hnm1 '!#' "$<"  | cut -f1 -d:)" "$<" | sed 's,-L $$(dirname $$(realpath "$$0")) -C $$(dirname $$(realpath "$$0")),-L "$(sitewispdir)" -C "$(gowdir)" -C "$(goscmdir)" -L "$$GUIX_ENVIRONMENT/share/guile/site/3.0/" -C "$$GUIX_ENVIRONMENT/lib/guile/3.0/site-ccache/",' > "$@"
 
 TESTS=simpletest.sh
 
