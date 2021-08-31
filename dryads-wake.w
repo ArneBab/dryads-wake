@@ -572,25 +572,9 @@ import : only (websocket) run-server websocket-available? make-server-socket
 
 import : web response
     
-    
 define : as-webserver
     . "serve dryads wake over a server port. This REQUIRES guile-websocket installed."
-    ;; TODO: understand https://git.dthompson.us/guile-websocket.git/tree/web/socket/server.scm and create a port with make-soft-port that writes character by character to the websocket instead of only reacting to messages. Maybe put the characters to write into a queue. Soft port that has (write-frame (response (make-text-frame char))) as write function and make handle-data-frame write into an input queue on which the getting-one-character thunk in the soft port can poll-wait.
-    
-    ;; Use with 
-    ;; var ws = new WebSocket("ws://127.0.0.1:8080");
-    ;;      console.log("initialized websocket");
-    ;;      ws.onmessage = function(evt) {
-    ;;          document.write(evt.data);
-    ;;      };
-    ;;      ws.onopen = function() {
-    ;;          console.log("connected");
-    ;;          ws.send("Hello, there!");
-    ;;      }
-    ;;      ws.onclose = function() {
-    ;;          console.log("closed websocket");
-    ;;      }
-    ;; ws.send("")
+    ;; TODO: Currently this is called on websocket.send()
     define : handler client-socket write-frame make-text-frame data
         define stdout : current-output-port
         define p
@@ -599,7 +583,7 @@ define : as-webserver
                  λ (c) : write-frame (make-text-frame (string c)) client-socket
                  λ (s) : if client-socket (write-frame (make-text-frame s)  client-socket) (display s stdout)
                  λ () : display "." stdout
-                 λ () : char-upcase : read-char
+                 λ () : char-upcase : read-char ;; TODO: replace by grabbing from a queue
                  λ () : display "@" stdout
              . "rw"
         with-output-to-port p
