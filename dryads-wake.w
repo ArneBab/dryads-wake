@@ -604,6 +604,8 @@ define : as-webserver
              . "rw"
         with-output-to-port p
             λ () : title-screen
+        ;; currently data sent via the websocket is returned
+        . data
     if : websocket-available?
         run-server handler
             make-server-socket #:port 8080
