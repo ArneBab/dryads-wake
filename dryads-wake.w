@@ -597,7 +597,7 @@ define : as-webserver
             make-soft-port
              vector
                  λ (c) : write-frame (make-text-frame (string c)) client-socket
-                 λ (s) : write-frame (make-text-frame s) client-socket
+                 λ (s) : if client-socket (write-frame (make-text-frame s)  client-socket) (display s stdout)
                  λ () : display "." stdout
                  λ () : char-upcase : read-char
                  λ () : display "@" stdout
@@ -605,7 +605,8 @@ define : as-webserver
         with-output-to-port p
             λ () : title-screen
     if : websocket-available?
-        run-server handler : make-server-socket #:port 8080
+        run-server handler
+            make-server-socket #:port 8080
         . #f
 
 define : final-action? args

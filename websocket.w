@@ -55,11 +55,13 @@ headers required for a WebSocket handshake."
 connection for the client whose key is CLIENT-KEY, a base64 encoded
 string."
   ;; See section 4.2.2.
-  (let ((accept-key (make-accept-key (string-trim-both client-key))))
-    (build-response #:code 101
-                    #:headers `((upgrade . ("websocket"))
-                                (connection . (upgrade))
-                                (sec-websocket-accept . ,accept-key)))))
+  (if (not client-key)
+      (build-response #:code 200)
+      (let ((accept-key (make-accept-key (string-trim-both client-key))))
+          (build-response #:code 101
+              #:headers `((upgrade . ("websocket"))
+                          (connection . (upgrade))
+                          (sec-websocket-accept . ,accept-key))))))
 
 . (define* (make-server-socket #:key
                              (host #f)
@@ -74,6 +76,25 @@ string."
 . (define (accept-new-client server-socket)
   (match (accept server-socket)
     ((client-socket . _) client-socket)))
+
+define static-response
+    . "<html><head><title>Dryads Wake</title></head><body><pre id='dryads-wake-content'></pre><form id='dryads-wake-form'><input type='text' id='dryads-wake-input'/></form><script>
+      var ws = new WebSocket('ws://127.0.0.1:8080');
+      console.log('initialized websocket');
+      ws.onmessage = function(evt) {
+          document.getElementById('dryads-wake-content').textContent += evt.data;
+      };
+      ws.onopen = function() {
+          console.log('connected');
+          ws.send('');
+      }
+      ws.onclose = function() {
+          console.log('closed websocket');
+      }
+      var form = document.getElementById('dryads-wake-form');
+      var inp = document.getElementById('dryads-wake-input');
+      form.onsubmit = () => { ws.send(inp.value); inp.value = ''; return false };
+    </script></body></html>"
 
 . (define (serve-client client-socket handler)
   "Serve client connected via CLIENT-SOCKET by performing the HTTP
@@ -100,42 +121,47 @@ called for each complete message that is received."
 
   ;; Perform the HTTP handshake and upgrade to WebSocket protocol.
   (let* ((request (read-handshake-request client-socket))
-         (client-key (or (assoc-ref (request-headers request) 'sec-websocket-key) ""))
+         (client-key (assoc-ref (request-headers request) 'sec-websocket-key))
          (response (make-handshake-response client-key)))
     (write-response response client-socket)
-    (let loop ((fragments '())
-               (type #f))
-      (let ((frame (read-frame-maybe)))
-        (cond
-         ;; EOF - port is closed.
-         ((not frame)
-          (close-port client-socket))
-         ;; Per section 5.4, control frames may appear interspersed
-         ;; along with a fragmented message.
-         ((close-frame? frame)
-          ;; Per section 5.5.1, echo the close frame back to the
-          ;; client before closing the socket.  The client may no
-          ;; longer be listening.
-          (false-if-exception
-           (write-frame (make-close-frame (frame-data frame)) client-socket))
-          (close-port client-socket))
-         ((ping-frame? frame)
-          ;; Per section 5.5.3, a pong frame must include the exact
-          ;; same data as the ping frame.
-          (write-frame (make-pong-frame (frame-data frame)) client-socket)
-          (loop fragments type))
-         ((pong-frame? frame) ; silently ignore pongs
-          (loop fragments type))
-         ((first-fragment-frame? frame) ; begin accumulating fragments
-          (loop (list frame) (frame-type frame)))
-         ((final-fragment-frame? frame) ; concatenate all fragments
-          (handle-data-frame type (frame-concatenate (reverse fragments)))
-          (loop '() #f))
-         ((fragment-frame? frame) ; add a fragment
-          (loop (cons frame fragments) type))
-         ((data-frame? frame) ; unfragmented data frame
-          (handle-data-frame (frame-type frame) (frame-data frame))
-          (loop '() #f)))))))
+    (if (not client-key)
+      (begin 
+          (display static-response client-socket)
+          (close client-socket))
+      
+      (let loop ((fragments '())
+                 (type #f))
+        (let ((frame (read-frame-maybe)))
+          (cond
+           ;; EOF - port is closed.
+           ((not frame)
+            (close-port client-socket))
+           ;; Per section 5.4, control frames may appear interspersed
+           ;; along with a fragmented message.
+           ((close-frame? frame)
+            ;; Per section 5.5.1, echo the close frame back to the
+            ;; client before closing the socket.  The client may no
+            ;; longer be listening.
+            (false-if-exception
+             (write-frame (make-close-frame (frame-data frame)) client-socket))
+            (close-port client-socket))
+           ((ping-frame? frame)
+            ;; Per section 5.5.3, a pong frame must include the exact
+            ;; same data as the ping frame.
+            (write-frame (make-pong-frame (frame-data frame)) client-socket)
+            (loop fragments type))
+           ((pong-frame? frame) ; silently ignore pongs
+            (loop fragments type))
+           ((first-fragment-frame? frame) ; begin accumulating fragments
+            (loop (list frame) (frame-type frame)))
+           ((final-fragment-frame? frame) ; concatenate all fragments
+            (handle-data-frame type (frame-concatenate (reverse fragments)))
+            (loop '() #f))
+           ((fragment-frame? frame) ; add a fragment
+            (loop (cons frame fragments) type))
+           ((data-frame? frame) ; unfragmented data frame
+            (handle-data-frame (frame-type frame) (frame-data frame))
+            (loop '() #f))))))))
 
 
 define* : run-server handler #:optional (server-socket (make-server-socket))
