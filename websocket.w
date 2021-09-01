@@ -34,6 +34,8 @@ import
     web request
     web response
     web uri
+    fibers
+    fibers channels
 
 ; false-if-exception
 import
@@ -96,24 +98,16 @@ define static-response
       form.onsubmit = () => { ws.send(inp.value); inp.value = ''; return false };
     </script></body></html>"
 
-. (define (serve-client client-socket handler)
+. (define (serve-client client-socket channel)
   "Serve client connected via CLIENT-SOCKET by performing the HTTP
 handshake and listening for control and data frames.  HANDLER is
 called for each complete message that is received."
+  ;; create delimited contituation to get a co-routine where the handler can jump back here when it needs input.
   (define (handle-data-frame type data)
-    (let* ((result   (handler client-socket write-frame make-text-frame (match type
+    (display data)
+    (put-message channel (match type
                                 ('text   (utf8->string data))
                                 ('binary data))))
-           (response (cond
-                      ((string? result)
-                       (make-text-frame result))
-                      ((bytevector? result)
-                       (make-binary-frame result))
-                      ((not result)
-                       #f))))
-
-      (when response
-        (write-frame response client-socket))))
 
   (define (read-frame-maybe)
     (and (not (port-eof? client-socket))
@@ -139,6 +133,7 @@ called for each complete message that is received."
            ;; Per section 5.4, control frames may appear interspersed
            ;; along with a fragmented message.
            ((close-frame? frame)
+            (display 'close-frame)
             ;; Per section 5.5.1, echo the close frame back to the
             ;; client before closing the socket.  The client may no
             ;; longer be listening.
@@ -146,20 +141,26 @@ called for each complete message that is received."
              (write-frame (make-close-frame (frame-data frame)) client-socket))
             (close-port client-socket))
            ((ping-frame? frame)
+            (display 'ping-frame)
             ;; Per section 5.5.3, a pong frame must include the exact
             ;; same data as the ping frame.
             (write-frame (make-pong-frame (frame-data frame)) client-socket)
             (loop fragments type))
            ((pong-frame? frame) ; silently ignore pongs
+            (display 'pong-frame)
             (loop fragments type))
            ((first-fragment-frame? frame) ; begin accumulating fragments
+            (display 'first-fragment-frame)
             (loop (list frame) (frame-type frame)))
            ((final-fragment-frame? frame) ; concatenate all fragments
+            (display 'final-fragment-frame)
             (handle-data-frame type (frame-concatenate (reverse fragments)))
             (loop '() #f))
            ((fragment-frame? frame) ; add a fragment
+            (display 'fragment-frame)
             (loop (cons frame fragments) type))
            ((data-frame? frame) ; unfragmented data frame
+            (display 'data-frame)
             (handle-data-frame (frame-type frame) (frame-data frame))
             (loop '() #f)))))))))
 
@@ -176,5 +177,11 @@ should be sent back."
     listen server-socket 1
     sigaction SIGPIPE SIG_IGN
     let loop :
-        serve-client (accept-new-client server-socket) handler
+        run-fibers
+            λ :
+              let
+                : input-channel : make-channel
+                  client-socket : accept-new-client server-socket
+                spawn-fiber : λ () : handler client-socket write-frame make-text-frame input-channel
+                serve-client client-socket input-channel
         loop

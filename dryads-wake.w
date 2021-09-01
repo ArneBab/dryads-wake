@@ -569,13 +569,14 @@ define : test
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
 
 import : only (websocket) run-server websocket-available? make-server-socket
+         fibers channels
 
 import : web response
     
 define : as-webserver
     . "serve dryads wake over a server port. This REQUIRES guile-websocket installed."
     ;; TODO: Currently this is called on websocket.send()
-    define : handler client-socket write-frame make-text-frame data
+    define : handler client-socket write-frame make-text-frame input-channel
         define stdout : current-output-port
         define p
             make-soft-port
@@ -583,13 +584,15 @@ define : as-webserver
                  λ (c) : write-frame (make-text-frame (string c)) client-socket
                  λ (s) : if client-socket (write-frame (make-text-frame s)  client-socket) (display s stdout)
                  λ () : display "." stdout
-                 λ () : char-upcase : read-char ;; TODO: replace by grabbing from a queue
+                 λ () : get-message input-channel
                  λ () : display "@" stdout
              . "rw"
+        ;; wait until the websocket is connected
+        get-message input-channel
         with-output-to-port p
             λ () : title-screen
         ;; currently data sent via the websocket is returned
-        . data
+        . #t
     if : websocket-available?
         run-server handler
             make-server-socket #:port 8080
