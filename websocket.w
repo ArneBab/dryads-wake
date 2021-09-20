@@ -104,10 +104,12 @@ handshake and listening for control and data frames.  HANDLER is
 called for each complete message that is received."
   ;; create delimited contituation to get a co-routine where the handler can jump back here when it needs input.
   (define (handle-data-frame type data)
-    (display data)
-    (put-message channel (match type
+    (define message (match type
                                 ('text   (utf8->string data))
-                                ('binary data))))
+                                ('binary data)))
+    (display message)
+    (put-message channel message)
+    (display 'handled-data-frame))
 
   (define (read-frame-maybe)
     (and (not (port-eof? client-socket))
@@ -125,10 +127,13 @@ called for each complete message that is received."
       
       (let loop ((fragments '())
                  (type #f))
+        (display 'reading)
         (let ((frame (read-frame-maybe)))
+          (display 'read)
           (cond
            ;; EOF - port is closed.
            ((not frame)
+            (display 'not-frame)
             (close-port client-socket))
            ;; Per section 5.4, control frames may appear interspersed
            ;; along with a fragmented message.

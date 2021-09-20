@@ -28,6 +28,7 @@ import
     only (srfi srfi-1) first second third alist-cons assoc lset<= lset-intersection lset-difference remove drop
     only (ice-9 ftw) scandir
     only (ice-9 rdelim) read-line
+    only (deque) ideque ideque-add-back! ideque-pop-front! ideque-empty?
     enter
     only (d6) roll check
     doctests
@@ -578,19 +579,29 @@ define : as-webserver
     ;; TODO: Currently this is called on websocket.send()
     define : handler client-socket write-frame make-text-frame input-channel
         define stdout : current-output-port
+        define char-queue : ideque '()
         define p
             make-soft-port
              vector
-                 λ (c) : write-frame (make-text-frame (string c)) client-socket
-                 λ (s) : if client-socket (write-frame (make-text-frame s)  client-socket) (display s stdout)
+                 λ (c) : if client-socket (write-frame (make-text-frame (string c)) client-socket) (display c stdout)
+                 λ (s) : if client-socket (write-frame (make-text-frame s) client-socket) (display s stdout)
                  λ () : display "." stdout
-                 λ () : get-message input-channel
+                 λ ()
+                   when (ideque-empty? char-queue) 
+                     let ((message (get-message input-channel))) 
+                       display 'input-in-port
+                       display message stdout
+                       map (λ (c) (ideque-add-back! char-queue c)) : string->list message
+                   ideque-pop-front! char-queue
                  λ () : display "@" stdout
              . "rw"
         ;; wait until the websocket is connected
-        get-message input-channel
-        with-output-to-port p
-            λ () : title-screen
+        display : get-message input-channel
+        with-input-from-port p
+          λ ()
+            with-output-to-port p
+              λ ()
+                welcome-screen
         ;; currently data sent via the websocket is returned
         . #t
     if : websocket-available?
