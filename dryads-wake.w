@@ -480,7 +480,8 @@ define : dryad-abducted-melter
     Rooted Breeze
         You tried to fight and you lost.
         You are mine now, and you will pay!
-        ,(color 'red) Takes Melter into the woods ,(color #f)
+        ,(color 'red) Takes Melter into the woods
+        Melter returns after many weeks, but he is changed. ,(color #f)
     game-state-key-set! 'dryad 'dryad-abducted-melter
     summer-market
 
