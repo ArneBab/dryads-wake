@@ -81,11 +81,12 @@ string."
     ((client-socket . _) client-socket)))
 
 define static-response
-    . "<html><head><title>Dryads Wake</title></head><body><pre id='dryads-wake-content'></pre><form id='dryads-wake-form'><input type='text' id='dryads-wake-input'/></form><script>
+    . "<html><head><title>Dryads Wake</title></head><body><pre style=\"white-space: pre-wrap\" id='dryads-wake-content'></pre><form id='dryads-wake-form'><input type='text' id='dryads-wake-input'/></form><script>
       var ws = new WebSocket('ws://127.0.0.1:8080');
       console.log('initialized websocket');
       ws.onmessage = function(evt) {
-          document.getElementById('dryads-wake-content').textContent += evt.data;
+          document.getElementById('dryads-wake-content').innerHTML += evt.data;;
+          document.getElementById('dryads-wake-input').scrollIntoView();
       };
       ws.onopen = function() {
           console.log('connected');
@@ -105,7 +106,8 @@ handshake and listening for control and data frames.  HANDLER is
 called for each complete message that is received."
   ;; create delimited contituation to get a co-routine where the handler can jump back here when it needs input.
   (define (show-symbol x)
-    (map write-char (string->list (symbol->string x))))
+    ;; (map write-char (string->list (symbol->string x))))
+    #f)
   (define (handle-data-frame type data)
     (sleep 0.001)
     (define message 

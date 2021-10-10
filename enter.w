@@ -41,6 +41,7 @@ define-module : enter
         . Ask Choose ask respond
         . Enter Scene Call
         . main 
+    . #:declarative? #f
 
 use-modules : ice-9 optargs
               srfi srfi-1

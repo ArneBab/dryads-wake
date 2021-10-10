@@ -17,7 +17,7 @@ fi
 
 define-module : dryads-wake
     . #:export : main
-
+    . #:declarative? #f
 
 import
     only (srfi srfi-19) current-date date->string string->date date->time-utc time-utc->date
@@ -586,6 +586,19 @@ import : only (websocket) run-server websocket-available? make-server-socket
 
 import : web response
 
+;; replacement for the regular coloring to use span.
+define html-colortable
+    `
+      #f . ""
+      black . ""
+      blue . ""
+      yellow . ""
+      red . ""
+      cyan . ""
+      magenta . ""
+      green . ""
+      white . ""
+
 ;; TODO: maybe add some compat code to release the fiber in enter? Maybe replace write and read?
 define : as-webserver
     . "serve dryads wake over a server port. This REQUIRES guile-websocket installed."
@@ -603,11 +616,11 @@ define : as-webserver
                 with-output-to-port : car out-socket
                   λ ()
                     welcome-screen
+          . #:parallel? #t                    
         ;; put data from the websocket into the input
         spawn-fiber
           λ ()
               while #t
-                  sleep 0.001
                   let : : message : get-message input-channel
                       ;; yield-current-fiber
                       
@@ -619,15 +632,16 @@ define : as-webserver
         ;; provide all data from socketpair as output via the websocket
         spawn-fiber
           λ ()
-            while #t ;; : not : eof-object? : peek-char out-port
-                sleep 0.000001
-                when : char-ready? : cdr out-socket
-                   ;; write-char #\X stdout
-                   let ((char (read-char (cdr out-socket))))
-                       write-frame : make-text-frame : string char
-                                    . client-socket
-          . #:parallel? #t
+            let : : sock : cdr out-socket
+              while #t
+                sleep 0.001
+                when : char-ready? sock
+                  let : : char  : read-char sock
+                    write-frame : make-text-frame : string char
+                                . client-socket
+            . #:parallel? #t
         while #t #t
+    module-set! (resolve-module '(enter)) 'colortable html-colortable
     if : websocket-available?
         run-server handler
             make-server-socket #:port 8080
