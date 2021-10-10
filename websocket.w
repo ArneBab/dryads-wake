@@ -36,6 +36,7 @@ import
     web uri
     fibers
     fibers channels
+    fibers internal
 
 ; false-if-exception
 import
@@ -103,13 +104,18 @@ define static-response
 handshake and listening for control and data frames.  HANDLER is
 called for each complete message that is received."
   ;; create delimited contituation to get a co-routine where the handler can jump back here when it needs input.
+  (define (show-symbol x)
+    (map write-char (string->list (symbol->string x))))
   (define (handle-data-frame type data)
-    (define message (match type
-                                ('text   (utf8->string data))
-                                ('binary data)))
-    (display message)
-    (put-message channel message)
-    (display 'handled-data-frame))
+    (sleep 0.001)
+    (define message 
+      (match type
+        ('text   (let ((msg (utf8->string data)))
+            ;; if the message is not empty, add a linebreak (that’s swallowed by the websocket)
+            (if (string-null? msg) msg (string-append msg "\n"))))
+        ('binary data)))
+   (put-message channel message)
+    (show-symbol 'handled-data-frame))
 
   (define (read-frame-maybe)
     (and (not (port-eof? client-socket))
@@ -121,24 +127,25 @@ called for each complete message that is received."
          (response (make-handshake-response client-key)))
     (when (false-if-exception (write-response response client-socket))
      (if (not client-key)
-      (begin 
-          (display static-response client-socket)
+      (begin
+          (map (λ(x) (write-char x client-socket)) (string->list static-response))
           (close client-socket))
       
       (let loop ((fragments '())
                  (type #f))
-        (display 'reading)
+        (show-symbol 'reading)
+        
         (let ((frame (read-frame-maybe)))
-          (display 'read)
+          (show-symbol 'read)
           (cond
            ;; EOF - port is closed.
            ((not frame)
-            (display 'not-frame)
+            (show-symbol 'not-frame)
             (close-port client-socket))
            ;; Per section 5.4, control frames may appear interspersed
            ;; along with a fragmented message.
            ((close-frame? frame)
-            (display 'close-frame)
+            (show-symbol 'close-frame)
             ;; Per section 5.5.1, echo the close frame back to the
             ;; client before closing the socket.  The client may no
             ;; longer be listening.
@@ -146,26 +153,26 @@ called for each complete message that is received."
              (write-frame (make-close-frame (frame-data frame)) client-socket))
             (close-port client-socket))
            ((ping-frame? frame)
-            (display 'ping-frame)
+            (show-symbol 'ping-frame)
             ;; Per section 5.5.3, a pong frame must include the exact
             ;; same data as the ping frame.
             (write-frame (make-pong-frame (frame-data frame)) client-socket)
             (loop fragments type))
            ((pong-frame? frame) ; silently ignore pongs
-            (display 'pong-frame)
+            (show-symbol 'pong-frame)
             (loop fragments type))
            ((first-fragment-frame? frame) ; begin accumulating fragments
-            (display 'first-fragment-frame)
+            (show-symbol 'first-fragment-frame)
             (loop (list frame) (frame-type frame)))
            ((final-fragment-frame? frame) ; concatenate all fragments
-            (display 'final-fragment-frame)
+            (show-symbol 'final-fragment-frame)
             (handle-data-frame type (frame-concatenate (reverse fragments)))
             (loop '() #f))
            ((fragment-frame? frame) ; add a fragment
-            (display 'fragment-frame)
+            (show-symbol 'fragment-frame)
             (loop (cons frame fragments) type))
            ((data-frame? frame) ; unfragmented data frame
-            (display 'data-frame)
+            (show-symbol 'data-frame)
             (handle-data-frame (frame-type frame) (frame-data frame))
             (loop '() #f)))))))))
 
@@ -181,12 +188,16 @@ client in response to their message, and #f indicates that nothing
 should be sent back."
     listen server-socket 1
     sigaction SIGPIPE SIG_IGN
+    ;; TODO: split sockets by session
     let loop :
         run-fibers
             λ :
               let
                 : input-channel : make-channel
                   client-socket : accept-new-client server-socket
+                ;; let ((flags (fcntl client-socket F_GETFL)))
+                ;;   fcntl client-socket F_SETFL : logior O_NONBLOCK flags
                 spawn-fiber : λ () : handler client-socket write-frame make-text-frame input-channel
+                  . #:parallel? #t
                 serve-client client-socket input-channel
         loop

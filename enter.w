@@ -47,6 +47,8 @@ use-modules : ice-9 optargs
               system syntax
               ice-9 rdelim
               ice-9 pretty-print
+              fibers internal
+              fibers
 
 define introduced-names '()
 
@@ -64,12 +66,13 @@ define : ->string x
 
 define : show str
       let lp : : chars : string->list str
-          cond 
+          cond
             : null? chars
               . #t
             else
-              display : car chars
-              usleep 60000
+              write-char (car chars) (current-error-port)
+              write-char : car chars
+              sleep 0.06
               lp : cdr chars
 
 
@@ -90,10 +93,14 @@ define : color col
        . "helper function to colorize the input"
        cond
          : assoc col colortable
-           format #t : assoc-ref colortable col
+           map write-char
+             string->list
+               format #f : assoc-ref colortable col
            . #f
          else
-           format #t : assoc-ref colortable #f
+           map write-char
+             string->list
+               format #f : assoc-ref colortable #f
            . #f
 
 define-syntax say-words
@@ -207,7 +214,7 @@ define-syntax print-lines ;; this is say-lines without indentation and without u
                  print-lines ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
             : _ ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0  (() lines ...)
               #` begin
-                 usleep 200000
+                 sleep 0.2
                  newline
                  print-lines (lines ...)
             ;; lines of form ,(...)
@@ -277,8 +284,10 @@ define : say-name nameparts
               error 
                 format #f "Tried to use ~A who did not Enter. Introduced names: ~A" 
                   . pure-name introduced-names
-         format #t "\n~A\n"
-           string-join : map symbol->string described-name
+         map write-char
+           string->list
+             format #f "\n~A\n"
+               string-join : map symbol->string described-name
 
 
 define-syntax say
@@ -436,8 +445,10 @@ define : ask choices
     let*
       : input (format #f "~a" (peek-char))
       ;; drain all user input, most importantly the linebreak after the answer
-      while : char-ready? (current-input-port)
-          read-char (current-input-port)
+      while : char-ready?
+          if : equal? #\newline input
+            set! input : read-char
+            read-char
       . input
       
 define-syntax-rule : respond line lines ...

@@ -27,7 +27,6 @@ import
     only (ice-9 format) format
     only (srfi srfi-1) first second third alist-cons assoc lset<= lset-intersection lset-difference remove drop
     only (ice-9 ftw) scandir
-    only (ice-9 rdelim) read-line
     only (deque) ideque ideque-add-back! ideque-pop-front! ideque-empty?
     enter
     only (d6) roll check
@@ -287,6 +286,13 @@ define : load-game
                     ,(first-encounter)
 
 
+define : read-line
+    let loop : : chars '()
+        define char : read-char
+        if : and (not (null? chars)) (equal? #\newline char)
+           apply string : reverse! chars
+           loop : cons char chars
+
 define : welcome-menu
     define states
         remove : λ (x) : string-prefix? "." x
@@ -339,7 +345,9 @@ define : first-encounter
     Print
         Please choose your name
     game-state-init!
-    game-state-name-set! : read-line
+    let : : name : read-line
+      map (λ(x) (write-char x (current-error-port))) : string->list name
+      game-state-name-set! name
     game-state-id-set! : name->id : game-state-name
     game-state-scene-set! first-encounter
     save-state : game-state-id
@@ -571,39 +579,54 @@ define : test
 
 import : only (websocket) run-server websocket-available? make-server-socket
          fibers channels
+         fibers internal
+         fibers
+         ice-9 popen
 
 import : web response
-    
+
+;; TODO: maybe add some compat code to release the fiber in enter? Maybe replace write and read?
 define : as-webserver
     . "serve dryads wake over a server port. This REQUIRES guile-websocket installed."
     ;; TODO: Currently this is called on websocket.send()
     define : handler client-socket write-frame make-text-frame input-channel
         define stdout : current-output-port
         define char-queue : ideque '()
-        define p
-            make-soft-port
-             vector
-                 λ (c) : if client-socket (write-frame (make-text-frame (string c)) client-socket) (display c stdout)
-                 λ (s) : if client-socket (write-frame (make-text-frame s) client-socket) (display s stdout)
-                 λ () : display "." stdout
-                 λ ()
-                   when (ideque-empty? char-queue) 
-                     let ((message (get-message input-channel))) 
-                       display 'input-in-port
-                       display message stdout
-                       map (λ (c) (ideque-add-back! char-queue c)) : string->list message
-                   ideque-pop-front! char-queue
-                 λ () : display "@" stdout
-             . "rw"
-        ;; wait until the websocket is connected
-        display : get-message input-channel
-        with-input-from-port p
+        ;; hack to rewire stdin and stdout with a websocket and fibers (must avoid soft ports)
+        define in-socket : socketpair PF_UNIX SOCK_STREAM 0
+        define out-socket : socketpair PF_UNIX SOCK_STREAM 0
+        spawn-fiber
           λ ()
-            with-output-to-port p
+            with-input-from-port : car in-socket
               λ ()
-                welcome-screen
-        ;; currently data sent via the websocket is returned
-        . #t
+                with-output-to-port : car out-socket
+                  λ ()
+                    welcome-screen
+        ;; put data from the websocket into the input
+        spawn-fiber
+          λ ()
+              while #t
+                  sleep 0.001
+                  let : : message : get-message input-channel
+                      ;; yield-current-fiber
+                      
+                      ;; write-frame : make-text-frame message
+                      ;;   . client-socket
+                      map (λ (x) (write-char x (cdr in-socket)))
+                          string->list message
+          . #:parallel? #t
+        ;; provide all data from socketpair as output via the websocket
+        spawn-fiber
+          λ ()
+            while #t ;; : not : eof-object? : peek-char out-port
+                sleep 0.000001
+                when : char-ready? : cdr out-socket
+                   ;; write-char #\X stdout
+                   let ((char (read-char (cdr out-socket))))
+                       write-frame : make-text-frame : string char
+                                    . client-socket
+          . #:parallel? #t
+        while #t #t
     if : websocket-available?
         run-server handler
             make-server-socket #:port 8080
