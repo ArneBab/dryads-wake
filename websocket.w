@@ -51,7 +51,8 @@ define : websocket-available?
   "Read HTTP request from CLIENT-SOCKET that should contain the
 headers required for a WebSocket handshake."
   ;; See section 4.2.1.
-  (read-request client-socket))
+  (and (not (port-eof? client-socket))
+    (read-request client-socket)))
 
 . (define (make-handshake-response client-key)
   "Return an HTTP response object for upgrading to a WebSocket
@@ -77,7 +78,7 @@ string."
     sock))
 
 . (define (accept-new-client server-socket)
-  (match (accept server-socket)
+  (match (accept server-socket SOCK_NONBLOCK)
     ((client-socket . _) client-socket)))
 
 define static-response
@@ -134,9 +135,10 @@ called for each complete message that is received."
   (define ready #f)
 
   ;; Perform the HTTP handshake and upgrade to WebSocket protocol.
-  (let* ((request (read-handshake-request client-socket))
-         (client-key (assoc-ref (request-headers request) 'sec-websocket-key))
-         (response (make-handshake-response client-key)))
+  (define request (read-handshake-request client-socket))
+  (when request
+   (let* ((client-key (assoc-ref (request-headers request) 'sec-websocket-key))
+          (response (make-handshake-response client-key)))
     (when (false-if-exception (write-response response client-socket))
      (if (not client-key)
       (begin
@@ -188,7 +190,7 @@ called for each complete message that is received."
            ((data-frame? frame) ; unfragmented data frame
             (show-symbol 'data-frame)
             (handle-data-frame (frame-type frame) (frame-data frame))
-            (loop '() #f))))))))))
+            (loop '() #f)))))))))))
 
 
 define* : run-server handler #:optional (server-socket (make-server-socket))
@@ -201,26 +203,15 @@ string, bytevector, or #f.  Strings and bytevectors are sent to the
 client in response to their message, and #f indicates that nothing
 should be sent back."
     listen server-socket 1
+    fcntl server-socket F_SETFL (logior O_NONBLOCK (fcntl server-socket F_GETFL))
     sigaction SIGPIPE SIG_IGN
-    ;; TODO: split sockets by session
-    ;; let loop :
-    ;;     run-fibers
-    ;;         λ :
-    ;;           let
-    ;;             : input-channel : make-channel
-    ;;               client-socket : accept-new-client server-socket
-    ;;             spawn-fiber : λ () : handler client-socket write-frame make-text-frame input-channel
-    ;;               . #:parallel? #t
-    ;;             sleep 0.1
-    ;;             serve-client client-socket input-channel
-    ;;     loop
-    ;; multi-"session" support (very high systemload)
     run-fibers
         λ :
           let loop :
-              let 
-                : input-channel : make-channel
-                  client-socket : accept-new-client server-socket
+            define client-socket : accept-new-client server-socket
+            if : not client-socket
+              sleep 0.001
+              let : : input-channel : make-channel
                 spawn-fiber
                     λ ()
                         serve-client client-socket input-channel
@@ -231,4 +222,4 @@ should be sent back."
                       λ ()
                           handler client-socket write-frame make-text-frame input-channel
                       . #:parallel? #t
-              loop
+            loop
