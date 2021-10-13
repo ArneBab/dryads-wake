@@ -82,7 +82,7 @@ string."
     ((client-socket . _) client-socket)))
 
 define static-response
-    . "<html><head><meta charset='utf-8'><title>Dryads Wake</title></head><body><pre style='white-space: pre-wrap' id='dryads-wake-content'></pre><form id='dryads-wake-form'><input type='text' id='dryads-wake-input' autofocus='true' /></form><script>
+    . "<html><head><meta charset='utf-8'><title>Dryads Wake</title></head><body><style>input {outline: none; border-width: 0; border-top-width: thin; background-color: #eee;} pre {white-space: pre-wrap;}</style><pre id='dryads-wake-content'></pre><form id='dryads-wake-form'><input type='text' id='dryads-wake-input' autofocus='true' size=42 /></form><script>
       function setupWebsocket () {
         var ws = new WebSocket('ws://127.0.0.1:9423');
         console.log('initialized websocket');
