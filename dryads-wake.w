@@ -655,7 +655,7 @@ define : as-webserver
     module-set! (resolve-module '(enter)) 'colortable html-colortable
     if : websocket-available?
         run-server handler
-            make-server-socket #:port 8080 #:addr INADDR_ANY
+            make-server-socket #:port 9423 #:addr INADDR_ANY
         . #f
 
 define : final-action? args

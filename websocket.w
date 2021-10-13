@@ -84,7 +84,7 @@ string."
 define static-response
     . "<html><head><meta charset='utf-8'><title>Dryads Wake</title></head><body><pre style='white-space: pre-wrap' id='dryads-wake-content'></pre><form id='dryads-wake-form'><input type='text' id='dryads-wake-input' autofocus='true' /></form><script>
       function setupWebsocket () {
-        var ws = new WebSocket('ws://127.0.0.1:8080');
+        var ws = new WebSocket('ws://127.0.0.1:9423');
         console.log('initialized websocket');
         ws.onmessage = function(evt) {
             document.getElementById('dryads-wake-content').innerHTML += evt.data;;
