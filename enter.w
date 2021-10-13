@@ -71,7 +71,7 @@ define : show str
             : null? chars
               . #t
             else
-              write-char (car chars) (current-error-port)
+              ;; write-char (car chars) (current-error-port)
               write-char : car chars
               sleep 0.06
               lp : cdr chars

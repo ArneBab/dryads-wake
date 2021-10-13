@@ -81,20 +81,24 @@ string."
     ((client-socket . _) client-socket)))
 
 define static-response
-    . "<html><head><title>Dryads Wake</title></head><body><pre style=\"white-space: pre-wrap\" id='dryads-wake-content'></pre><form id='dryads-wake-form'><input type='text' id='dryads-wake-input'/></form><script>
-      var ws = new WebSocket('ws://127.0.0.1:8080');
-      console.log('initialized websocket');
-      ws.onmessage = function(evt) {
-          document.getElementById('dryads-wake-content').innerHTML += evt.data;;
-          document.getElementById('dryads-wake-input').scrollIntoView();
-      };
-      ws.onopen = function() {
-          console.log('connected');
-          ws.send('');
+    . "<html><head><meta charset='utf-8'><title>Dryads Wake</title></head><body><pre style='white-space: pre-wrap' id='dryads-wake-content'></pre><form id='dryads-wake-form'><input type='text' id='dryads-wake-input' autofocus='true' /></form><script>
+      function setupWebsocket () {
+        var ws = new WebSocket('ws://127.0.0.1:8080');
+        console.log('initialized websocket');
+        ws.onmessage = function(evt) {
+            document.getElementById('dryads-wake-content').innerHTML += evt.data;;
+            document.getElementById('dryads-wake-input').scrollIntoView();
+        };
+        ws.onopen = function() {
+            console.log('connected');
+            setTimeout(() => ws.send(''), 30);
+        }
+        ws.onclose = function() {
+            console.log('closed websocket');
+        }
+        return ws;
       }
-      ws.onclose = function() {
-          console.log('closed websocket');
-      }
+      var ws = setupWebsocket();
       var form = document.getElementById('dryads-wake-form');
       var inp = document.getElementById('dryads-wake-input');
       form.onsubmit = () => { ws.send(inp.value); inp.value = ''; return false };
@@ -106,22 +110,28 @@ handshake and listening for control and data frames.  HANDLER is
 called for each complete message that is received."
   ;; create delimited contituation to get a co-routine where the handler can jump back here when it needs input.
   (define (show-symbol x)
-    ;; (map write-char (string->list (symbol->string x))))
-    #f)
+    (map write-char (string->list (symbol->string x))))
+    ;; #f)
   (define (handle-data-frame type data)
+    (show-symbol 'handling-data-frame)
     (sleep 0.001)
-    (define message 
+    (let ((message 
       (match type
         ('text   (let ((msg (utf8->string data)))
             ;; if the message is not empty, add a linebreak (that’s swallowed by the websocket)
             (if (string-null? msg) msg (string-append msg "\n"))))
-        ('binary data)))
-   (put-message channel message)
-    (show-symbol 'handled-data-frame))
+        ('binary data))))
+       (show-symbol 'put-websocket-message)
+       (when (not ready) (set! ready #t) (put-message channel 'first-data-frame-handled))
+       (sleep 0)
+       (put-message channel message))
+   (show-symbol 'handled-data-frame))
 
   (define (read-frame-maybe)
     (and (not (port-eof? client-socket))
          (read-frame client-socket)))
+         
+  (define ready #f)
 
   ;; Perform the HTTP handshake and upgrade to WebSocket protocol.
   (let* ((request (read-handshake-request client-socket))
@@ -131,11 +141,13 @@ called for each complete message that is received."
      (if (not client-key)
       (begin
           (map (λ(x) (write-char x client-socket)) (string->list static-response))
-          (close client-socket))
-      
-      (let loop ((fragments '())
+          (close client-socket)
+          (put-message channel #f))
+      (begin
+       (let loop ((fragments '())
                  (type #f))
         (show-symbol 'reading)
+        (sleep 0.001)
         
         (let ((frame (read-frame-maybe)))
           (show-symbol 'read)
@@ -176,7 +188,7 @@ called for each complete message that is received."
            ((data-frame? frame) ; unfragmented data frame
             (show-symbol 'data-frame)
             (handle-data-frame (frame-type frame) (frame-data frame))
-            (loop '() #f)))))))))
+            (loop '() #f))))))))))
 
 
 define* : run-server handler #:optional (server-socket (make-server-socket))
@@ -191,15 +203,32 @@ should be sent back."
     listen server-socket 1
     sigaction SIGPIPE SIG_IGN
     ;; TODO: split sockets by session
-    let loop :
-        run-fibers
-            λ :
-              let
+    ;; let loop :
+    ;;     run-fibers
+    ;;         λ :
+    ;;           let
+    ;;             : input-channel : make-channel
+    ;;               client-socket : accept-new-client server-socket
+    ;;             spawn-fiber : λ () : handler client-socket write-frame make-text-frame input-channel
+    ;;               . #:parallel? #t
+    ;;             sleep 0.1
+    ;;             serve-client client-socket input-channel
+    ;;     loop
+    ;; multi-"session" support (very high systemload)
+    run-fibers
+        λ :
+          let loop :
+              let 
                 : input-channel : make-channel
                   client-socket : accept-new-client server-socket
-                ;; let ((flags (fcntl client-socket F_GETFL)))
-                ;;   fcntl client-socket F_SETFL : logior O_NONBLOCK flags
-                spawn-fiber : λ () : handler client-socket write-frame make-text-frame input-channel
-                  . #:parallel? #t
-                serve-client client-socket input-channel
-        loop
+                spawn-fiber
+                    λ ()
+                        serve-client client-socket input-channel
+                    . #:parallel? #t
+                ;; if we open a websocket, run the game handler
+                when : get-message input-channel
+                  spawn-fiber
+                      λ ()
+                          handler client-socket write-frame make-text-frame input-channel
+                      . #:parallel? #t
+              loop
