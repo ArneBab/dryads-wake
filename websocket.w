@@ -81,10 +81,10 @@ string."
   (match (accept server-socket SOCK_NONBLOCK)
     ((client-socket . _) client-socket)))
 
-define static-response
+define static-response ;; use with (format #f ... host port)
     . "<html><head><meta charset='utf-8'><title>Dryads Wake</title></head><body><style>input {outline: none; border-width: 0; border-top-width: thin; background-color: #eee;} pre {white-space: pre-wrap;}</style><pre id='dryads-wake-content'></pre><form id='dryads-wake-form'><input type='text' id='dryads-wake-input' autofocus='true' size=42 /></form><script>
       function setupWebsocket () {
-        var ws = new WebSocket('ws://127.0.0.1:9423');
+        var ws = new WebSocket('ws://~a:~a');
         console.log('initialized websocket');
         ws.onmessage = function(evt) {
             document.getElementById('dryads-wake-content').innerHTML += evt.data;;
@@ -142,7 +142,9 @@ called for each complete message that is received."
     (when (false-if-exception (write-response response client-socket))
      (if (not client-key)
       (begin
-          (map (λ(x) (write-char x client-socket)) (string->list static-response))
+          (let ((host (assoc-ref (request-headers request) 'host)))
+              (map (λ(x) (write-char x client-socket)) 
+                (string->list (format #f static-response (car host) (cdr host)))))
           (close client-socket)
           (put-message channel #f))
       (begin
