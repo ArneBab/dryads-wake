@@ -80,6 +80,13 @@ string."
 . (define (accept-new-client server-socket)
   (match (accept server-socket SOCK_NONBLOCK)
     ((client-socket . _) client-socket)))
+    
+define : write-frame-maybe frame socket
+    catch #t
+        λ() : write-frame frame socket
+        λ(. args)
+            format (current-error-port) "Writing to websocket failed ~A\n" args
+            . #f
 
 define static-response ;; use with (format #f ... host port)
     . "<html><head><meta charset='utf-8'><title>Dryads Wake</title></head><body><style>input {outline: none; border-width: 0; border-top-width: thin; background-color: #eee;} pre {white-space: pre-wrap;}</style><pre id='dryads-wake-content'></pre><form id='dryads-wake-form'><input type='text' id='dryads-wake-input' autofocus='true' size=42 /></form><script>
@@ -129,8 +136,12 @@ called for each complete message that is received."
    (show-symbol 'handled-data-frame))
 
   (define (read-frame-maybe)
-    (and (not (port-eof? client-socket))
-         (read-frame client-socket)))
+    (catch #t
+        (λ() (and (not (port-eof? client-socket))
+          (read-frame client-socket)))
+        (λ (. args) 
+          (format (current-error-port) "Reading from websocket failed ~A\n" args)
+          #f)))
          
   (define ready #f)
 
@@ -142,9 +153,11 @@ called for each complete message that is received."
     (when (false-if-exception (write-response response client-socket))
      (if (not client-key)
       (begin
-          (let ((host (assoc-ref (request-headers request) 'host)))
-              (map (λ(x) (write-char x client-socket)) 
-                (string->list (format #f static-response (car host) (cdr host)))))
+          (catch #t
+            (λ() (let ((host (assoc-ref (request-headers request) 'host)))
+                   (map (λ(x) (write-char x client-socket))
+                      (string->list (format #f static-response (car host) (cdr host))))))
+            (λ(. args) #f))
           (close client-socket)
           (put-message channel #f))
       (begin
@@ -168,13 +181,13 @@ called for each complete message that is received."
             ;; client before closing the socket.  The client may no
             ;; longer be listening.
             (false-if-exception
-             (write-frame (make-close-frame (frame-data frame)) client-socket))
+             (write-frame-maybe (make-close-frame (frame-data frame)) client-socket))
             (close-port client-socket))
            ((ping-frame? frame)
             (show-symbol 'ping-frame)
             ;; Per section 5.5.3, a pong frame must include the exact
             ;; same data as the ping frame.
-            (write-frame (make-pong-frame (frame-data frame)) client-socket)
+            (write-frame-maybe (make-pong-frame (frame-data frame)) client-socket)
             (loop fragments type))
            ((pong-frame? frame) ; silently ignore pongs
             (show-symbol 'pong-frame)
@@ -213,15 +226,19 @@ should be sent back."
             define client-socket : accept-new-client server-socket
             if : not client-socket
               sleep 0.001
-              let : : input-channel : make-channel
-                spawn-fiber
-                    λ ()
-                        serve-client client-socket input-channel
-                    . #:parallel? #t
-                ;; if we open a websocket, run the game handler
-                when : get-message input-channel
-                  spawn-fiber
-                      λ ()
-                          handler client-socket write-frame make-text-frame input-channel
-                      . #:parallel? #t
+              catch #t
+               λ :
+                 let : : input-channel : make-channel
+                   spawn-fiber
+                       λ ()
+                           serve-client client-socket input-channel
+                       . #:parallel? #t
+                   ;; if we open a websocket, run the game handler
+                   when : get-message input-channel
+                     spawn-fiber
+                         λ ()
+                             handler client-socket write-frame-maybe make-text-frame input-channel
+                         . #:parallel? #t
+               λ : . args
+                 . #f
             loop
