@@ -91,7 +91,7 @@ define : write-frame-maybe frame socket
 define static-response ;; use with (format #f ... host port)
     . "<html><head><meta charset='utf-8'><title>Dryads Wake</title></head><body><style>input {outline: none; border-width: 0; border-top-width: thin; background-color: #eee;} pre {white-space: pre-wrap;}</style><pre id='dryads-wake-content'></pre><form id='dryads-wake-form'><input type='text' id='dryads-wake-input' autofocus='true' size=42 /></form><script>
       function setupWebsocket () {
-        var ws = new WebSocket('ws://~a:~a');
+        var ws = new WebSocket(`${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}`);
         console.log('initialized websocket');
         ws.onmessage = function(evt) {
             document.getElementById('dryads-wake-content').innerHTML += evt.data;;
@@ -154,9 +154,10 @@ called for each complete message that is received."
      (if (not client-key)
       (begin
           (catch #t
-            (λ() (let ((host (assoc-ref (request-headers request) 'host)))
+            (λ() (let ((host (assoc-ref (request-headers request) 'host))
+                       (ws "wss"))
                    (map (λ(x) (write-char x client-socket))
-                      (string->list (format #f static-response (car host) (cdr host))))))
+                      (string->list static-response))))
             (λ(. args) #f))
           (close client-socket)
           (put-message channel #f))
@@ -237,7 +238,7 @@ should be sent back."
                    when : get-message input-channel
                      spawn-fiber
                          λ ()
-                             handler client-socket write-frame-maybe make-text-frame input-channel
+                             handler client-socket write-frame-maybe make-text-frame input-channel 
                          . #:parallel? #t
                λ : . args
                  . #f

@@ -15,8 +15,8 @@
     (version "0.1")
    (source (local-file "./" "dryads-wake" #:recursive? #t))
    (build-system gnu-build-system)
-   (inputs `(
-                        ("guile" ,guile-3.0)
+   (propagated-inputs `(
+                        ("guile" ,guile-3.0-latest)
                         ("guile-wisp" ,guile-wisp)
                         ("guile-fibers" ,guile-fibers)
                         ("guile-websocket" ,guile-websocket)

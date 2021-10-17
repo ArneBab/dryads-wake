@@ -154,7 +154,9 @@ define : load-state filename
                 : equal? 'game-state-version-0 : car first-sexp
                   cdr first-sexp
 define : game-states
+  or
     scandir %data-folder
+    list
 
 
 define-syntax-rule : define-scene (scene-name state) body ...
@@ -565,7 +567,7 @@ define : to-be-continued state
 
 define : help args
     format : current-output-port
-           . "~a [-i] [--help | --version | --test]\n"
+           . "~a [-i] [--help | --version | --test | --server [host]]\n"
            first args
 
 define %this-module : current-module
