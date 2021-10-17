@@ -557,6 +557,7 @@ define : to-be-continued state
     Old One
         Load your game to continue in the last scene.
         Thank you for playing!
+        ;; FIXME: after loading this is 0
         Your save state is ,(game-state-id (game-state state))
         
         
@@ -619,8 +620,12 @@ define : as-webserver
                     ;; wait for fiber 2 and 3 to be ready
                     get-message ready-channel
                     get-message ready-channel
-                    title-screen
-                    welcome-screen
+                    catch #t
+                      λ :
+                        title-screen
+                        welcome-screen
+                      λ : . args
+                        . #f
                     put-message done #t
           . #:parallel? #t
         ;; put data from the websocket into the input
@@ -647,8 +652,12 @@ define : as-webserver
               while #t
                 let : : char  : read-char sock
                   ;; FIXME: sometimes this gets stuck after the first character even though further characters are put in
-                  write-frame : make-text-frame : string char
-                              . client-socket
+                  when
+                    not
+                      write-frame : make-text-frame : string char
+                                  . client-socket
+                    close sock
+                    break
             . #:parallel? #t
         ;; wait for completion
         get-message done
