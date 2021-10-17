@@ -680,7 +680,7 @@ define : final-action? args
        : equal? "--test" : second args
          test
          . #t
-       : equal? "--servertest" : second args
+       : member (second args) '("--servertest" "--server")
          as-webserver
          . #t
        : equal? "--scene" : second args

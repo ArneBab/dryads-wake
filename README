@@ -36,6 +36,13 @@ Install with Guix
     guix build -f guix.scm
     guix package -f guix.scm
 
+Create Release for non-guix systems
+-----------------------------------
+
+    rm -rf autom4te.cache/ config.* configure
+    guix pack -L . -RR -S /dryads-wake=profile -e '(load "guix.scm")'
+
+
 Copyright and License
 ---------------------
 

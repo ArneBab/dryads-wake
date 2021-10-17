@@ -3,6 +3,7 @@
 	(gnu packages guile-xyz)
     (gnu packages autotools)
     (gnu packages pkg-config)
+    (gnu packages base) ;; glibc locales
 	(guix packages)
 	(guix gexp)
 	(guix build-system gnu)
@@ -17,7 +18,9 @@
    (inputs `(
                         ("guile" ,guile-3.0)
                         ("guile-wisp" ,guile-wisp)
+                        ("guile-fibers" ,guile-fibers)
                         ("guile-websocket" ,guile-websocket)
+                        ("glibc-utf8-locales" ,glibc-utf8-locales)
                         ))
    (native-inputs `(
                     ("automake" ,automake)
