@@ -40,7 +40,12 @@ Create Release for non-guix systems
 -----------------------------------
 
     rm -rf autom4te.cache/ config.* configure
-    guix pack -L . -RR -S /dryads-wake=profile -e '(load "guix.scm")'
+    guix pack -L . -RR -S /gnu/dryads-wake= -e '(load "guix.scm")'
+
+Others can then run this with
+
+    tar xf <tarball>
+    GUILE_LOAD_PATH=gnu/dryads-wake/share/guile/site/3.0/ gnu/dryads-wake/bin/dryads-wake [--server]
 
 
 Copyright and License
