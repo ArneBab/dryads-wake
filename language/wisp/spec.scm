@@ -27,7 +27,9 @@
                      "using explicit ~A locale. Please setup your locale.\n")
                    "\n         ")
               key parameters locale-fallback)
-          (setlocale LC_ALL locale-fallback))))
+          (catch #t
+            (lambda () (setlocale LC_ALL locale-fallback))
+            (lambda (key . parameters) #t))))) ;; ignore
 
 ;;;
 ;;; Language definition
