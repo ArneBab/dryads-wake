@@ -17,6 +17,7 @@
    (inputs `(
                         ("guile" ,guile-3.0)
                         ("guile-wisp" ,guile-wisp)
+                        ("guile-websocket" ,guile-websocket)
                         ))
    (native-inputs `(
                     ("automake" ,automake)
