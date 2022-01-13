@@ -52,7 +52,9 @@ define : websocket-available?
 headers required for a WebSocket handshake."
   ;; See section 4.2.1.
   (and (not (port-eof? client-socket))
-    (read-request client-socket)))
+      (with-exception-handler (λ(exn) #f)
+      (λ _ (read-request client-socket))
+      #:unwind? #t)))
 
 . (define (make-handshake-response client-key)
   "Return an HTTP response object for upgrading to a WebSocket
@@ -82,11 +84,13 @@ string."
     ((client-socket . _) client-socket)))
     
 define : write-frame-maybe frame socket
-    catch #t
-        λ() : write-frame frame socket
+  and : not : port-closed? socket
+    with-exception-handler
         λ(. args)
             format (current-error-port) "Writing to websocket failed ~A\n" args
             . #f
+        λ() : write-frame frame socket
+        . #:unwind? #t
 
 define static-response ;; use with (format #f ... host port)
     . "<html><head><meta charset='utf-8'><title>Dryads Wake</title></head><body><style>input {outline: none; border-width: 0; border-top-width: thin; background-color: #eee;} pre {white-space: pre-wrap;}</style><pre id='dryads-wake-content'></pre><form id='dryads-wake-form'><input type='text' id='dryads-wake-input' autofocus='true' size=42 /></form><script>
@@ -206,7 +210,8 @@ called for each complete message that is received."
            ((data-frame? frame) ; unfragmented data frame
             (show-symbol 'data-frame)
             (handle-data-frame (frame-type frame) (frame-data frame))
-            (loop '() #f)))))))))))
+            (loop '() #f))))))))))
+    (put-message channel #f))
 
 
 define* : run-server handler #:optional (server-socket (make-server-socket))
@@ -225,21 +230,28 @@ should be sent back."
         λ :
           let loop :
             define client-socket : accept-new-client server-socket
+            format #t "1 Got client socket ~a\n" client-socket
             if : not client-socket
               sleep 0.001
-              catch #t
+              with-exception-handler
+               λ _ #f
                λ :
+                 format #t "2 let\n"
                  let : : input-channel : make-channel
+                   format #t "3 spawn-fiber\n"
                    spawn-fiber
                        λ ()
+                           format #t "4 serve-client in-fiber\n"
                            serve-client client-socket input-channel
                        . #:parallel? #t
                    ;; if we open a websocket, run the game handler
+                   format #t "5 get-message\n"
                    when : get-message input-channel
                      spawn-fiber
                          λ ()
+                             format #t "6 handler in fiber\n"
                              handler client-socket write-frame-maybe make-text-frame input-channel 
                          . #:parallel? #t
-               λ : . args
-                 . #f
+               . #:unwind? #t
+            format #t "loop\n"
             loop
