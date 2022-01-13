@@ -328,10 +328,10 @@ define : title-screen
     Print
         Welcome to
         ""
-        ~~~ Dryads Wake ~~~
+        ~~~ Erwachen Mystischer Wesen ~~~
         ""
-        A game of uncertain
-        choices & dialogue.
+        Ein Spiel der unsicheren 
+        Entscheidungen & Dialoge
 
 
 define : welcome-screen
