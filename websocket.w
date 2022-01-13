@@ -211,6 +211,7 @@ called for each complete message that is received."
             (show-symbol 'data-frame)
             (handle-data-frame (frame-type frame) (frame-data frame))
             (loop '() #f))))))))))
+    ;; stop waiting for input channel on errors
     (put-message channel #f))
 
 
@@ -230,26 +231,20 @@ should be sent back."
         λ :
           let loop :
             define client-socket : accept-new-client server-socket
-            format #t "1 Got client socket ~a\n" client-socket
             if : not client-socket
               sleep 0.001
               with-exception-handler
                λ _ #f
                λ :
-                 format #t "2 let\n"
                  let : : input-channel : make-channel
-                   format #t "3 spawn-fiber\n"
                    spawn-fiber
                        λ ()
-                           format #t "4 serve-client in-fiber\n"
                            serve-client client-socket input-channel
                        . #:parallel? #t
                    ;; if we open a websocket, run the game handler
-                   format #t "5 get-message\n"
                    when : get-message input-channel
                      spawn-fiber
                          λ ()
-                             format #t "6 handler in fiber\n"
                              handler client-socket write-frame-maybe make-text-frame input-channel 
                          . #:parallel? #t
                . #:unwind? #t
