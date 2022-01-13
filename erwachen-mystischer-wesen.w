@@ -288,7 +288,7 @@ define : load-game
                                 . states
           let : : scene : game-state-scene state
             if scene
-                (module-ref (resolve-module '(dryads-wake)) (cdr scene)) state
+                (module-ref (resolve-module '(erwachen-mystischer-wesen)) (cdr scene)) state
                 Print
                     No save point found. Starting new game.
                     ,(first-encounter state)
