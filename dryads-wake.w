@@ -31,6 +31,14 @@ import
     only (d6) roll check
     doctests
     only (names) first-names last-names
+    ;; websocket server imports
+    only (websocket) run-server websocket-available? make-server-socket
+    fibers channels
+    fibers internal
+    fibers
+    ice-9 popen
+    web response
+
 
 define version "0.0.0 just-do-it"
 
@@ -577,14 +585,6 @@ define : test
   save-state state : game-state-id : game-state state
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
-
-import : only (websocket) run-server websocket-available? make-server-socket
-         fibers channels
-         fibers internal
-         fibers
-         ice-9 popen
-
-import : web response
 
 ;; replacement for the regular coloring to use span.
 define html-colortable
