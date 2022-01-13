@@ -330,7 +330,7 @@ define : title-screen
         ""
         ~~~ Erwachen Mystischer Wesen ~~~
         ""
-        Ein Spiel der unsicheren 
+        Ein Spiel voll unsicherer
         Entscheidungen & Dialoge
 
 
