@@ -603,6 +603,8 @@ define html-colortable
 define : as-webserver
     . "serve dryads wake over a server port. This REQUIRES guile-websocket installed."
     ;; TODO: Currently this is called on websocket.send()
+    define port 9423
+    Print : running on ,(format #f "http://localhost:~a" port)
     define done : make-channel
     define : handler client-socket write-frame make-text-frame input-channel
         define stdout : current-output-port
@@ -666,7 +668,7 @@ define : as-webserver
     module-set! (resolve-module '(enter)) 'colortable html-colortable
     if : websocket-available?
         run-server handler
-            make-server-socket #:port 9423 #:addr INADDR_ANY
+            make-server-socket #:port port #:addr INADDR_ANY
         . #f
 
 define : final-action? args
