@@ -102,6 +102,26 @@ define : read-line
            apply string : reverse! chars
            loop : cons char chars
 
+
+define : copyright
+    Enter : Free Software Enthusiast
+    
+    Free Software Enthusiast    
+        Dryads Wake is built by Arne Babenhauserheide.
+        ------ ----
+        It is licensed under the AGPLv3 or later, 
+        so you can use it anyway you see fit
+        as long as you stick to the license
+        and provide all who play it
+        with a way to access the source.
+        See COPYING.AGPLv3
+        --- --------------
+        The source is located at
+        https://hg.sr.ht/~arnebab/dryads-wake
+        -----
+        enter.w is licensed under the LGPLv3 or later.
+
+
 define : welcome-menu
     define states
         remove : λ (x) : string-prefix? "." x
@@ -112,6 +132,8 @@ define : welcome-menu
               ,(first-encounter (game-state-init!))
             : show prologue
               ,(prologue) ,(welcome-screen)
+            : show copyright
+              ,(copyright) ,(welcome-screen)
             : exit
               We hope you enjoyed our game!
         Choose
@@ -121,6 +143,8 @@ define : welcome-menu
               ,(load-game)
             : show prologue
               ,(prologue) ,(welcome-screen)
+            : show copyright
+              ,(copyright) ,(welcome-screen)
             : exit
               We hope you enjoyed our game!
 
