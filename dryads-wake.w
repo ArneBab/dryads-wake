@@ -14,7 +14,6 @@ fi
 ; !#
 
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
-
 define-module : dryads-wake
     . #:export : main
     . #:declarative? #f
@@ -27,10 +26,11 @@ import
     only (ice-9 format) format
     only (srfi srfi-1) first second third alist-cons assoc lset<= lset-intersection lset-difference remove drop
     only (ice-9 ftw) scandir
+    doctests
     enter
     only (d6) roll check
-    doctests
     only (names) first-names last-names
+    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states
     ;; websocket server imports
     only (websocket) run-server websocket-available? make-server-socket
     fibers channels
@@ -42,205 +42,6 @@ import
 
 define version "0.0.0 just-do-it"
 
-define game-state-initial
-    '
-      profiles
-          juli (player-character) (explain . 9) (fast-talk . 12) (fight . 6)
-          dryad (explain . 9) (fast-talk . 9) (fight . 18)
-      things ()
-      scene . first-encounter
-      ;; optionally:
-      ;; id . "…"
-      ;; name . "…"
-
-;; the game state is an alist, see game-state-initial for an example
-define : game-state . states
-    if : or (null? states) (null? (car states))
-         . game-state-initial
-         car states
-
-define : game-state-scene state . states
-    . "get the last saved scene. The game should continue from this scene after loading."
-    ##
-        tests
-            test-equal 'first-encounter
-                cdr : game-state-scene game-state-initial
-    if : null? states
-        assoc 'scene : game-state state
-        assoc 'scene : car states
-define : game-state-scene-set! state scene
-    alist-cons 'scene (procedure-name scene) : game-state state
-
-define : game-state-key state key
-    . "An arbitrary alist entry in the game state, used to keep decisions and outcomes."
-    define value : assoc key : game-state state
-    and value
-        cdr value
-define : game-state-key-set! state key value
-    alist-cons key value : game-state state
-define : game-state-key-equal? state key value
-    . "An arbitrary alist entry in the game state, used to keep decisions and outcomes."
-    equal? value : assoc key : game-state state
-
-define : game-state-things state
-    . "The set of things you have, equipment and other stuff."
-    define things : assoc 'things : game-state state
-    and things
-        cdr things
-define : game-state-things-contains? state thing
-    . "#f iff the things do not contain the thing, otherwise not #f"
-    member thing : assoc 'things : game-state state
-define : game-state-things-add-one! state thing
-    . "Add the given thing by its key"
-    define things : assoc 'things : game-state state
-    set! things : cons thing things
-    alist-cons 'things things : game-state state
-define : game-state-things-remove-one! state thing
-    . "Remove the given thing by its key, returning what was removed or #false"
-    define things : assoc 'things : game-state state
-    define removed #f
-    set! things
-        let loop : (out '()) (things things)
-            cond
-                : null? things
-                  reverse! out
-                : equal? thing : car things
-                  set! removed thing
-                  append : reverse! out
-                           cdr things
-                else
-                  loop : cons (car things) out
-                         cdr things
-    values : alist-cons 'things things : game-state state
-           . removed
-
-define : game-state-id state
-    . "The identifier for the save-game."
-    define id : assoc 'id : game-state state
-    and id
-        cdr id
-define* : game-state-id-set! state id
-    alist-cons 'id id : game-state state
-
-define : game-state-name state
-    . "The name of the player."
-    let : : name : assoc 'name : game-state state
-        and name
-            cdr name
-define : game-state-name-set! state name
-    alist-cons 'name name : game-state state
-
-define : name->id name
-    . "convert the name into a filesystem-safe representation."
-    string-downcase
-        string-filter char-set:ascii name
-
-define : game-state-init!
-    . "Create a game-state, used when starting a new game."
-    set! *random-state*
-        random-state-from-platform
-    game-state-id-set! : game-state
-        name->id
-            string-append
-                list-ref first-names : random : length first-names
-                . "-"
-                list-ref last-names : random : length last-names
-
-define %data-folder
-    string-join `(,(getenv "HOME") ".local" "share" "dryads-wake") file-name-separator-string
-define : save-state state filename
-    when : not : file-exists? %data-folder
-        mkdir %data-folder
-    let : : port : open-output-file : string-join `(,%data-folder ,filename) file-name-separator-string
-        write : cons 'game-state-version-0 : game-state state
-            . port
-        close port
-define : load-state filename
-    let : : port : open-input-file : string-join `(,%data-folder ,filename) file-name-separator-string
-        let : : first-sexp : read port
-            cond
-                : equal? 'game-state-version-0 : car first-sexp
-                  cdr first-sexp
-define : game-states
-  or
-    scandir %data-folder
-    list
-
-
-define-syntax-rule : define-scene (scene-name state) body ...
-    . "A scene that saves its state. Loading the game again will start at the last entered scene."
-    define : scene-name state
-        set! state : game-state-scene-set! state scene-name
-        save-state state : game-state-id : game-state state
-        define : scene state ;; defining an inner procedure to allow setting properties
-            . body ...
-        let : : name : procedure-property scene-name 'name
-            set-procedure-properties! scene-name : procedure-properties scene
-            set-procedure-property! scene-name 'name name
-        scene state
-
-
-;; Game logic helpers
-define : profile-ability-score state profile-name ability
-    . "Get the ability for the given profile."
-    ##
-        tests
-            test-equal 12
-                profile-ability-score '((profiles (juli (explain . 12))))
-                    . 'juli 'explain
-    cdr : assoc ability : profile-state state profile-name
-
-define : profile-state state profile-name
-    . "Get the profile for the PROFILE-NAME."
-    ##
-        tests
-            test-equal '((explain . 12))
-                profile-state '((profiles (juli (explain . 12))) (scene . first-encounter)) 'juli
-    cdr : assoc profile-name : cdr : assoc 'profiles state
-
-define : score->description score
-       . "Give the descriptive label for the given SCORE: ... is <label> at …"
-       ##
-         tests
-           test-equal "good"
-             score->description 12
-       cond
-         {score < 3} "horrible"
-         {score < 6} "bad"
-         {score < 9} "weak"
-         {score < 12} "ok"
-         {score < 15} "good"
-         {score < 18} "very good"
-         {score < 21} "excellent"
-         {score < 24} "superb"
-         else "legendary"
-
-
-
-define : increase-ability-probabilistic state profile ability
-    . "Use the cost mechanic of 1d6 without actually tracking costs: if it costs 3 points to increase an ability, increase it with 33% probability."
-    define score : profile-ability-score state profile ability
-    define cost : max 1 : floor/ {score - 6} 3
-    when : = 0 : random cost
-        let*
-            : profiles : cdr : assoc 'profiles state
-              profile-value : cdr : assoc profile profiles
-            set! profile-value
-                alist-cons ability {score + 1} profile-value
-            set! profiles
-                alist-cons profile profile-value profiles
-            set! state
-                alist-cons 'profiles profiles state
-            when : assoc 'player-character profile-value
-                say-lines : : ,(color 'white) the ,ability score of ,profile increased from ,score to ,(profile-ability-score state profile ability) ,(color #f)
-    . state
-
-define : challenge state profile1 profile2 ability threshold
-    define score1 : profile-ability-score state profile1 ability
-    define score2 : profile-ability-score state profile2 ability
-    increase-ability-probabilistic state profile1 ability
-    increase-ability-probabilistic state profile2 ability
-    check score1 score2 threshold
 
 ;; The game story
 
@@ -301,6 +102,26 @@ define : read-line
            apply string : reverse! chars
            loop : cons char chars
 
+
+define : copyright
+    Enter : Free Software Enthusiast
+    
+    Free Software Enthusiast    
+        Dryads Wake is built by Arne Babenhauserheide.
+        ------ ----
+        It is licensed under the AGPLv3 or later, 
+        so you can use it anyway you see fit
+        as long as you stick to the license
+        and provide all who play it
+        with a way to access the source.
+        See COPYING.AGPLv3
+        --- --------------
+        The source is located at
+        https://hg.sr.ht/~arnebab/dryads-wake
+        -----
+        enter.w is licensed under the LGPLv3 or later.
+
+
 define : welcome-menu
     define states
         remove : λ (x) : string-prefix? "." x
@@ -311,6 +132,8 @@ define : welcome-menu
               ,(first-encounter (game-state-init!))
             : show prologue
               ,(prologue) ,(welcome-screen)
+            : show copyright
+              ,(copyright) ,(welcome-screen)
             : exit
               We hope you enjoyed our game!
         Choose
@@ -320,6 +143,8 @@ define : welcome-menu
               ,(load-game)
             : show prologue
               ,(prologue) ,(welcome-screen)
+            : show copyright
+              ,(copyright) ,(welcome-screen)
             : exit
               We hope you enjoyed our game!
 
@@ -332,6 +157,8 @@ define : title-screen
         ""
         A game of uncertain
         choices & dialogue.
+        
+        ,(color 'red) Early proof-of-concept version! ,(color #f)
 
 
 define : welcome-screen
