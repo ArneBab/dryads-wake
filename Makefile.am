@@ -46,6 +46,8 @@ AM_DISTCHECK_CONFIGURE_FLAGS="--quiet"
 ## dryads wake needs cached files from dependencies that do not get created by guild, so we import from guile once
 dryads-wake.go : dryads-wake.w enter.go doctests.go game-helpers.go Makefile.am
 	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ --language=wisp -x .w -c 'import : dryads-wake' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
+erwachen-mystischer-wesen.go : erwachen-mystischer-wesen.w enter.go doctests.go game-helpers.go Makefile.am
+	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ --language=wisp -x .w -c 'import : dryads-wake' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
 ypp.go : ypp.w enter.go doctests.go
 	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ --language=wisp -x .w -c 'import : dryads-wake' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
 game-helpers.go : game-helpers.w enter.w doctests.go
