@@ -413,6 +413,11 @@ define : test
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
 
+
+;;; experimental dryads-wake via websocket
+
+;; TODO: extract as much as possible into helper module.
+
 ;; replacement for the regular coloring to use span.
 define html-colortable
     `
