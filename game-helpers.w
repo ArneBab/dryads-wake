@@ -15,7 +15,7 @@ fi
 
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 define-module : game-helpers
-    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states
+    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove!
     . #:declarative? #f
 
 import
@@ -38,6 +38,7 @@ define game-state-initial
           juli (player-character) (explain . 9) (fast-talk . 12) (fight . 6)
           dryad (explain . 9) (fast-talk . 9) (fight . 18)
       things ()
+      outcomes ()
       scene . first-encounter
       ;; optionally:
       ;; id . "…"
@@ -75,30 +76,58 @@ define : game-state-scene-set! state scene
 define : game-state-key state key
     . "An arbitrary alist entry in the game state, used to keep decisions and outcomes."
     define value : assoc key : game-state state
-    and value
-        cdr value
+    or
+        and value
+            cdr value
+        . '()
 define : game-state-key-set! state key value
     alist-cons key value : game-state state
 define : game-state-key-equal? state key value
     . "An arbitrary alist entry in the game state, used to keep decisions and outcomes."
-    equal? value : assoc key : game-state state
+    equal? value : game-state-key state key
+
+define : game-state-outcomes state
+    . "The set of outcomes already recorded."
+    define things : assoc 'outcomes : game-state state
+    or
+        and things
+            cdr things
+        . '()
+define : game-state-outcomes-contains? state outcome
+    . "#f iff the outcomes do not contain the outcome, otherwise not #f"
+    member outcome : game-state-outcomes state
+define : game-state-outcomes-add! state outcome
+    . "Add the given outcome by its key"
+    define outcomes : game-state-outcomes state
+    set! outcomes : cons outcome outcomes
+    alist-cons 'outcomes outcomes : game-state state
+define : game-state-outcomes-remove! state outcome
+    . "Remove the given outcome, returning the new state and what was removed or #false"
+    define outcomes : game-state-outcomes state
+    define removed #f
+    set! outcomes : delete outcome outcomes
+    values : alist-cons : game-state-outcomes state
+           . removed
+
 
 define : game-state-things state
     . "The set of things you have, equipment and other stuff."
     define things : assoc 'things : game-state state
-    and things
-        cdr things
+    or
+        and things
+            cdr things
+        . '()
 define : game-state-things-contains? state thing
     . "#f iff the things do not contain the thing, otherwise not #f"
-    member thing : assoc 'things : game-state state
+    member thing : game-state-things state
 define : game-state-things-add-one! state thing
     . "Add the given thing by its key"
-    define things : assoc 'things : game-state state
+    define things : game-state-things state
     set! things : cons thing things
     alist-cons 'things things : game-state state
 define : game-state-things-remove-one! state thing
-    . "Remove the given thing by its key, returning what was removed or #false"
-    define things : assoc 'things : game-state state
+    . "Remove the given thing by its key, returning two values: the updated state and what was removed or #false"
+    define things : game-state-things state
     define removed #f
     set! things
         let loop : (out '()) (things things)

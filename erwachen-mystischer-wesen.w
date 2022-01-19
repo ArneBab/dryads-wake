@@ -266,7 +266,7 @@ define : the-groove-lives state
         I will move into the floor,
         bring the plank into the forest
         and I will leave you be.
-    set! state : game-state-key-set! state 'dryad 'dryad-left-the-groove-lives
+    set! state : game-state-outcomes-add! state 'dryad-left-the-groove-lives
     summer-market state
 
 define : haunted-house state
@@ -275,7 +275,7 @@ define : haunted-house state
         No fire will take hold in this house,
         and it is you and your people who will leave!
         ,(color 'white) The dryad disappears to haunt the house. ,(color #f)
-    set! state : game-state-key-set! state 'dryad 'angry-dryad-haunts-the-house
+    set! state : game-state-outcomes-add! state 'angry-dryad-haunts-the-house
     summer-market state
 
 define : kindred-house-dryad state
@@ -287,7 +287,7 @@ define : kindred-house-dryad state
         Build clean water in the back,
         and I will protect your home.
         ,(color 'green) Rooted Breeze becomes your kindred house dryad ,(color #f)
-    set! state : game-state-key-set! state 'dryad 'kindred-house-dryad
+    set! state : game-state-outcomes-add! state 'kindred-house-dryad
     summer-market state
 
 define : fight-the-dryad state
@@ -304,7 +304,7 @@ define : killed-the-dryad state
         You will suffer for this!
         ,(color 'red) gained dryad essence ,(color #f)
     set! state : game-state-things-add-one! state 'dryad-essence
-    set! state : game-state-key-set! state 'dryad 'killed-the-dryad
+    set! state : game-state-outcomes-add! state 'killed-the-dryad
     summer-market state
 
 define : dryad-abducted-melter state
@@ -315,7 +315,7 @@ define : dryad-abducted-melter state
         ,(color 'red) Takes Melter into the woods
         Melter returns after many weeks,
         but he is changed. ,(color #f)
-    set! state : game-state-key-set! state 'dryad 'dryad-abducted-melter
+    set! state : game-state-outcomes-add! state 'dryad-abducted-melter
     summer-market state
 
 define-scene : summer-market state
@@ -323,7 +323,7 @@ define-scene : summer-market state
             Melter Lark :profile melter
             Old One
 
-    when : game-state-key-equal? state 'dryad 'dryad-abducted-melter
+    when : game-state-outcomes-contains? state 'dryad-abducted-melter
         Old One
             The next day Melter returned,
             strange and absent,
@@ -350,7 +350,7 @@ define-scene : summer-market state
         and the king is far away.
         What should happen?
 
-    if : game-state-key-equal? state 'dryad 'angry-dryad-haunts-the-house
+    if : game-state-outcomes-contains? state 'angry-dryad-haunts-the-house
         Melter Lark
             The dark water spread further.
             Nothing can catch fire anywhere near our house.
@@ -377,6 +377,9 @@ define-scene : second-dryad-the-child state
 
     Becky Waly :aims-with-the-crossbow
         Step back. It has to die!
+
+    Geb Namia
+        Please help me!
         
     to-be-continued state
 
@@ -394,8 +397,6 @@ define : to-be-continued state
         Thank you for playing!
         ;; FIXME: after loading this is 0
         Your save state is ,(game-state-id (game-state state))
-        
-        
 
 
 define : help args
