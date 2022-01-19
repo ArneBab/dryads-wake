@@ -100,7 +100,7 @@ define static-response ;; use with (format #f ... host port)
         console.log('initialized websocket');
         ws.onmessage = function(evt) {
             document.getElementById('dryads-wake-content').innerHTML += evt.data;;
-            document.getElementById('dryads-wake-input').scrollIntoView();
+            document.getElementById('dryads-wake-input').scrollIntoView(false);
         };
         ws.onopen = function() {
             console.log('connected');
