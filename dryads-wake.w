@@ -500,7 +500,7 @@ define : as-webserver
     module-set! (resolve-module '(enter)) 'colortable html-colortable
     if : websocket-available?
         run-server handler
-            make-server-socket #:port port #:addr INADDR_ANY
+            make-server-socket #:port port #:host "::"
         . #f
 
 define : final-action? args

@@ -71,12 +71,13 @@ string."
 
 . (define* (make-server-socket #:key
                              (host #f)
-                             (family AF_INET)
-                             (addr (if host (inet-pton family host) INADDR_LOOPBACK))
+                             (family AF_INET6)
+                             (addr (inet-pton family (if host host 0)))
                              (port 8080))
-  (let ((sock (socket PF_INET SOCK_STREAM 0)))
+  (let ((sock (socket AF_INET6 SOCK_STREAM 0)))
     (setsockopt sock SOL_SOCKET SO_REUSEADDR 1)
-    (bind sock AF_INET addr port)
+    (setsockopt sock 41 26 0) ;; IPPROTO_IPV6 IPV6_V6ONLY off
+    (bind sock AF_INET6 addr port)
     sock))
 
 . (define (accept-new-client server-socket)
