@@ -444,13 +444,17 @@ define : ask choices
                  . questions
               . "\n  "
     let*
-      : input (format #f "~a" (peek-char))
+      : input : list 
       ;; drain all user input, most importantly the linebreak after the answer
-      while : char-ready?
-          if : equal? #\newline input
-            set! input : read-char
-            read-char
-      . input
+      while : or (null? input) : char-ready?
+          cond
+            : equal? #\newline : peek-char ;; skip newlines (might be old unintentional input)
+              read-char ;; skip
+            : char-set-contains? char-set:digit : peek-char ;; numbers are added
+              set! input : cons (read-char) input
+            else ;; anything else is discarded
+              read-char
+      apply string : reverse! input
       
 define-syntax-rule : respond line lines ...
     say-lines : line lines ...
@@ -529,7 +533,7 @@ define-syntax Respond6
 
 define-syntax-rule : Choose . choices
    . "Ask questions, apply consequences"
-   begin 
+   begin
      say-lines : ("") ;; newline before choose, because it might not be asked by the previous speaker.
      let loop :
        define resp : string->number : Ask choices
