@@ -70,16 +70,14 @@ define : load-game
             No save games found. Starting new game.
             ,(first-encounter (game-state))
       else
-        let 
+        let*
           : 
-            state
-              load-state
-                list-ref states
-                  1-
-                    string->number
-                        ask
-                            map : λ (filename) `(,filename)
-                                . states
+            answer
+               ask
+                   map : λ (filename) `(,filename)
+                       . states
+            index : string->number answer
+            state : load-state : list-ref states : 1- index
           let : : saved-secret : game-state-secret state
             when saved-secret
               Print
