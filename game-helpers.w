@@ -15,7 +15,7 @@ fi
 
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 define-module : game-helpers
-    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove!
+    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set!
     . #:declarative? #f
 
 import
@@ -30,7 +30,15 @@ import
     only (d6) roll check
     doctests
     only (names) first-names last-names
-
+    ;; websocket server imports
+    only (websocket) run-server websocket-available? make-server-socket
+    fibers channels
+    fibers internal
+    fibers
+    ice-9 popen
+    web response
+    only (srfi srfi-27) random-source-make-integers
+      . make-random-source random-source-randomize!
 
 define game-state-initial
     '
@@ -85,6 +93,14 @@ define : game-state-key-set! state key value
 define : game-state-key-equal? state key value
     . "An arbitrary alist entry in the game state, used to keep decisions and outcomes."
     equal? value : game-state-key state key
+
+define : game-state-secret state
+    . "A secret for unsafe account securing."
+    define value : assoc 'secret : game-state state
+    and value
+        cdr value
+define : game-state-secret-set! state value
+    alist-cons 'secret value : game-state state
 
 define : game-state-outcomes state
     . "The set of outcomes already recorded."
@@ -258,6 +274,298 @@ define : challenge state profile1 profile2 ability threshold
     increase-ability-probabilistic state profile1 ability
     increase-ability-probabilistic state profile2 ability
     check score1 score2 threshold
+
+
+;;; experimental dryads-wake via websocket
+
+;; replacement for the regular coloring to use span.
+define html-colortable
+    `
+      #f . ""
+      black . ""
+      blue . "~ "
+      yellow . "^ "
+      red . "! "
+      cyan . "- "
+      magenta . "o "
+      green . ", "
+      white . "/ "
+
+;; TODO: maybe add some compat code to release the fiber in enter? Maybe replace write and read?
+define : as-webserver thunk
+    . "serve dryads wake over a server port. This REQUIRES guile-websocket installed."
+    ;; TODO: Currently this is called on websocket.send()
+    define port 9423
+    Print : running on ,(format #f "http://localhost:~a" port)
+    define done : make-channel
+    define : handler client-socket write-frame make-text-frame input-channel
+        define stdout : current-output-port
+        define ready-channel : make-channel
+        ;; hack to rewire stdin and stdout with a websocket and fibers (must avoid soft ports)
+        define in-socket : socketpair PF_UNIX SOCK_STREAM 0
+        define out-socket : socketpair PF_UNIX SOCK_STREAM 0
+        map : λ (socket) (fcntl socket F_SETFL (logior O_NONBLOCK (fcntl socket F_GETFL)))
+            list (car in-socket) (cdr in-socket) (car out-socket) (cdr out-socket)
+        spawn-fiber
+          λ ()
+            with-input-from-port : car in-socket
+              λ ()
+                with-output-to-port : car out-socket
+                  λ ()
+                    ;; wait until the websocket is connected
+                    ;; wait for fiber 2 and 3 to be ready
+                    get-message ready-channel
+                    get-message ready-channel
+                    catch #t
+                      thunk
+                      λ : . args
+                        . #f
+                    put-message done #t
+          . #:parallel? #t
+        ;; put data from the websocket into the input
+        spawn-fiber
+          λ ()
+              ;; ignore the first message. It simply enables waiting for the websocket to be ready
+              get-message input-channel
+              put-message ready-channel #t
+              while #t
+                  let : : message : get-message input-channel
+                      ;; yield-current-fiber
+                      
+                      ;; write-frame : make-text-frame message
+                      ;;   . client-socket
+                      map (λ (x) (write-char x (cdr in-socket)))
+                          string->list message
+                      sleep 0.01
+          . #:parallel? #t
+        ;; provide all data from socketpair as output via the websocket
+        spawn-fiber
+          λ ()
+            let : : sock : cdr out-socket
+              put-message ready-channel #t
+              while #t
+                let : : char  : read-char sock
+                  ;; FIXME: sometimes this gets stuck after the first character even though further characters are put in
+                  when
+                    not
+                      write-frame : make-text-frame : string char
+                                  . client-socket
+                    close sock
+                    break
+            . #:parallel? #t
+        ;; wait for completion
+        get-message done
+    module-set! (resolve-module '(enter)) 'colortable html-colortable
+    if : websocket-available?
+        run-server handler
+            make-server-socket #:port port #:host "::"
+        . #f
+
+
+
+
+;; generate passwords, taken from https://www.draketo.de/english/secure-passwords
+;; newbase60 without yz_: 54 letters, 5.75 bits of entropy per letter.
+define qwertysafeletters "0123456789ABCDEFGHJKLMNPQRTUVWXabcdefghijkmnopqrstuvwx"
+;; delimiters: 2.3 bits of entropy per delimiter, in the same place on main keys or the num-pad.
+define delimiters ".+-="
+
+define random-source : make-random-source
+random-source-randomize! random-source
+
+
+define random-integer 
+       random-source-make-integers random-source
+
+
+define : randomletter letters
+      string-ref letters
+        random-integer
+          string-length letters
+
+
+
+
+
+define : letter-index letters letter
+    string-index letters letter
+
+define : block-value letterblock letters
+    let loop
+        : rest letterblock
+          value 0
+        if : equal? "" rest
+           . value
+           loop
+               string-drop rest 1
+               + : * (string-length letters) value
+                 letter-index letters : string-ref rest 0
+
+define : checkchar letters delimiters . letterblocks
+    let*
+        : value : block-value (apply string-append letterblocks) letters
+          modvalue : string-length delimiters
+          checksum : modulo value modvalue
+        string-ref delimiters checksum
+
+
+define : flatten e
+    cond 
+       : pair? e
+         ` 
+           ,@ flatten : car e 
+           ,@ flatten : cdr e
+       : null? e
+         list
+       else 
+         list e
+
+
+
+define : blocks-to-passphrase blocks
+    let check
+        : passphrase ""
+          blocks blocks
+        cond
+         : null? blocks
+             . passphrase
+         {(length blocks) = 1}
+             string-append passphrase : first blocks
+         else
+             check
+                 string-append passphrase
+                     first blocks
+                     string
+                         checkchar qwertysafeletters delimiters
+                             first blocks 
+                             second blocks
+                 cdr blocks
+
+
+define : single-block
+    apply string-append
+        map : λ (x) : string : randomletter qwertysafeletters
+            iota 4
+
+
+define : letterblocks blockcount
+    let loop
+        : remaining blockcount
+          blocks '()
+        if : zero? remaining
+           blocks-to-passphrase : reverse blocks
+           loop
+               - remaining 1
+               cons (single-block) blocks
+
+
+define : letterblock-invalid? password
+    let loop
+        : rest password
+          count 5
+        if {(string-length rest) < 5}
+           values #f #f #f
+           let*
+               : check : string : string-ref rest 4
+                 block1 : string-take rest 4
+                 block2
+                     string-take (string-drop rest 5)
+                         min 4 : - (string-length rest) 5
+                 calck : string : checkchar qwertysafeletters delimiters block1 block2
+               if : not : equal? check calck
+                  values check calck count
+                  loop : string-drop rest 5
+                         + count 5
+
+define weightletters : string-append qwertysafeletters delimiters " "
+define scalingfactor-inverse {1 / 2.00834859456416}
+define weight-collapsed "rmjjkkmkjjNTRRPPULMWRWMNFMNRUTJXTXWfWUQMUWdVUVFTeURJQapTiUsommkkmkkmpUTTVQQTTFKPTNPDHRPLRHaXXWXWaUJFUVTLWQXaRNPfUmVjXoqjjjjkijiiQTVVQQUKKRMTHPHNPLUPQWabXaXaQQJRXWUdRUcaPQQbkWgXomiiiiiihiiRPQWNUQJKMVQML8UPJMHQWXWaVWXLQFUaTLLBVWWRFQTjXiWnkhhihihhihNLMMPNNLTMVTHJGUNKKPKTaWTVUVQGURTMRVAQUURGPVjagTnmhhhhhihhhQQPLMTKQHNHVPTRQLPUQJUTXWVXNMMLQWQGQLKaQQHLQiQgNokhhhhhmhhgURNQHKQNFLKNJLCGGRKHKUTXUXTQRJTPTLFQQGVNAULQiRgQojhhhhihhhhMMJRJQPGGFFQGLJHPHFMJUUVWVWJLDFKTQQKKRUPGCJQhPeMnkhhhhhihhiKNLLJLQPKPNQFJCPKHLGGVVVWVXMMQHTRbDP8GUNBKLThPfMmkiijjjjjknPNHJQKJFFQHTEPJGLHGKMVVTUTUGNHELTGAFLRUP9NNQiQfKmLXUVVURNQMcbddbafVUadefdWffaXVXcogiagfeeUikqTiapjjqcaabPdNkPRURQPRQRQdeaWaWaRRXabgUNbUbaVJpLRbsXQUnbHQKnHRnVRoQNMfHbLhRTVUPQPKRLcVcgjVVeTbbaVaTbcVbRPmJLPfTGneHKJNnL6gXQfKMHbWcPiQUTPRRPQKMdXVegeWXWUbbfdWeXecWTrQHbrLLUrVKUUnQ6kcbkVQKbMcUiQQPRQLLMMRdadebabVMWccfcTghddfbdifgUfcgqNahoUdaqnfmfajaMeXgRWTPMTRQPLcabdabUTMUbVRWGaaaTUPoMNHnTNNoRRNTnDJpUTjQLGWFbKfHULMMNMPTQacWUfVacHRaXfgKcabUWHkUDRrRPcjNDdfkJFqWNiPRFaLaThTPVMLPNNMNdUXXdVdWMVbVTVQWfWUUJqNJPpPWJoMEaKnKLcQNkMRBXJVQeDJKFFFEGLRTNPRTNRRVRLNLWPRPQRQJpRMJjPTUbDKHGkTFTTJmFECaCRDaLPNQJMKJHGaVQdbUXTNVXWTfNTVXUXNoPPNmVManQJVhpTJnTPmQUEaQXMfRPQLUNKHFGgWXXeacQMVbUUaKUaWVTNoNRTpPRNpTWEJkL4TWUjdMQaPbQhJRRXXNNLMNeaWbeTWXQTcaRbTUXXVbVrTcRpTQQqKTLVoVQiUPmHNHaJbLgLQULNHHJPKeaceeaeVPaVUdaLXhgXXMpHKQnRRPkMNQQoNQbQXjRNFaKXViMTUTPLLJTHeQcheUeWPVgXWdPcbbTQLoMMUmiFkiUWMUnRQqfVjVNDXNbLgHLGGJLRFCJWJLJVHKDHAWNTHQWVWRWRVDNFN7PEUNJNGPP6ELXmEbAQ7RDaQVRNPKNJJHeVddgXXQMWcbbdLceVaaMnTQRqLTfkLKHQmGLMRPkFMPaKbRhPVTTQNMJMTeVcafbUeUVacXeHceacUToRdToMQqkUNTbnRRoeQhRcgXJaNgXUePNQLKKHXVXWaUaRHVbXeWCdeQUQQMVTaXbWiUMXmqRdEifaNLbNWMdEhPRQLLKPKPFXWcacRaRNQXVbXDVRRWXKjHJRqaVHmKKJJoHJUQPaVMDbEbUgFQNQHQUELEbUTWeVUUTTVcUaLVVQRVPoGKNrLMjpNPNKnMLcURiFQFXWWHfJXLPKNNKKDQLUPUQKMLKUWHUDNXLUFbXTQQWPJMW6MRFVTLQLQQTJQUFXGeUdbXbUVVWTQUTWMVPQGQQQdQQUWDMPFnuusksutrhru.gqbxxxwpkjiRmatVcbXVWVWXVLNQGMTMdKNQNLLDNJBLJXsmfh.gmisifgirfWrqorfiUhQfXpXXbVXTUVTVRNXVTMUJKVVTQbQKTQMLBrbomrec=oatidtjdomqoidbfMhanVdaccacWRWWUUVaTMTJUWRXVTQbVRRDwjgo-jjjxehjmsibrposjmenWkdxXjgedabaWWWkXWdaVbPVVXVXQXaPTWXtttvssuu+gqv prk=.vtrrrqTog-TccWTUUVeWUXVQPRUJMQXTLPQVTNPR9siifusmhscfhkthcsntodienMhavPWaRURRQTWRXMTWTNNFHPURMJQUQQHFrggg+inprdnioogXsrrqfffmTkbwNUWPNMRMPETMNQUTTQMPJTQRNRRQULFwjei+hphvdmrstfXvqwqfpTkQjdxHbbRMHNLHLLcTNNPQTGNRQMVHPQQPTLrr.t+svrheru-upeux.krfkiViVsBMPNNM6C6JQFQFABCFR56KJJNJ6RCNJnaUbqcWUdaaUXjecVaVnWWQULVNeQRVUTKNJRGQVWLTQHRQNLVMPLQUTPWLsgekviihpXmjorfWpospihdjUjWrabbbWVQQTRVMQNTNTQKQRVNQMRKPNQBvodjwjievbjtirsceppqghXjJiVwVabhRJRPVNWVVWaXaTURVTWWNWXTUbLupr+.r.ovhsnvujfmvxsnmesVnd=URbbRLQKeFXRaUWMQTPUTPLQPWbHUPXmqtsktqqnjouxqrbxsttorkjNkUucefbdUQUNRRKLQXRPTKLDJTFRLTDTNFsdfjtpgoqVgigrqbtnqpadbhNjepDRVRHM04L4UQRQQQU3JF6QQ54RQF94MWacafcXXXbRWaXchbbdpWeUcFPRgQhebbaaQRUWWbTTPQUQPPUQVFWRMRWLwrsv+rsqvgsruvndrvwtnpboRme+bcdVKTQPQNVXVVTVVUKNUWQWLRPTRVKtnxk.mprwfpokutfnw.rmofpWng+XdfVXQNNTPaXWXbUXXTRWVUWQWbUQVQumnj-mnwwdknmunbuuutiqkrang+JQUQJKXLBHGMLeLNQLJNKQHbJQTLJKEoptpsurmpdmt.iqXwwvhhhhgJgLtcaecTJWREBHGLLMUQUFDHUDWPKQLWRFpbfdvdiXrVWehucaihddhWXeGjcmRWVbP8fR98MRTVRNTTRMUKDLHTVLRUMucegvdeqvdbdmsdbmkfqXidhTgTpeibXTVWPbWQRNaVTTPTNPNQR4PQDGKPjjkcjjbekbhgdimafnofhdbfUhbmomjiihiggghfajgcccbbaddbNbbddePigjihghgffdgfgkbhjhgchbmQfHvjebXWUTMNQPLQLMMQLNHNXJLCMRFKKKQTPNNRPMPKQUQKQMQVWJNPTNdXgjkmkhheedffjjhihiihgihjfibiifhiakkkiijijihgkihkckmkhigceUqaqacaUUUUTQPNNWQTdTNMKNNfRULdQNQLhWbjXagXWRfifbaTbgeWVcfJJWkrqsronmmjkjuuquttttrtsurtkstrstg.wu+xvvvxrtwvvtmt.xwvxjjnrr="
+
+define : bigram->weight bigram
+       . "Calculate the weight of the given bigram in a corpus"
+       let*
+           : letter1 : string-ref bigram 0
+             letter2 : string-ref bigram 1
+             idx1 : string-index weightletters letter1
+             idx2 : string-index weightletters letter2
+             ;; for downcased bigrams (for phonetics) we might have to get the uppercase version
+             idx1 : if idx1 idx1 : string-index weightletters : char-upcase letter1
+             idx2 : if idx2 idx2 : string-index weightletters : char-upcase letter2
+             len : string-length weightletters
+             costchar : string-ref weight-collapsed {{idx1 * len} + idx2}
+           expt 2 : * scalingfactor-inverse : string-index weightletters costchar
+
+define : word-weight word
+       . "calculate the probability weight of the given word to appear in a corpus given by the weight-collapsed"
+       let loop
+           : s : string-append " " word " "
+             cost 0
+           cond
+             : string-null? : string-drop s 1
+               . cost
+             : string-null? : string-drop s 2
+               . cost
+             else
+               loop 
+                   string-drop s 2
+                   + cost : bigram->weight : string-take s 2
+
+
+define* : string-replace-substring s substr replacement #:optional (start 0) (end (string-length s))
+       . "Replace every instance of substring in s by replacement."
+       let : : substr-length : string-length substr
+          if : zero? substr-length
+             error "string-replace-substring: empty substr"
+             let loop
+                 : start start
+                   pieces : list : substring s 0 start
+                 let : : idx : string-contains s substr start end
+                   if idx
+                     loop : + idx substr-length
+                           cons* replacement
+                                  substring s start idx
+                                  . pieces
+                     string-concatenate-reverse
+                                                cons : substring s start
+                                                    . pieces
+
+
+define* : letterblocks-nice blockcount #:key (best-of 8)
+     . "Generate BEST-OF letterblocks and return the one most likely to appear in the corpus given by weight-collapsed
+
+best-of 8 consumes 3 bits of entropy, but creates passwords which are easier to remember. "
+     define : delimiters-to-space s
+            . "replace all delimiters by spaces"
+            let replace
+              : s s
+                delim delimiters
+              if : string-null? delim
+                . s
+                replace
+                    string-replace-substring s (string-take delim 1) " "
+                    string-drop delim 1
+     car
+         sort
+             map : λ (x) (letterblocks blockcount)
+                 iota best-of
+             λ (a b)
+                  > 
+                      word-weight : delimiters-to-space : string-downcase a
+                      word-weight : delimiters-to-space : string-downcase b
+
+
+
+
+define : make-secret
+    . "Create a memorable password to load the user.
+    
+    Despite using the code from securepassword, this is not
+    secure, just a means to keep everyday people from taking
+    over your save states."
+    ;; FIXME: use a salt and only store the hashed password. This is
+    ;; currently not critical, because users cannot choose the secret
+    ;; — they have to use what they get.
+    letterblocks-nice 2
 
 
 define %this-module : current-module

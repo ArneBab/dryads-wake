@@ -30,14 +30,7 @@ import
     enter
     only (d6) roll check
     only (names) first-names last-names
-    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove!
-    ;; websocket server imports
-    only (websocket) run-server websocket-available? make-server-socket
-    fibers channels
-    fibers internal
-    fibers
-    ice-9 popen
-    web response
+    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set!
 
 
 define version "0.0.0 just-do-it"
@@ -87,12 +80,24 @@ define : load-game
                         ask
                             map : λ (filename) `(,filename)
                                 . states
-          let : : scene : game-state-scene state
-            if scene
-                (module-ref (resolve-module '(dryads-wake)) (cdr scene)) state
-                Print
-                    No save point found. Starting new game.
-                    ,(first-encounter state)
+          let : : saved-secret : game-state-secret state
+            when saved-secret
+              Print
+                Please enter your secret to load your game.
+            let : : secret : and saved-secret : read-line
+              if : and saved-secret : not : equal? secret saved-secret
+                 Print
+                   Incorrect secret. Starting new game.
+                   ,(first-encounter (game-state))
+                 let : : scene : game-state-scene state
+                   when saved-secret
+                     Print
+                       Loaded your game.
+                   if scene
+                       (module-ref (resolve-module '(dryads-wake)) (cdr scene)) state
+                       Print
+                           No save point found. Starting new game.
+                           ,(first-encounter state)
 
 
 define : read-line
@@ -179,14 +184,20 @@ define : first-encounter state
 
     Print
         Please choose your name
-    let : : name : read-line
+    let
+      : name : read-line
+        secret : make-secret
       map (λ(x) (write-char x (current-error-port))) : string->list name
       set! state : game-state-name-set! state name
+      set! state : game-state-secret-set! state secret
     set! state : game-state-id-set! state : name->id : game-state-name state
     set! state : game-state-scene-set! state first-encounter
     save-state state : game-state-id state
     Print
         Welcome ,(string-append (game-state-name state) "!")
+        Your save state is ,(name->id (game-state-name state))
+        with the secret ,(game-state-secret state)
+        Please write them down so you can load your game state later.
 
     Juli Fin
         Finally we have our own home!
@@ -380,7 +391,7 @@ define-scene : second-dryad-the-child state
     Becky Waly :aims-with-the-crossbow
         Step back. It has to die!
 
-    Geb Namia
+    Geb Namia :the-young-child
         Please help me!
         
     to-be-continued state
@@ -397,10 +408,15 @@ define : to-be-continued state
     Old One
         Load your game to continue in the last scene.
         Thank you for playing!
-        ;; FIXME: after loading this is 0
-        Your save state is ,(game-state-id (game-state state))
-        
-        
+    let : : saved-secret : game-state-secret state
+        if saved-secret
+            Old One
+                Your save state is ,(game-state-id (game-state state))
+                Your secret is ,saved-secret
+            Old One
+                Your save state is ,(game-state-id (game-state state))
+
+    welcome-screen
 
 
 define : help args
@@ -415,98 +431,10 @@ define : test
   save-state state : game-state-id : game-state state
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
-  set! state : game-state-outcomes-add! state 'dryad-abducted-melter
-  summer-market state
+  welcome-menu
+  ;; set! state : game-state-outcomes-add! state 'dryad-abducted-melter
+  ;; summer-market state
 
-
-;;; experimental dryads-wake via websocket
-
-;; TODO: extract as much as possible into helper module.
-
-;; replacement for the regular coloring to use span.
-define html-colortable
-    `
-      #f . ""
-      black . ""
-      blue . "~ "
-      yellow . "^ "
-      red . "! "
-      cyan . "- "
-      magenta . "o "
-      green . ", "
-      white . "/ "
-
-;; TODO: maybe add some compat code to release the fiber in enter? Maybe replace write and read?
-define : as-webserver
-    . "serve dryads wake over a server port. This REQUIRES guile-websocket installed."
-    ;; TODO: Currently this is called on websocket.send()
-    define port 9423
-    Print : running on ,(format #f "http://localhost:~a" port)
-    define done : make-channel
-    define : handler client-socket write-frame make-text-frame input-channel
-        define stdout : current-output-port
-        define ready-channel : make-channel
-        ;; hack to rewire stdin and stdout with a websocket and fibers (must avoid soft ports)
-        define in-socket : socketpair PF_UNIX SOCK_STREAM 0
-        define out-socket : socketpair PF_UNIX SOCK_STREAM 0
-        map : λ (socket) (fcntl socket F_SETFL (logior O_NONBLOCK (fcntl socket F_GETFL)))
-            list (car in-socket) (cdr in-socket) (car out-socket) (cdr out-socket)
-        spawn-fiber
-          λ ()
-            with-input-from-port : car in-socket
-              λ ()
-                with-output-to-port : car out-socket
-                  λ ()
-                    ;; wait until the websocket is connected
-                    ;; wait for fiber 2 and 3 to be ready
-                    get-message ready-channel
-                    get-message ready-channel
-                    catch #t
-                      λ :
-                        title-screen
-                        welcome-screen
-                      λ : . args
-                        . #f
-                    put-message done #t
-          . #:parallel? #t
-        ;; put data from the websocket into the input
-        spawn-fiber
-          λ ()
-              ;; ignore the first message. It simply enables waiting for the websocket to be ready
-              get-message input-channel
-              put-message ready-channel #t
-              while #t
-                  let : : message : get-message input-channel
-                      ;; yield-current-fiber
-                      
-                      ;; write-frame : make-text-frame message
-                      ;;   . client-socket
-                      map (λ (x) (write-char x (cdr in-socket)))
-                          string->list message
-                      sleep 0.01
-          . #:parallel? #t
-        ;; provide all data from socketpair as output via the websocket
-        spawn-fiber
-          λ ()
-            let : : sock : cdr out-socket
-              put-message ready-channel #t
-              while #t
-                let : : char  : read-char sock
-                  ;; FIXME: sometimes this gets stuck after the first character even though further characters are put in
-                  when
-                    not
-                      write-frame : make-text-frame : string char
-                                  . client-socket
-                    close sock
-                    break
-            . #:parallel? #t
-        ;; wait for completion
-        get-message done
-    module-set! (resolve-module '(enter)) 'colortable html-colortable
-    if : websocket-available?
-        run-server handler
-            make-server-socket #:port port #:host "::"
-        . #f
 
 define : final-action? args
    if {(length args) > 1}
@@ -522,7 +450,10 @@ define : final-action? args
          test
          . #t
        : member (second args) '("--servertest" "--server")
-         as-webserver
+         as-webserver 
+             λ :
+               title-screen
+               welcome-screen
          . #t
        : equal? "--scene" : second args
          game-state-init!
