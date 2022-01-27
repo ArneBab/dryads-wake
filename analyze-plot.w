@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# -*- wisp -*-
+GUILE=guile
+if ! ${GUILE} -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -c '' 2>/dev/null; then
+    ${GUILE} -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) -c '(import (language wisp spec))' >/dev/null 2>&1
+fi
+PROG="$0"
+exec -a "${PROG}" ${GUILE} -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(analyze-plot)' -c '' "${@}" # 2>/dev/null || echo "${PROG} died" >2 && false
+; !#
+
+;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
+define-module : analyze-plot
+    . #:export : main
+    . #:declarative? #f
+
+import : ice-9 pretty-print
+         ice-9 match
+         only (language wisp) wisp-scheme-read-file
+         only (srfi :1) lset-intersection lset-difference fold
+
+define : known-outcomes files
+    define code
+        apply append
+            map wisp-scheme-read-file files
+    let loop : : code code
+        match code
+            : 'game-state-outcomes-add! state ('quote name)
+              list name
+            : (a ...) b ...
+              append
+                  loop a
+                  loop b
+            : a b ...
+              loop b
+            else
+              list
+
+define : used-outcomes files
+    define code
+        apply append
+            map wisp-scheme-read-file files
+    let loop : : code code
+        match code
+            : 'game-state-outcomes-contains? state ('quote name)
+              list name
+            : (a ...) b ...
+              append
+                  loop a
+                  loop b
+            : a b ...
+              loop b
+            else
+              list
+
+define : count-outcomes outcome-list
+    pretty-print outcome-list
+    hash-map->list cons
+        fold
+            λ (outcome prev)
+                hash-set! prev outcome : + 1 : hash-ref prev outcome 0
+                . prev
+            make-hash-table
+            . outcome-list
+
+define : analyze files
+    define known : known-outcomes files
+    define used : count-outcomes : used-outcomes files
+    define unused : lset-difference equal? known used
+    ` Outcomes:
+        Known: ,@known
+        Used: ,@used
+        Unused: ,@unused
+
+
+define : help args
+    format #t "usage: ~a [game-file.w ...]\n\n"
+        car args
+    format #t "examples: 
+
+~a dryads-wake.w
+
+~a *.w\n"
+        car args
+        car args
+
+define : main args
+    if : or (member "--help" args) (member "-h" args)
+         help args
+         pretty-print
+             analyze : cdr args
