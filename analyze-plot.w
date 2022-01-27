@@ -63,11 +63,12 @@ define : count-outcomes outcome-list
 
 define : analyze files
     define known : known-outcomes files
-    define used : count-outcomes : used-outcomes files
+    define used : used-outcomes files
+    define count : count-outcomes used
     define unused : lset-difference equal? known used
     ` Outcomes:
         Known: ,@known
-        Used: ,@used
+        Used: ,@count
         Unused: ,@unused
 
 
