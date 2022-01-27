@@ -15,10 +15,10 @@ Requires [Guile 2.2 or later](http://gnu.org/s/guile) and guile-websocket (for t
 Write
 -----
 
-Just edit dryads-wake.w, then run it. Adapt the test-function to start with
-specific scenes.
+Just edit dryads-wake.w, then run it. Adapt the test-function and then
+run `./dryads-wake.w --test` to start with specific scenes.
 
-To check your plott use `./analyze-plot.w dryads-wake.w` to list the
+To check your plot, use `./analyze-plot.w dryads-wake.w` to list the
 known, used, and unused outcomes.
 
 
