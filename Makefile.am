@@ -12,7 +12,7 @@ nobase_bin_SCRIPTS = dryads-wake
 siteschemedir = $(datarootdir)/guile/site/$(GUILE_EFFECTIVE_VERSION)
 nobase_sitescheme_DATA = language/wisp.scm language/wisp/spec.scm
 sitewispdir = $(datarootdir)/guile/site/$(GUILE_EFFECTIVE_VERSION)
-nobase_sitewisp_DATA = d6.w doctests.w dryads-wake.w game-helpers.w erwachen-mystischer-wesen.w ypp.w enter.w names.w websocket.w
+nobase_sitewisp_DATA = d6.w doctests.w dryads-wake.w game-helpers.w erwachen-mystischer-wesen.w ypp.w enter.w names.w websocket.w analyze-plot.w
 
 GOSCMBJECTS = $(nobase_sitescheme_DATA:%.scm=%.go)
 nobase_goscm_DATA = $(GOSCMBJECTS)
