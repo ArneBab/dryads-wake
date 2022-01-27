@@ -53,7 +53,6 @@ define : used-outcomes files
               list
 
 define : count-outcomes outcome-list
-    pretty-print outcome-list
     hash-map->list cons
         fold
             λ (outcome prev)
