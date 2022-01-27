@@ -3,12 +3,24 @@ Dryads Wake --- a world is reborn
 
 A game of uncertain choices and dialogue.
 
+
 Play
 ----
 
     ./dryads-wake.w
 
 Requires [Guile 2.2 or later](http://gnu.org/s/guile) and guile-websocket (for the webserver).
+
+
+Write
+-----
+
+Just edit dryads-wake.w, then run it. Adapt the test-function to start with
+specific scenes.
+
+To check your plott use `./analyze-plot.w dryads-wake.w` to list the
+known, used, and unused outcomes.
+
 
 Install from release
 --------------------
