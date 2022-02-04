@@ -147,7 +147,7 @@ define : welcome-menu
               ,(prologue) ,(welcome-screen)
             : show copyright
               ,(copyright) ,(welcome-screen)
-            : exit the game
+            : exit
               We hope you enjoyed our game!
 
 
