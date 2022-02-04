@@ -306,7 +306,7 @@ define : as-webserver thunk
     . "serve dryads wake over a server port. This REQUIRES guile-websocket installed."
     ;; TODO: Currently this is called on websocket.send()
     define port 9423
-    Print : running on ,(format #f "http://localhost:~a" port)
+    format #t "Running on http://localhost:~a" port
     define done : make-channel
     define : handler client-socket write-frame make-text-frame input-channel
         define stdout : current-output-port
