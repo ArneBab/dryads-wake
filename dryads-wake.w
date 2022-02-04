@@ -140,7 +140,7 @@ define : welcome-menu
               We hope you enjoyed our game!
         Choose
             : new game
-              ,(first-encounter (game-state-init!))
+              ,(new-game (game-state-init!))
             : load game
               ,(load-game)
             : show prologue
@@ -173,12 +173,7 @@ define : welcome-screen
     welcome-menu
 
 
-define : first-encounter state
-    Enter : Juli Fin :profile juli
-            Melter Lark :profile melter
-            Rooted Breeze :profile dryad
-            Old One
-
+define : new-game state
     Print
         Please choose your name
     let
@@ -194,7 +189,16 @@ define : first-encounter state
         Welcome ,(string-append (game-state-name state) "!")
         Your save state is ,(game-state-id state)
         with the secret ,(game-state-secret state)
-        Please write them down so you can load your game state later.
+        Please write them down
+        so you can load your game again later.
+    first-encounter state
+
+
+define : first-encounter state
+    Enter : Juli Fin :profile juli
+            Melter Lark :profile melter
+            Rooted Breeze :profile dryad
+            Old One
 
     Juli Fin
         Finally we have our own home!
