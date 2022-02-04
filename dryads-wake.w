@@ -1,16 +1,11 @@
 #!/usr/bin/env bash
 # -*- wisp -*-
-GUILE=guile
-if ! ${GUILE} -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -c '' 2>/dev/null; then
-    ${GUILE} -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) -c '(import (language wisp spec))' >/dev/null 2>&1
+# ensure that (language wisp) is pre-compiled
+if ! guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -c '' 2>/dev/null; then
+    guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) -c '(import (language wisp spec))' >/dev/null 2>&1
 fi
-PROG="$0"
-if [[ "$1" == "-i" ]]; then
-    shift
-    exec -a "${PROG}" ${GUILE} -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -- "${@}"
-else
-    exec -a "${PROG}" ${GUILE} -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}" # 2>/dev/null || echo "${PROG} died" >2 && false
-fi
+# run dryads-wake as module to ensure it is used pre-compiled
+exec -a "$0" guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}" 2>/dev/null
 ; !#
 
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
@@ -406,6 +401,7 @@ define : to-be-continued state
     Old One
         Load your game to continue in the last scene.
         Thank you for playing!
+
     let : : saved-secret : game-state-secret state
         if saved-secret
             Old One
@@ -413,6 +409,12 @@ define : to-be-continued state
                 Your secret is ,saved-secret
             Old One
                 Your save state is ,(game-state-id (game-state state))
+
+    Old One
+        Now remember that humans need water, too.
+        If you can, exit to the wood, to a river,
+        or to a fountain,
+        and enjoy the world out there.
 
     welcome-screen
 
