@@ -12,7 +12,6 @@ else
 fi
 ; !#
 
-;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 define-module : dryads-wake
     . #:export : main
     . #:declarative? #f
@@ -483,3 +482,5 @@ define : main args
          when : null? states
              prologue
          welcome-screen
+
+;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
