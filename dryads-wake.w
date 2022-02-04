@@ -66,7 +66,7 @@ define : load-game
       : null? states
         Print
             No save games found. Starting new game.
-            ,(first-encounter (game-state))
+            ,(new-game (game-state))
       else
         let*
           : 
@@ -84,7 +84,7 @@ define : load-game
               if : and saved-secret : not : equal? secret saved-secret
                  Print
                    Incorrect secret. Starting new game.
-                   ,(first-encounter (game-state))
+                   ,(new-game (game-state))
                  let : : scene : game-state-scene state
                    when saved-secret
                      Print
@@ -93,7 +93,7 @@ define : load-game
                        (module-ref (resolve-module '(dryads-wake)) (cdr scene)) state
                        Print
                            No save point found. Starting new game.
-                           ,(first-encounter state)
+                           ,(new-game state)
 
 
 define : read-line
@@ -130,7 +130,7 @@ define : welcome-menu
     if : null? states
         Choose
             : new game
-              ,(first-encounter (game-state-init!))
+              ,(new-game (game-state-init!))
             : show prologue
               ,(prologue) ,(welcome-screen)
             : show copyright
