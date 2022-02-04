@@ -29,7 +29,7 @@ import
     enter
     only (d6) roll check
     only (names) first-names last-names
-    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set!
+    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set!
 
 
 define version "0.0.0 just-do-it"
@@ -187,12 +187,12 @@ define : first-encounter state
       map (λ(x) (write-char x (current-error-port))) : string->list name
       set! state : game-state-name-set! state name
       set! state : game-state-secret-set! state secret
-    set! state : game-state-id-set! state : name->id : game-state-name state
+    set! state : game-state-id-set! state : uniquify-id : name->id : game-state-name state
     set! state : game-state-scene-set! state first-encounter
     save-state state : game-state-id state
     Print
         Welcome ,(string-append (game-state-name state) "!")
-        Your save state is ,(name->id (game-state-name state))
+        Your save state is ,(game-state-id state)
         with the secret ,(game-state-secret state)
         Please write them down so you can load your game state later.
 
