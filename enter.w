@@ -163,7 +163,7 @@ define-syntax say-lines
                  say-lines ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
             : _ ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0  (() lines ...)
               #` begin
-                 usleep 200000
+                 usleep : inexact->exact : floor : * 200000 : speed-scaling
                  newline
                  say-lines (lines ...)
             ;; lines of form ,(...)
@@ -232,7 +232,7 @@ define-syntax print-lines ;; this is say-lines without indentation and without u
                  print-lines ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
             : _ ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0  (() lines ...)
               #` begin
-                 sleep 0.2
+                 sleep : * 0.2 : speed-scaling
                  newline
                  print-lines (lines ...)
             ;; lines of form ,(...)
