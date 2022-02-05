@@ -105,6 +105,7 @@ define static-response ;; use with (format #f ... host port)
         ws.onopen = function() {
             console.log('connected');
             setTimeout(() => ws.send(''), 30);
+            setInterval(() => ws.send(''), 1000); // keep the websocket alive
         }
         ws.onclose = function() {
             console.log('closed websocket');
