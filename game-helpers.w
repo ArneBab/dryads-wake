@@ -314,6 +314,8 @@ define : as-webserver thunk
         ;; hack to rewire stdin and stdout with a websocket and fibers (must avoid soft ports)
         define in-socket : socketpair PF_UNIX SOCK_STREAM 0
         define out-socket : socketpair PF_UNIX SOCK_STREAM 0
+        ;; propagate port-revealed (abused for speed scaling)
+        set-port-revealed! (car out-socket) : port-revealed stdout
         map : λ (socket) (fcntl socket F_SETFL (logior O_NONBLOCK (fcntl socket F_GETFL)))
             list (car in-socket) (cdr in-socket) (car out-socket) (cdr out-socket)
         spawn-fiber

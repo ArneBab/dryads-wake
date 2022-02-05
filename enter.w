@@ -35,7 +35,8 @@ fi
 define-module : enter
     . #:export
     introduced-names ->string list->textline 
-        . show colortable color 
+        . show colortable color
+        . speed-normal speed-fast speed-slow speed-faster speed-slower
         . say-lines say-name say Speak Speak-indirect
         . print-lines Print
         . Ask Choose ask respond
@@ -64,6 +65,16 @@ define : ->string x
          else
            format #f "~A" x
 
+define speed-slower 6
+define speed-slow 8
+define speed-normal 12
+define speed-fast 18
+define speed-faster 24
+define : speed-scaling
+    ;; abuse port-revealed count for speed scaling
+    / speed-normal
+      port-revealed : current-output-port
+
 
 define : show str
       let lp : : chars : string->list str
@@ -72,7 +83,7 @@ define : show str
               . #t
             else
               write-char : car chars
-              sleep 0.06
+              sleep : * 0.06 : speed-scaling
               lp : cdr chars
 
 

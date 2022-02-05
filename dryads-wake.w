@@ -58,6 +58,7 @@ define : prologue
         no longer good.
         The seas are close again.
 
+
 define : load-game
     define states
         remove : λ (x) : string-prefix? "." x
@@ -123,6 +124,22 @@ define : copyright
         enter.w is licensed under the LGPLv3 or later.
 
 
+define : settings
+    Print
+        Choose the output speed:
+    Choose
+        : Text Speed Very Fast
+          ,(set-port-revealed! (current-output-port) speed-faster)
+        : Text Speed Fast
+          ,(set-port-revealed! (current-output-port) speed-fast)
+        : Text Speed Normal
+          ,(set-port-revealed! (current-output-port) speed-normal)
+        : Text Speed Slow
+          ,(set-port-revealed! (current-output-port) speed-slow)
+        : Text Speed Very Slow
+          ,(set-port-revealed! (current-output-port) speed-slower)
+
+
 define : welcome-menu
     define states
         remove : λ (x) : string-prefix? "." x
@@ -135,6 +152,8 @@ define : welcome-menu
               ,(prologue) ,(welcome-screen)
             : show copyright
               ,(copyright) ,(welcome-screen)
+            : settings
+              ,(settings) ,(welcome-screen)
             : exit
               We hope you enjoyed our game!
         Choose
@@ -146,6 +165,8 @@ define : welcome-menu
               ,(prologue) ,(welcome-screen)
             : show copyright
               ,(copyright) ,(welcome-screen)
+            : settings
+              ,(settings) ,(welcome-screen)
             : exit
               We hope you enjoyed our game!
 
@@ -444,6 +465,8 @@ define : test
 
 
 define : final-action? args
+   ;; abuse revealed-count for speed scaling
+   set-port-revealed! (current-output-port) speed-normal
    if {(length args) > 1}
      cond
        : equal? "--help" : second args
