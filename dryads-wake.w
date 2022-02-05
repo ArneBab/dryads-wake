@@ -129,7 +129,7 @@ define : settings
         Choose the output speed:
     Choose
         : Text Speed Very Fast
-          ,(set-speed-faster!)
+          ,(set-speed-very-fast!)
         : Text Speed Fast
           ,(set-speed-fast!)
         : Text Speed Normal
@@ -137,7 +137,7 @@ define : settings
         : Text Speed Slow
           ,(set-speed-slow!)
         : Text Speed Very Slow
-          ,(set-speed-slower!)
+          ,(set-speed-very-slow!)
 
 
 define : welcome-menu
@@ -175,12 +175,12 @@ define : title-screen
     Print
         Welcome to
         ""
-        ~~~ Dryads Wake ~~~
+        ,(slower)~~~ Dryads Wake ~~~ ,(faster)
         ""
         A game of uncertain
         choices & dialogue.
         
-        ,(color 'red) Early proof-of-concept version! ,(color #f)
+        ,(color 'red),(faster) Early proof-of-concept version! ,(color #f),(slower)
 
 
 define : welcome-screen

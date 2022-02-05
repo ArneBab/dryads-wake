@@ -37,7 +37,7 @@ define-module : enter
     introduced-names ->string list->textline 
         . show colortable color
         . set-speed-normal! set-speed-fast! set-speed-slow! 
-        . set-speed-faster! set-speed-slower!
+        . set-speed-very-fast! set-speed-very-slow! faster slower
         . say-lines say-name say Speak Speak-indirect
         . print-lines Print
         . Ask Choose ask respond
@@ -69,18 +69,27 @@ define : ->string x
 define : set-output-speed! speed
     set-port-revealed! (current-output-port) speed
 define speed-normal 12
-define (set-speed-slower!) : set-output-speed! 6
+define (set-speed-very-slow!) : set-output-speed! 6
 define (set-speed-slow!) : set-output-speed! 8
 define (set-speed-normal!) : set-output-speed! speed-normal
 define (set-speed-fast!) : set-output-speed! 18
-define (set-speed-faster!) : set-output-speed! 24
+define (set-speed-very-fast!) : set-output-speed! 24
+define (speed) : port-revealed : current-output-port
+define : slower
+    . "Function for writing/styling text."
+    when : even? (speed)
+        set-output-speed! : max 2 {(speed) / 2}
+    . ""
+define : faster
+    . "Function for writing/styling text."
+    set-output-speed! {(speed) * 2}
+    . ""
 define : speed-scaling
     ;; abuse port-revealed count for speed scaling
-    define speed : port-revealed : current-output-port
-    when {speed = 1} ;; not set!
+    when {(speed) = 1} ;; not set!
         set-speed-normal!
     / speed-normal
-      . speed
+      speed
 
 
 define : show str
