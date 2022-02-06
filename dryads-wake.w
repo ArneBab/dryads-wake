@@ -128,6 +128,8 @@ define : settings
     Print
         Choose the output speed:
     Choose
+        : Text Speed Extreme
+          ,(set-speed-extremely-fast!)
         : Text Speed Very Fast
           ,(set-speed-very-fast!)
         : Text Speed Fast
@@ -152,7 +154,7 @@ define : welcome-menu
               ,(prologue) ,(welcome-screen)
             : show copyright
               ,(copyright) ,(welcome-screen)
-            : settings
+            : set speed
               ,(settings) ,(welcome-screen)
             : exit
               We hope you enjoyed our game!
@@ -165,7 +167,7 @@ define : welcome-menu
               ,(prologue) ,(welcome-screen)
             : show copyright
               ,(copyright) ,(welcome-screen)
-            : settings
+            : set speed
               ,(settings) ,(welcome-screen)
             : exit
               We hope you enjoyed our game!

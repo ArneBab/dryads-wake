@@ -37,7 +37,7 @@ define-module : enter
     introduced-names ->string list->textline 
         . show colortable color
         . set-speed-normal! set-speed-fast! set-speed-slow! 
-        . set-speed-very-fast! set-speed-very-slow! faster slower
+        . set-speed-extremely-fast! set-speed-very-fast! set-speed-very-slow! faster slower
         . say-lines say-name say Speak Speak-indirect
         . print-lines Print
         . Ask Choose ask respond
@@ -74,6 +74,7 @@ define (set-speed-slow!) : set-output-speed! 8
 define (set-speed-normal!) : set-output-speed! speed-normal
 define (set-speed-fast!) : set-output-speed! 18
 define (set-speed-very-fast!) : set-output-speed! 24
+define (set-speed-extremely-fast!) : set-output-speed! 36
 define (speed) : port-revealed : current-output-port
 define : slower
     . "Function for writing/styling text."
