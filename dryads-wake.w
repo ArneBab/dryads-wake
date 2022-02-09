@@ -191,6 +191,7 @@ define : welcome-screen
     Old One :the-narrator
         I am your companion in this story.
         Where do you want to go?
+        ,(color 'cyan) Choose a number to continue ,(color #f)
 
     welcome-menu
 
