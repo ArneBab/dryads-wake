@@ -176,7 +176,7 @@ define static-response ;; use with (format #f ... host port)
         });
     </script></body></html>"
 
-. (define (serve-client client-socket channel)
+. (define (serve-client client-socket channel static-response)
   "Serve client connected via CLIENT-SOCKET by performing the HTTP
 handshake and listening for control and data frames.  HANDLER is
 called for each complete message that is received."
@@ -299,7 +299,7 @@ should be sent back."
                  let : : input-channel : make-channel
                    spawn-fiber
                        λ ()
-                           serve-client client-socket input-channel
+                           serve-client client-socket input-channel static-response
                        . #:parallel? #t
                    ;; if we open a websocket, run the game handler
                    when : get-message input-channel
