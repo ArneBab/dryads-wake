@@ -351,7 +351,7 @@ define : as-webserver thunk
                       ;; write-frame : make-text-frame message
                       ;;   . client-socket
                       map (λ (x) (write-char x (cdr in-socket)))
-                          string->list message
+                          if message (string->list message) '()
                       sleep 0.01
           . #:parallel? #t
         ;; provide all data from socketpair as output via the websocket
