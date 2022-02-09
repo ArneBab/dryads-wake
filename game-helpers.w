@@ -306,7 +306,7 @@ define html-colortable
       white . "/ "
 
 ;; TODO: maybe add some compat code to release the fiber in enter? Maybe replace write and read?
-define : as-webserver thunk
+define* : as-webserver thunk #:key static-response
     . "serve dryads wake over a server port. This REQUIRES guile-websocket installed."
     ;; TODO: Currently this is called on websocket.send()
     define port 9423
@@ -373,8 +373,12 @@ define : as-webserver thunk
         get-message done
     module-set! (resolve-module '(enter)) 'colortable html-colortable
     if : websocket-available?
-        run-server handler
-            make-server-socket #:port port #:host "::"
+        if static-response
+          run-server handler
+              make-server-socket #:port port #:host "::"
+              . static-response
+          run-server handler
+              make-server-socket #:port port #:host "::"
         . #f
 
 

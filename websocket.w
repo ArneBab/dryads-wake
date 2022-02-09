@@ -275,7 +275,7 @@ called for each complete message that is received."
     (put-message channel #f))
 
 
-define* : run-server handler #:optional (server-socket (make-server-socket))
+define* : run-server handler #:optional (server-socket (make-server-socket)) (static-response static-response)
     . "Run WebSocket server on SERVER-SOCKET.  HANDLER, a procedure that
 accepts a single argument, is called for each complete message that
 the server receives from a client.  When the message is in text

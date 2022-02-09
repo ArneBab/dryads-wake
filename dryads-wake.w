@@ -486,6 +486,8 @@ define : final-action? args
              λ :
                title-screen
                welcome-screen
+             ;; to set your own static site instead of websocket.static-response add
+             ;; . #:static-response "<the full text content of the static site>"
          . #t
        : equal? "--scene" : second args
          game-state-init!
