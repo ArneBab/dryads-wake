@@ -99,13 +99,58 @@ define : write-frame-maybe frame socket
         . #:unwind? #t
 
 define static-response ;; use with (format #f ... host port)
-    . "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Dryads Wake</title></head><body><style>input {outline: none; border-width: 0; border-top-width: thin; background-color: #eee;} pre {white-space: pre-wrap;}</style><pre id='dryads-wake-content'></pre><form id='dryads-wake-form'><input type='text' id='dryads-wake-input' autofocus='true' size=42 /></form><script>
+    . "<!doctype html><html>
+    <head>
+      <meta charset='utf-8'>
+      <meta name='viewport' content='width=device-width, initial-scale=1'>
+      <title>Dryads Wake</title>
+    </head>
+    <body>
+      <style>
+      input {outline: none; border-width: 0; border-top-width: thin; background-color: #eee;}
+      pre {white-space: pre-wrap; font-size: larger;}
+      #dryads-wake-number-input {display: inline-block;}
+      #dryads-wake-number-input li {display: inline;}
+      #dryads-wake-number-input li:hover {background-color: #eee;}
+      #dryads-wake-number-input li:not(:first-child)::before {content: '| '; background-color: white;}
+      #dryads-wake-number-input li::after {content: ' '; background-color: white;}
+      #dryads-wake-edit {appearance: button; background-color: #eee; font-size: smaller; padding: 2px;}
+      .screen-reader {
+          border: 0;
+          clip: rect(0 0 0 0);
+          height: 1px;
+          margin: -1px;
+          overflow: hidden;
+          padding: 0;
+          position: absolute;
+          white-space: nowrap;
+          width: 1px;
+      }
+      </style>
+      <pre id='dryads-wake-content' aria-hidden='true' aria-live='off' aria-relevant=''></pre>
+      <!--screenreader content -->
+      <div class='screen-reader' id='dryads-wake-aria-content' role='main' aria-hidden='false' aria-live='polite' aria-relevant='additions'></div>
+      <div hidden id='dryads-wake-aria-next-line'></div>
+      <form id='dryads-wake-form' autocomplete='off' ><input type='text' id='dryads-wake-input' autofocus='true'  size=49 /><br />
+        <ul id='dryads-wake-number-input'><li>1<li>2<li>3<li>4<li>5<li>6<li>7<li>8<li>9<li>0</ul> | <label id='dryads-wake-edit' for='dryads-wake-input'>edit</label> | <input type='button' id='dryads-wake-input-clear' value='clear'> | <input type='submit' value='choose'>
+      </form>
+      <script>
       function setupWebsocket () {
         var ws = new WebSocket(`${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}`);
         console.log('initialized websocket');
         ws.onmessage = function(evt) {
-            document.getElementById('dryads-wake-content').innerHTML += evt.data;;
-            document.getElementById('dryads-wake-input').scrollIntoView(false);
+            document.getElementById('dryads-wake-content').innerHTML += evt.data;
+            // screenreader content is added by line
+            document.getElementById('dryads-wake-aria-next-line').innerHTML += evt.data;
+            if (evt.data === '\\n') {
+              var el = document.createElement('div');
+              el.setAttribute('aria-atomic', 'true');
+              nl = document.getElementById('dryads-wake-aria-next-line');
+              el.innerHTML = nl.innerHTML;
+              nl.innerHTML = '';
+              document.getElementById('dryads-wake-aria-content').appendChild(el);
+            }
+            document.getElementById('dryads-wake-edit').scrollIntoView(false);
         };
         ws.onopen = function() {
             console.log('connected');
@@ -120,7 +165,15 @@ define static-response ;; use with (format #f ... host port)
       var ws = setupWebsocket();
       var form = document.getElementById('dryads-wake-form');
       var inp = document.getElementById('dryads-wake-input');
+      var clear = document.getElementById('dryads-wake-input-clear');
       form.onsubmit = () => { ws.send(inp.value); inp.value = ''; return false };
+      clear.onclick = () => inp.value = '';
+      document.getElementById('dryads-wake-number-input').childNodes
+        .forEach(child => {
+          child.onclick = () => inp.value += child.textContent;
+          child.setAttribute('tabindex', '0');
+          child.setAttribute('aria-label', child.textContent);
+        });
     </script></body></html>"
 
 . (define (serve-client client-socket channel)
