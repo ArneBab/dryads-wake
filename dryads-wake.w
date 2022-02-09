@@ -188,7 +188,7 @@ define : title-screen
 define : welcome-screen
     Enter : Old One :role narrator
 
-    Old One
+    Old One :the-narrator
         I am your companion in this story.
         Where do you want to go?
 
