@@ -143,6 +143,7 @@ define static-response ;; use with (format #f ... host port)
             // screenreader content is added line by line
             document.getElementById('dryads-wake-aria-next-line').innerHTML += evt.data;
             nl = document.getElementById('dryads-wake-aria-next-line');
+            // avoid empty lines. They can cause duplicate reading in orca screenreader
             if (evt.data === '\\n' && nl.innerHTML.trim() !== '') {
               var el = document.createElement('div');
               el.setAttribute('aria-atomic', 'true');
