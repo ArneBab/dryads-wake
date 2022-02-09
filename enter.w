@@ -481,7 +481,7 @@ define : ask choices
           cond
             : equal? #\newline : peek-char ;; skip newlines (might be old unintentional input)
               read-char ;; skip
-            : char-set-contains? char-set:digit : peek-char ;; numbers are added
+            : and (not (eof-object? (peek-char))) : char-set-contains? char-set:digit : peek-char ;; numbers are added
               set! input : cons (read-char) input
             else ;; anything else is discarded
               read-char
