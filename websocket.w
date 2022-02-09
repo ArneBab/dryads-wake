@@ -129,8 +129,8 @@ handshake and listening for control and data frames.  HANDLER is
 called for each complete message that is received."
   ;; create delimited contituation to get a co-routine where the handler can jump back here when it needs input.
   (define (show-symbol x)
-    (map write-char (string->list (symbol->string x))))
-    ;; #f)
+    ;; (map write-char (string->list (symbol->string x))))
+    #f)
   (define (handle-data-frame type data)
     (show-symbol 'handling-data-frame)
     (sleep 0.001)
@@ -255,5 +255,5 @@ should be sent back."
                              handler client-socket write-frame-maybe make-text-frame input-channel 
                          . #:parallel? #t
                . #:unwind? #t
-            format #t "loop\n"
+            ;; format #t "loop\n"
             loop
