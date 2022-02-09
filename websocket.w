@@ -140,12 +140,12 @@ define static-response ;; use with (format #f ... host port)
         console.log('initialized websocket');
         ws.onmessage = function(evt) {
             document.getElementById('dryads-wake-content').innerHTML += evt.data;
-            // screenreader content is added by line
+            // screenreader content is added line by line
             document.getElementById('dryads-wake-aria-next-line').innerHTML += evt.data;
-            if (evt.data === '\\n') {
+            nl = document.getElementById('dryads-wake-aria-next-line');
+            if (evt.data === '\\n' && nl.innerHTML.trim() !== '') {
               var el = document.createElement('div');
               el.setAttribute('aria-atomic', 'true');
-              nl = document.getElementById('dryads-wake-aria-next-line');
               el.innerHTML = nl.innerHTML;
               nl.innerHTML = '';
               document.getElementById('dryads-wake-aria-content').appendChild(el);
@@ -167,10 +167,18 @@ define static-response ;; use with (format #f ... host port)
       var inp = document.getElementById('dryads-wake-input');
       var clear = document.getElementById('dryads-wake-input-clear');
       form.onsubmit = () => { ws.send(inp.value); inp.value = ''; return false };
-      clear.onclick = () => inp.value = '';
+      clear.onclick = (evt) => {
+        inp.value = '';
+        inp.focus();
+        evt.preventDefault(); // else inp loses the focus again
+      }
       document.getElementById('dryads-wake-number-input').childNodes
         .forEach(child => {
-          child.onclick = () => inp.value += child.textContent;
+          child.onclick = (evt) => {
+            inp.value += child.textContent;
+            inp.focus();
+            evt.preventDefault(); // else inp loses the focus again
+          }
           child.setAttribute('tabindex', '0');
           child.setAttribute('aria-label', child.textContent);
         });
