@@ -33,12 +33,16 @@ import
     ;; websocket server imports
     only (websocket) run-server websocket-available? make-server-socket
     fibers channels
-    fibers internal
     fibers
     ice-9 popen
     web response
     only (srfi srfi-27) random-source-make-integers
       . make-random-source random-source-randomize!
+;; fibers 1.0 and 1.1 compat
+false-if-exception
+    import : fibers internal
+false-if-exception
+    import : fibers scheduler
 
 define game-state-initial
     '

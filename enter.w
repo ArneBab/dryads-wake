@@ -50,8 +50,12 @@ use-modules : ice-9 optargs
               system syntax
               ice-9 rdelim
               ice-9 pretty-print
-              fibers internal
               fibers
+;; fibers 1.0 and 1.1 compat
+false-if-exception
+    import : fibers internal
+false-if-exception
+    import : fibers scheduler
 
 define introduced-names '()
 

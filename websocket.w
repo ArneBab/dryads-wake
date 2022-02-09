@@ -36,7 +36,12 @@ import
     web uri
     fibers
     fibers channels
-    fibers internal
+
+;; fibers 1.0 and 1.1 compat
+false-if-exception
+    import : fibers internal
+false-if-exception
+    import : fibers scheduler
 
 ; false-if-exception
 import
