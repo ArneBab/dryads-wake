@@ -41,7 +41,7 @@ define-module : enter
         . say-lines say-name say Speak Speak-indirect
         . print-lines Print
         . Ask Choose ask respond
-        . Enter Scene Call
+        . Enter Call
         . main 
     . #:declarative? #f
 
