@@ -167,11 +167,18 @@ define static-response ;; use with (format #f ... host port)
       var form = document.getElementById('dryads-wake-form');
       var inp = document.getElementById('dryads-wake-input');
       var clear = document.getElementById('dryads-wake-input-clear');
-      form.onsubmit = () => { ws.send(inp.value); inp.value = ''; return false };
+          form.onsubmit = () => { ws.send(inp.value); inp.value = ''; return false };
       clear.onclick = (evt) => {
         inp.value = '';
         inp.focus();
         evt.preventDefault(); // else inp loses the focus again
+      }
+      clear.onkeydown = (evt) => {
+        if (evt.which === 13) { // enter
+          inp.value = '';
+          inp.focus();
+          evt.preventDefault(); // else inp loses the focus again
+        }
       }
       document.getElementById('dryads-wake-number-input').childNodes
         .forEach(child => {
@@ -179,6 +186,13 @@ define static-response ;; use with (format #f ... host port)
             inp.value += child.textContent;
             inp.focus();
             evt.preventDefault(); // else inp loses the focus again
+          }
+          child.onkeydown = (evt) => {
+            if (evt.which === 13) { // enter
+              inp.value += child.textContent;
+              inp.focus();
+              evt.preventDefault(); // else inp loses the focus again
+            }
           }
           child.setAttribute('tabindex', '0');
           child.setAttribute('aria-label', child.textContent);
