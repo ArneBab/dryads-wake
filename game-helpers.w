@@ -301,7 +301,7 @@ define html-colortable
       yellow . "^ "
       red . "! "
       cyan . "- "
-      magenta . "o "
+      magenta . ": "
       green . ", "
       white . "/ "
 
