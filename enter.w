@@ -425,18 +425,18 @@ define-syntax Enter
      #' begin #t
 
 
-define-syntax Scene
-  lambda (x)
-    syntax-case x ()
-      : _ thisscene args ...
-        with-syntax ((c (datum->syntax x (module-name (current-module)))))
-          #` begin ; FIXME: this currently requires the Scene identifier to be a valid symbol -> cannot use "Scene 1"
-             module-re-export! (current-module)
-               module-map (λ (x y) x)
-                  module-import-interface (current-module) 'Scene ; ensure that all symbols remain available
-             define-module (scene thisscene)
-             import c
-             . #t
+;; define-syntax Scene
+;;   lambda (x)
+;;     syntax-case x ()
+;;       : _ thisscene args ...
+;;         with-syntax ((c (datum->syntax x (module-name (current-module)))))
+;;           #` begin ; FIXME: this currently requires the Scene identifier to be a valid symbol -> cannot use "Scene 1"
+;;              module-re-export! (current-module)
+;;                module-map (λ (x y) x)
+;;                   module-import-interface (current-module) 'Scene ; ensure that all symbols remain available
+;;              define-module (scene thisscene)
+;;              import c
+;;              . #t
 
 define : list->textline L
          string-join : map ->string L
