@@ -196,6 +196,7 @@ define : welcome-screen
     welcome-menu
 
 define : show-save-state-and-secret state
+    Enter : Old One
     Old One
         Your save state is ,(game-state-id state)
         with the secret ,(game-state-secret state)
