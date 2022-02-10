@@ -122,6 +122,12 @@ define : copyright
         by David Thompson (2015)
         and Jan Nieuwenhuizen (2021)
         --- --- -------------
+        Robert Kingett helped with 
+        accessibility testing for blind people.
+        Thank you!
+        You can find him at
+        https://blindjournalist.wordpress.com/
+        -----
         The source is located at
         https://hg.sr.ht/~arnebab/dryads-wake
         -----
