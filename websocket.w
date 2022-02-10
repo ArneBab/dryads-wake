@@ -132,8 +132,10 @@ define static-response ;; use with (format #f ... host port)
       <!--screenreader content -->
       <div class='screen-reader' id='dryads-wake-aria-content' aria-live='polite'></div>
       <div hidden id='dryads-wake-aria-next-line'></div>
-      <form id='dryads-wake-form' autocomplete='off' ><input type='text' aria-label='enter choice here' id='dryads-wake-input' autofocus='true'  size=49 /><br />
-        <ul id='dryads-wake-number-input'><li>1<li>2<li>3<li>4<li>5<li>6<li>7<li>8<li>9<li>0</ul> | <label id='dryads-wake-edit' for='dryads-wake-input'>edit</label> | <input type='button' id='dryads-wake-input-clear' value='clear'> | <input type='submit' value='choose'>
+      <form id='dryads-wake-form' autocomplete='off' ><input type='text' aria-label='enter choice here' id='dryads-wake-input' autofocus='true'  size=49 />
+      <!--controls for sighted players, confusing with a screenreader-->
+      <div aria-hidden='true'>
+        <ul id='dryads-wake-number-input'><li>1<li>2<li>3<li>4<li>5<li>6<li>7<li>8<li>9<li>0</ul> | <label id='dryads-wake-edit' for='dryads-wake-input'>edit</label> | <input type='button' id='dryads-wake-input-clear' value='clear'> | <input type='submit' value='choose'></div>
       </form>
       <script>
       function setupWebsocket () {
