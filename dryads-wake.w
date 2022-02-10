@@ -118,10 +118,15 @@ define : copyright
         with a way to access the source.
         See COPYING.AGPLv3
         --- --------------
+        The file websocket.w is adapted from code
+        by David Thompson (2015)
+        and Jan Nieuwenhuizen (2021)
+        --- --- -------------
         The source is located at
         https://hg.sr.ht/~arnebab/dryads-wake
         -----
-        enter.w is licensed under the LGPLv3 or later.
+        enter.w and websocket.w are licensed
+        under the LGPLv3 or later.
 
 
 define : settings
