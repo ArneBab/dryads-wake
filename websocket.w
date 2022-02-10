@@ -116,6 +116,7 @@ define static-response ;; use with (format #f ... host port)
       #dryads-wake-number-input li:not(:first-child)::before {content: '| '; background-color: white;}
       #dryads-wake-number-input li::after {content: ' '; background-color: white;}
       #dryads-wake-edit {appearance: button; background-color: #eee; font-size: smaller; padding: 2px;}
+      #dryads-wake-screenreader-hidden-input {display: inline-block; margin-right: 0.3em;}
       .screen-reader {
           border: 0;
           clip: rect(0 0 0 0);
@@ -132,9 +133,9 @@ define static-response ;; use with (format #f ... host port)
       <!--screenreader content -->
       <div class='screen-reader' id='dryads-wake-aria-content' aria-live='polite'></div>
       <div hidden id='dryads-wake-aria-next-line'></div>
-      <form id='dryads-wake-form' autocomplete='off' ><input type='text' aria-label='enter choice here' id='dryads-wake-input' autofocus='true'  size=49 /><div aria-hidden='true'>
+      <form id='dryads-wake-form' autocomplete='off' ><input type='text' aria-label='enter choice here' id='dryads-wake-input' autofocus='true'  size=49 /><div><div id='dryads-wake-screenreader-hidden-input' aria-hidden='true'>
       <!--controls for sighted players, confusing with a screenreader, tab-index='-1' prevents leading blind users to non-spoken element when pressind tab. -->
-        <ul id='dryads-wake-number-input'><li>1<li>2<li>3<li>4<li>5<li>6<li>7<li>8<li>9<li>0</ul> | <label id='dryads-wake-edit' for='dryads-wake-input'>edit</label> | <input tabindex='-1' type='button' id='dryads-wake-input-clear' value='clear'> | <input tabindex='-1' type='submit' value='choose'></div>
+        <ul id='dryads-wake-number-input'><li>1<li>2<li>3<li>4<li>5<li>6<li>7<li>8<li>9<li>0</ul> | <label id='dryads-wake-edit' for='dryads-wake-input'>edit</label> | <input tabindex='-1' type='button' id='dryads-wake-input-clear' value='clear'> | </div><input id='dryads-wake-submit-button' type='submit' value='choose'></div>
       </form>
       <script>
       function setupWebsocket () {
@@ -169,7 +170,17 @@ define static-response ;; use with (format #f ... host port)
       var form = document.getElementById('dryads-wake-form');
       var inp = document.getElementById('dryads-wake-input');
       var clear = document.getElementById('dryads-wake-input-clear');
-          form.onsubmit = () => { ws.send(inp.value); inp.value = ''; return false };
+      form.onsubmit = () => {
+        ws.send(inp.value);
+        // write the sent value for the screenreader
+        if (inp.value !== '') {
+          var el = document.createElement('div');
+          el.setAttribute('aria-atomic', 'true');
+          el.innerText = 'choice ' + inp.value + ' sent';
+          document.getElementById('dryads-wake-aria-content').appendChild(el);
+        }
+        inp.value = '';
+        return false };
       clear.onclick = (evt) => {
         inp.value = '';
         inp.focus();
