@@ -255,7 +255,7 @@ define : first-encounter state
         It took long enough.
 
     Juli Fin
-        And it is moist for sure.
+        And it is steeped for sure.
 
     Melter Lark
         I will dry it out.
@@ -418,7 +418,7 @@ define-scene : summer-market state
             Nothing can catch fire anywhere near our house.
             Something is getting stranger.
         Melter Lark
-            The wind is too moist,
+            The wind is too humid,
             my steel spoils at the lightest touch.
             I don’t trust the peace.
 
