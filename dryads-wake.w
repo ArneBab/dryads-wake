@@ -195,6 +195,19 @@ define : welcome-screen
 
     welcome-menu
 
+define : show-save-state-and-secret state
+    Old One
+        Your save state is ,(game-state-id state)
+        with the secret ,(game-state-secret state)
+        Please write them down
+        so you can load your game again later.
+        Repeat your save state and secret?
+    Choose
+       : repeat
+          ,(show-save-state-and-secret state)
+       : don’t repeat
+          ""
+    
 
 define : new-game state
     Print
@@ -210,12 +223,8 @@ define : new-game state
     save-state state : game-state-id state
     Print
         Welcome ,(string-append (game-state-name state) "!")
-        Your save state is ,(game-state-id state)
-        with the secret ,(game-state-secret state)
-        Please write them down
-        so you can load your game again later.
+    show-save-state-and-secret state
     first-encounter state
-
 
 define : first-encounter state
     Enter : Juli Fin :profile juli
@@ -435,10 +444,8 @@ define : to-be-continued state
 
     let : : saved-secret : game-state-secret state
         if saved-secret
-            Old One
-                Your save state is ,(game-state-id (game-state state))
-                Your secret is ,saved-secret
-            Old One
+            show-save-state-and-secret state
+            Print
                 Your save state is ,(game-state-id (game-state state))
 
     Old One
