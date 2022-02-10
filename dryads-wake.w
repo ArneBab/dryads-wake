@@ -127,6 +127,10 @@ define : copyright
         -----
         enter.w and websocket.w are licensed
         under the LGPLv3 or later.
+        -----
+        The ruleset used is available
+        under cc by-sa and GPLv3
+        at https://www.1w6.org/english
 
 
 define : settings
