@@ -99,10 +99,11 @@ define : write-frame-maybe frame socket
         . #:unwind? #t
 
 define static-response ;; use with (format #f ... host port)
-    . "<!doctype html><html>
+    . "<!doctype html><html lang='en'>
     <head>
       <meta charset='utf-8'>
       <meta name='viewport' content='width=device-width, initial-scale=1'>
+      <meta http-equiv='content-language' content='en-us'>
       <title>Dryads Wake</title>
     </head>
     <body>
