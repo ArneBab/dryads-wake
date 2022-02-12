@@ -137,7 +137,7 @@ define static-response ;; use with (format #f ... host port)
       </style>
       <pre id='dryads-wake-content' aria-hidden='true' aria-live='off' aria-relevant=''></pre>
       <!--screenreader content -->
-      <div class='screen-reader' id='dryads-wake-aria-content' aria-live='polite'><div>(content appears line by line. You can adjust the speed in the main menu)</div></div>
+      <div class='screen-reader' id='dryads-wake-aria-content' aria-live='polite'><div aria-atomic='true'>(content appears line by line. You can adjust the speed in the main menu)</div></div>
       <div hidden id='dryads-wake-aria-next-line'></div>
       <form id='dryads-wake-form' autocomplete='off' ><input type='text' aria-label='enter choice here' id='dryads-wake-input' autofocus='true'  size=44 /><div><span id='dryads-wake-screenreader-hidden-input' aria-hidden='true'>
       <!--controls for sighted players, confusing with a screenreader, tab-index='-1' prevents leading blind users to non-spoken element when pressind tab. -->
