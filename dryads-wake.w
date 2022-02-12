@@ -147,6 +147,11 @@ define : copyright
         You can find him at
         https://blindjournalist.wordpress.com/
         -----
+        Further help with accessibility testing
+        for blind people was provided by
+        Random Songbird.
+        Thank you!
+        ----- ---
         The source is located at
         https://hg.sr.ht/~arnebab/dryads-wake
         -----
