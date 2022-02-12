@@ -15,7 +15,7 @@ fi
 
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 define-module : game-helpers
-    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set!
+    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
     . #:declarative? #f
 
 import
@@ -190,10 +190,14 @@ define : game-state-name state
 define : game-state-name-set! state name
     alist-cons 'name name : game-state state
 
+define : sanitize-string name
+    . "filter the string into a filesystem-safe representation."
+    string-filter (char-set-union char-set:letter+digit char-set:blank) name
+
 define : name->id name
     . "convert the name into a filesystem-safe representation."
-    string-downcase
-        string-filter char-set:ascii name
+    string-downcase : string-filter char-set:letter+digit : sanitize-string name
+        
 
 define-syntax-rule : define-scene (scene-name state) body ...
     . "A scene that saves its state. Loading the game again will start at the last entered scene."
@@ -398,18 +402,16 @@ define : randomletter letters
           string-length letters
 
 define : make-secret
-    . "Create a memorable password to load the user.
+    . "Create a random password to load the user.
     
-    Despite using the code from securepassword, this is not
-    secure, just a means to keep everyday people from taking
-    over your save states."
+    This is not secure, just a means to keep everyday people from
+    taking over your save states."
     ;; FIXME: use a salt and only store the hashed password. This is
-    ;; currently not critical, because users cannot choose the secret
-    ;; — they have to use what they get.
-    string-join 
-        map : λ (number) : string : randomletter "123456789"
+    ;; not critical, because users cannot choose the secret — they
+    ;; have to use what they get.
+    apply string
+        map : λ (number) : randomletter "123456789"
             iota 4
-        . " "
 
 define %this-module : current-module
 define : test

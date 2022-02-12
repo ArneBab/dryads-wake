@@ -28,7 +28,7 @@ import
     enter
     only (d6) roll check
     only (names) first-names last-names
-    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set!
+    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
 
 
 define version "0.0.0 just-do-it"
@@ -59,7 +59,11 @@ define : prologue
         The seas are close again.
 
 
-define : load-game
+define : load-game ;; TODO: extract to game-helpers as
+                   ;; : load-game new-game-thunk first-scene
+                   ;; with new-game-thunk: (λ()(new game (game-state)))
+                   ;; and first-scene a scene taking
+                   ;; state as first argument.
     define states
         remove : λ (x) : string-prefix? "." x
             game-states
@@ -70,40 +74,55 @@ define : load-game
             ,(new-game (game-state))
       else
         let*
-          : 
-            answer
-               ask
-                   map : λ (filename) `(,filename)
-                       . states
-            index : string->number answer
-            state : load-state : list-ref states : 1- index
-          let : : saved-secret : game-state-secret state
-            when saved-secret
+          :
+            state-name
+              begin
+               Print
+                 Please enter your save state
+               read-line
+            state : and=> (and=> (member state-name states) car) load-state
+          if : not state
+            begin
               Print
-                Please enter your secret to load your game.
-            let : : secret : and saved-secret : read-line
-              if : and saved-secret : not : equal? secret saved-secret
-                 Print
-                   Incorrect secret. Starting new game.
-                   ,(new-game (game-state))
-                 let : : scene : game-state-scene state
-                   when saved-secret
+                Unknown State.
+              Choose
+                : Start a new game
+                  ,(new-game (game-state))
+                : Try again
+                  ,(load-game)
+            let : : saved-secret : game-state-secret state
+              when saved-secret
+                Print
+                  Please enter your secret to load your game.
+              let read-secret : : secret : and saved-secret : read-line
+                if : and saved-secret : not : equal? secret saved-secret
+                   begin
                      Print
-                       Loaded your game.
-                   if scene
-                       (module-ref (resolve-module '(dryads-wake)) (cdr scene)) state
+                       Incorrect secret.
+                     Choose
+                       : Start a new game
+                         ,(new-game (game-state))
+                       : Try again
+                         Please enter your secret to load your game.
+                         ,(read-secret (read-line))
+                   let : : scene : game-state-scene state
+                     when saved-secret
                        Print
-                           No save point found. Starting new game.
-                           ,(new-game state)
+                         Loaded your game.
+                     if scene
+                         (module-ref (resolve-module '(dryads-wake)) (cdr scene)) state
+                         Print
+                             No save point found. Starting from the beginning.
+                             ,(first-encounter state)
 
 
 define : read-line
-    let loop : : chars '()
-        define char : read-char
-        if : and (not (null? chars)) (equal? #\newline char)
-           apply string : reverse! chars
-           loop : cons char chars
-
+    sanitize-string
+      let loop : : chars '()
+          define char : read-char
+          if : and (not (null? chars)) (equal? #\newline char)
+             apply string : reverse! chars
+             loop : cons char chars
 
 define : copyright
     Enter : Free Software Enthusiast
@@ -374,9 +393,7 @@ define : dryad-abducted-melter state
     Rooted Breeze
         You tried to fight and you lost.
         You are mine now, and you will pay!
-        ,(color 'red) Takes Melter into the woods
-        Melter returns after many weeks,
-        but he is changed. ,(color #f)
+        ,(color 'red) Takes Melter into the woods,(color #f)
     set! state : game-state-outcomes-add! state 'dryad-abducted-melter
     summer-market state
 
@@ -387,7 +404,8 @@ define-scene : summer-market state
 
     when : game-state-outcomes-contains? state 'dryad-abducted-melter
         Old One
-            The next day Melter returned,
+            When Melter returns after many weeks,
+            he is changed,
             strange and absent,
             missing something he had been before.
 
@@ -485,7 +503,8 @@ define : test
   save-state state : game-state-id : game-state state
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
-  welcome-menu
+  ;; new-game state
+  load-game
   ;; set! state : game-state-outcomes-add! state 'dryad-abducted-melter
   ;; summer-market state
 
