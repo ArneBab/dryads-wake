@@ -102,22 +102,27 @@ define static-response ;; use with (format #f ... host port)
     . "<!doctype html><html lang='en'>
     <head>
       <meta charset='utf-8'>
-      <meta name='viewport' content='width=device-width, initial-scale=1'>
+      <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+      <meta name='disabled-adaptations' content='watch'>
       <meta http-equiv='content-language' content='en-us'>
       <title>Dryads Wake</title>
     </head>
     <body>
       <style>
-      input {outline: none; border-width: 0; border-top-width: thin; background-color: #eee;}
+      input {outline: none; border-width: 0; border-top-width: thin; background-color: #eee; max-width: 100%;}
       input:focus {border-left-width: thin; background-color: #f6f6f6;}
+      @media only screen and (max-width: 500px) {
+        body {font-size: small};
+      }
+      @media only screen and (min-width: 440px) {
+        #dryads-wake-number-input li:not(:first-child)::before {content: '| '; background-color: white;}
+      }
       pre {white-space: pre-wrap; font-size: larger;}
-      #dryads-wake-number-input {display: inline-block;}
+      #dryads-wake-number-input {display: inline-block; padding-left: 0.2em;}
       #dryads-wake-number-input li {display: inline;}
       #dryads-wake-number-input li:hover {background-color: #eee;}
-      #dryads-wake-number-input li:not(:first-child)::before {content: '| '; background-color: white;}
       #dryads-wake-number-input li::after {content: ' '; background-color: white;}
       #dryads-wake-edit {appearance: button; background-color: #eee; font-size: smaller; padding: 2px;}
-      #dryads-wake-screenreader-hidden-input {display: inline-block; margin-right: 0.3em;}
       .screen-reader {
           border: 0;
           clip: rect(0 0 0 0);
@@ -132,11 +137,11 @@ define static-response ;; use with (format #f ... host port)
       </style>
       <pre id='dryads-wake-content' aria-hidden='true' aria-live='off' aria-relevant=''></pre>
       <!--screenreader content -->
-      <div class='screen-reader' id='dryads-wake-aria-content' aria-live='polite'></div>
+      <div class='screen-reader' id='dryads-wake-aria-content' aria-live='polite'><div>(content appears line by line. You can adjust the speed in the main menu)</div></div>
       <div hidden id='dryads-wake-aria-next-line'></div>
-      <form id='dryads-wake-form' autocomplete='off' ><input type='text' aria-label='enter choice here' id='dryads-wake-input' autofocus='true'  size=49 /><div><div id='dryads-wake-screenreader-hidden-input' aria-hidden='true'>
+      <form id='dryads-wake-form' autocomplete='off' ><input type='text' aria-label='enter choice here' id='dryads-wake-input' autofocus='true'  size=44 /><div><span id='dryads-wake-screenreader-hidden-input' aria-hidden='true'>
       <!--controls for sighted players, confusing with a screenreader, tab-index='-1' prevents leading blind users to non-spoken element when pressind tab. -->
-        <ul id='dryads-wake-number-input'><li>1<li>2<li>3<li>4<li>5<li>6<li>7<li>8<li>9<li>0</ul> | <label id='dryads-wake-edit' for='dryads-wake-input'>edit</label> | <input tabindex='-1' type='button' id='dryads-wake-input-clear' value='clear'> | </div><input id='dryads-wake-submit-button' type='submit' value='choose'></div>
+        <ul id='dryads-wake-number-input'><li>1<li>2<li>3<li>4<li>5<li>6<li>7<li>8<li>9<li>0</ul> | <label id='dryads-wake-edit' for='dryads-wake-input'>edit</label> | <input tabindex='-1' type='button' id='dryads-wake-input-clear' value='clear'> | </span><input id='dryads-wake-submit-button' type='submit' value='choose'></div>
       </form>
       <script>
       function setupWebsocket () {
@@ -155,7 +160,9 @@ define static-response ;; use with (format #f ... host port)
               nl.innerHTML = '';
               document.getElementById('dryads-wake-aria-content').appendChild(el);
             }
-            document.getElementById('dryads-wake-edit').scrollIntoView(false);
+            if (evt.data === '\\n') {
+              setTimeout(() => document.getElementById('dryads-wake-submit-button').scrollIntoView(false), 5);
+            }
         };
         ws.onopen = function() {
             console.log('connected');
