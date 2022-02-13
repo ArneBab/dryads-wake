@@ -126,11 +126,11 @@ define : read-line
 
 define : copyright
     Enter : Free Software Enthusiast
-    
-    Free Software Enthusiast    
+
+    Free Software Enthusiast
         Dryads Wake is built by Arne Babenhauserheide.
         ------ ----
-        It is licensed under the AGPLv3 or later, 
+        It is licensed under the AGPLv3 or later,
         so you can use it anyway you see fit
         as long as you stick to the license
         and provide all who play it
@@ -141,7 +141,7 @@ define : copyright
         by David Thompson (2015)
         and Jan Nieuwenhuizen (2021)
         --- --- -------------
-        Robert Kingett helped with 
+        Robert Kingett helped with
         accessibility testing for blind people.
         Thank you!
         You can find him at
@@ -220,7 +220,7 @@ define : title-screen
         ""
         A game of uncertain
         choices & dialogue.
-        
+
         ,(color 'red),(faster) Early proof-of-concept version! ,(color #f),(slower)
 
 
@@ -247,7 +247,7 @@ define : show-save-state-and-secret state
           ,(show-save-state-and-secret state)
        : don’t repeat
           ""
-    
+
 
 define : new-game state
     Print
@@ -465,18 +465,18 @@ define-scene : second-dryad-the-child state
 
     Geb Namia :the-young-child
         Please help me!
-        
+
     to-be-continued state
 
 
 define : to-be-continued state
     Enter : Old One
-    
+
     Old One
         You reached the end of the story
         that is already written.
         Please come back with our next release.
-    
+
     Old One
         Load your game to continue in the last scene.
         Thank you for playing!
@@ -495,6 +495,27 @@ define : to-be-continued state
 
     welcome-screen
 
+
+define-scene : ild state
+    Enter : Spinner
+    Spinner
+        Das Leben ist oft schwierig
+        Und ein Schild „Einfache Lösung“
+        hab’ ich keins,
+        ich weiß nur eins,
+        und da bin ich sicher,
+        Ich liebe Dich
+        "
+  . .      . .
+.     .  .     .
+.      .       .
+ .. . . . .  ..
+  .  .....   .
+   .. . . ..
+     .....
+       .
+        "
+        Dein Arne
 
 define : help args
     format : current-output-port
@@ -530,7 +551,7 @@ define : final-action? args
          test
          . #t
        : member (second args) '("--servertest" "--server")
-         as-webserver 
+         as-webserver
              λ :
                title-screen
                welcome-screen
