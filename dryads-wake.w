@@ -516,6 +516,12 @@ define-scene : ild state
        .
         "
         Dein Arne
+        Choose
+            : Wiederholen
+              .(ild state)
+            : Später
+              Spinner
+                  "@}-,-`-"
 
 define : help args
     format : current-output-port
