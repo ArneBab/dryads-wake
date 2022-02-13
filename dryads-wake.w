@@ -500,7 +500,7 @@ define-scene : ild state
     Enter : Spinner
     Spinner
         Das Leben ist oft schwierig
-        Und ein Schild „Einfache Lösung“
+        und ein Schild „Einfache Lösung“
         hab’ ich keins,
         ich weiß nur eins,
         und da bin ich sicher,
