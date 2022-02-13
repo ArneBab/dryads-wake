@@ -506,22 +506,21 @@ define-scene : ild state
         und da bin ich sicher,
         Ich liebe Dich
         "
-  . .      . .
-.     .  .     .
-.      .       .
- .. . . . .  ..
-  .  .....   .
+  . .     . .
+.     . .     .
+.      .      .
+ .. . . . . ..
+  .  .....  .
    .. . . ..
      .....
        .
         "
         Dein Arne
-        Choose
-            : Wiederholen
-              .(ild state)
-            : Später
-              Spinner
-                  "@}-,-`-"
+    Choose
+        : Wiederholen
+          ,(ild state)
+        : Später
+          "@}-,-`-"
 
 define : help args
     format : current-output-port
