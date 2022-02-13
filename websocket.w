@@ -161,7 +161,8 @@ define static-response ;; use with (format #f ... host port)
               document.getElementById('dryads-wake-aria-content').appendChild(el);
             }
             if (evt.data === '\\n') {
-              setTimeout(() => document.getElementById('dryads-wake-submit-button').scrollIntoView(false), 5);
+              // make the editing visible before painting.
+              window.requestAnimationFrame(() => document.getElementById('dryads-wake-submit-button').scrollIntoView(false));
             }
         };
         ws.onopen = function() {
