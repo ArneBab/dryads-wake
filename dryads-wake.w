@@ -8,7 +8,7 @@ fi
 if [[ "$1" == "--server" ]]; then
     exec -a "$0" guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}"
 else
-    exec -a "$0" guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}" 2>/dev/null
+    exec -a "$0" guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}" # 2>/dev/null
 fi
 ; !#
 
@@ -28,7 +28,7 @@ import
     enter
     only (d6) roll check
     only (names) first-names last-names
-    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
+    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
 
 
 define version "0.0.0 just-do-it"
@@ -42,8 +42,8 @@ define : prologue
     Old One :eerie
         When the world was young
         lived in the trees
-        a dryad from
-        the hidden seas.
+        a dryad
+        from the hidden seas.
 
     Old One
         Then humans came,
@@ -292,9 +292,9 @@ define : first-encounter state
 
     Old One
         How do you answer?
-        Juli is ,(score->description (profile-ability-score (game-state state) 'juli 'explain))
+        Juli is ,(describe-ability-score (game-state state) 'juli 'explain)
             . at explaining
-        and ,(score->description (profile-ability-score (game-state state) 'juli 'fast-talk))
+        and ,(describe-ability-score (game-state state) 'juli 'fast-talk)
             . at fast-talk.
     Choose
         : explain your situation to appease the dryad
@@ -312,7 +312,7 @@ define : fast-talk-the-dryad state
         It will be full of light and heat,
         you’ll be happier in the woods.
 
-    let : : succeeded : challenge state 'juli 'dryad 'fast-talk 3
+    let-values : : (succeeded state) : challenge state 'juli 'dryad 'fast-talk 3
       cond
         succeeded
            Old One
@@ -320,8 +320,8 @@ define : fast-talk-the-dryad state
            the-groove-lives state
         else
            Old One
-               ,(color 'red) You failed. ,(color #f)
-           haunted-house state
+               ,(color 'red) You failed. You now face her anger and will have to fight. ,(color #f)
+           fight-the-dryad state
 
 
 define : explain-your-home state
@@ -337,20 +337,20 @@ define : explain-your-home state
       cond
         succeeded
            Old One
-               ,(color 'green) You managed to convince Rooted Breeze. ,(color #f)
+               ,(color 'green) You convinced Rooted Breeze. ,(color #f)
            kindred-house-dryad state
         else
            Old One
-               ,(color 'red) You failed to convince Rooted Breeze. You will have to fight. ,(color #f)
-           fight-the-dryad state
+               ,(color 'red) You failed to convince Rooted Breeze. ,(color #f)
+           haunted-house state
 
 
 ;; different outcomes of the first confrontation
 define : the-groove-lives state
     Enter : Rooted Breeze :profile dryad
     Rooted Breeze
-        I will move into the floor,
-        bring the plank into the forest
+        I will move into a plank of the floor,
+        bring it into the forest
         and I will leave you be.
     set! state : game-state-outcomes-add! state 'dryad-left-the-groove-lives
     summer-market state
@@ -359,7 +359,7 @@ define : haunted-house state
     Enter : Rooted Breeze :profile dryad
     Rooted Breeze
         No fire will take hold in this house,
-        and it is you and your people who will leave!
+        and you and your people will leave!
         ,(color 'white) The dryad disappears to haunt the house. ,(color #f)
     set! state : game-state-outcomes-add! state 'angry-dryad-haunts-the-house
     summer-market state
@@ -380,7 +380,7 @@ define : fight-the-dryad state
     Enter : Rooted Breeze :profile dryad
             Juli Fin :profile juli
             Melter Lark :profile melter
-    if : check 6 18 3
+    if : challenge state 'juli 'dryad 'fight 3
         killed-the-dryad state
         dryad-abducted-melter state
 
@@ -398,7 +398,7 @@ define : dryad-abducted-melter state
     Rooted Breeze
         You tried to fight and you lost.
         You are mine now, and you will pay!
-        ,(color 'red) Takes Melter into the woods,(color #f)
+        ,(color 'red) Takes Melter into the woods ,(color #f)
     set! state : game-state-outcomes-add! state 'dryad-abducted-melter
     summer-market state
 
@@ -449,7 +449,7 @@ define-scene : summer-market state
         The day goes by,
         friends and neighbors join.
         They buy and talk.
-        Then a child stumbles and falls,
+        Then a child stumbles and falls
         and a foreign merchant raises a crossbow.
 
     second-dryad-the-child state
@@ -530,12 +530,13 @@ define : help args
 define %this-module : current-module
 define : test
   define state : game-state-init!
+  set-speed-extremely-fast!
   doctests-testmod %this-module
   save-state state : game-state-id : game-state state
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
   ;; new-game state
-  load-game
+  fight-the-dryad state
   ;; set! state : game-state-outcomes-add! state 'dryad-abducted-melter
   ;; summer-market state
 

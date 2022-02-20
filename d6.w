@@ -5,7 +5,7 @@ exec -a "$0" guile -L $(dirname $(realpath "$0"))) --language=wisp -x .w -e '(d6
 ; !#
 
 define-module : d6
-   . #:export : roll check main
+   . #:export : roll check compete main
 
 use-modules : srfi srfi-1
 
@@ -27,14 +27,26 @@ define : roll
               else
                 rolling : cons (d6) rolled
                 
-                
-          
+
 define : check skill target effect-threshold
     . "Check whether a given skill-roll succeeds and provide a margin of success."
     let : : result : + skill : roll
-        if : > result target
+        if : >= result target
             floor/ {result - target} effect-threshold
             . #f
+
+define : compete skill1 skill2 effect-threshold
+    . "Check whether a given skill-roll succeeds and provide a margin of success.
+    
+    Returns two values: whether skill1 won (#t or #f) and the
+    multiple of the effect-threshold reached (5 for threshold 3
+    is 1, 1 for threshold 3 is 0, 6 for threshold 3 is 2)
+    "
+    let
+        : result1 : + skill1 : roll
+          result2 : + skill2 : roll
+        values : >= result1 result2
+                 floor/ {result1 - result2} effect-threshold
 
 define : main args
          display : check 12 9 3

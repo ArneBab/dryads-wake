@@ -15,7 +15,7 @@ fi
 
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 define-module : game-helpers
-    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene profile-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
+    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
     . #:declarative? #f
 
 import
@@ -26,8 +26,9 @@ import
     only (ice-9 format) format
     only (srfi srfi-1) first second third alist-cons assoc lset<= lset-intersection lset-difference remove drop
     only (ice-9 ftw) scandir
+    ice-9 optargs ; define*
     enter
-    only (d6) roll check
+    only (d6) roll check compete
     doctests
     only (names) first-names last-names
     ;; websocket server imports
@@ -62,7 +63,7 @@ define : game-state . states
          . game-state-initial
          car states
 
-define : game-state-init!
+define* : game-state-init! #:optional initial-state
     . "Create a game-state, used when starting a new game."
     set! *random-state*
         random-state-from-platform
@@ -234,7 +235,7 @@ define : game-states
         
 ;; Game logic helpers
 define : profile-ability-score state profile-name ability
-    . "Get the ability for the given profile."
+    . "Get the ABILITY for the given PROFILE-NAME."
     ##
         tests
             test-equal 12
@@ -267,6 +268,9 @@ define : score->description score
          {score < 24} "superb"
          else "legendary"
 
+define : describe-ability-score state profile-name ability 
+    . "Give the descriptive label for the ABILITY score of the given PROFILE-NAME"
+    score->description : profile-ability-score state profile-name ability 
 
 define : increase-ability-probabilistic state profile ability
     . "Use the cost mechanic of 1d6 without actually tracking costs: if it costs 3 points to increase an ability, increase it with 33% probability."
@@ -286,12 +290,16 @@ define : increase-ability-probabilistic state profile ability
                 say-lines : : ,(color 'white) the ,ability score of ,profile increased from ,score to ,(profile-ability-score state profile ability) ,(color #f)
     . state
 
-define : challenge state profile1 profile2 ability threshold
-    define score1 : profile-ability-score state profile1 ability
-    define score2 : profile-ability-score state profile2 ability
-    increase-ability-probabilistic state profile1 ability
-    increase-ability-probabilistic state profile2 ability
-    check score1 score2 threshold
+define : challenge state profile1 profile2 ability effect-threshold
+    . "Let profile1 challenge profile2 with the ability using the given effect-threshold (i.e. wound threshold, or 3."
+    set! state : increase-ability-probabilistic state profile1 ability
+    set! state : increase-ability-probabilistic state profile2 ability
+    let
+      : score1 : profile-ability-score state profile1 ability
+        score2 : profile-ability-score state profile2 ability
+      ;; TODO: roll for both, this currently treats score2 as target number
+      values : compete score1 score2 effect-threshold
+             . state
 
 
 ;;; experimental dryads-wake via websocket
