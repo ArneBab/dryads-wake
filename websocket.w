@@ -29,6 +29,7 @@ define-module : websocket
 
 import
     ice-9 match
+    ice-9 rdelim
     rnrs bytevectors
     rnrs io ports
     web request
@@ -98,138 +99,11 @@ define : write-frame-maybe frame socket
         λ() : write-frame frame socket
         . #:unwind? #t
 
-define static-response ;; use with (format #f ... host port)
-    . "<!doctype html><html lang='en'>
-    <head>
-      <meta charset='utf-8'>
-      <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-      <meta name='disabled-adaptations' content='watch'>
-      <meta http-equiv='content-language' content='en-us'>
-      <title>Dryads Wake</title>
-    </head>
-    <body>
-      <style>
-      input {outline: none; border-width: 0; border-top-width: thin; background-color: #eee; max-width: 100%;}
-      input:focus {border-left-width: thin; background-color: #f6f6f6;}
-      @media only screen and (max-width: 500px) {
-        body {font-size: small};
-      }
-      @media only screen and (min-width: 440px) {
-        #dryads-wake-number-input li:not(:first-child)::before {content: '| '; background-color: white;}
-      }
-      pre {white-space: pre-wrap; font-size: larger;}
-      #dryads-wake-number-input {display: inline-block; padding-left: 0.2em;}
-      #dryads-wake-number-input li {display: inline;}
-      #dryads-wake-number-input li:hover {background-color: #eee;}
-      #dryads-wake-number-input li::after {content: ' '; background-color: white;}
-      #dryads-wake-edit {appearance: button; background-color: #eee; font-size: smaller; padding: 2px;}
-      .screen-reader {
-          border: 0;
-          clip: rect(0 0 0 0);
-          height: 1px;
-          margin: -1px;
-          overflow: hidden;
-          padding: 0;
-          position: absolute;
-          white-space: nowrap;
-          width: 1px;
-      }
-      </style>
-      <pre id='dryads-wake-content' aria-hidden='true' aria-live='off' aria-relevant=''></pre>
-      <!--screenreader content -->
-      <div class='screen-reader' id='dryads-wake-aria-content' aria-live='polite'><div aria-atomic='true'>(content appears line by line. You can adjust the speed in the main menu)</div></div>
-      <div hidden id='dryads-wake-aria-next-line'></div>
-      <form id='dryads-wake-form' autocomplete='off' ><input type='text' aria-label='enter choice here' id='dryads-wake-input' autofocus='true'  size=44 /><div><span id='dryads-wake-screenreader-hidden-input' aria-hidden='true'>
-      <!--controls for sighted players, confusing with a screenreader, tab-index='-1' prevents leading blind users to non-spoken element when pressind tab. -->
-        <ul id='dryads-wake-number-input'><li>1<li>2<li>3<li>4<li>5<li>6<li>7<li>8<li>9<li>0</ul> | <label id='dryads-wake-edit' for='dryads-wake-input'>edit</label> | <input tabindex='-1' type='button' id='dryads-wake-input-clear' value='clear'> | </span><input id='dryads-wake-submit-button' type='submit' value='choose'></div>
-      </form>
-      <script>
-      function setupWebsocket () {
-        var ws = new WebSocket(`${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}`);
-        console.log('initialized websocket');
-        ws.onmessage = function(evt) {
-            document.getElementById('dryads-wake-content').innerHTML += evt.data;
-            // screenreader content is added line by line
-            document.getElementById('dryads-wake-aria-next-line').innerHTML += evt.data;
-            nl = document.getElementById('dryads-wake-aria-next-line');
-            // avoid empty lines. They can cause duplicate reading in orca screenreader
-            if (evt.data === '\\n' && nl.innerHTML.trim() !== '') {
-              var el = document.createElement('div');
-              el.setAttribute('aria-atomic', 'true');
-              el.innerHTML = nl.innerHTML;
-              nl.innerHTML = '';
-              document.getElementById('dryads-wake-aria-content').appendChild(el);
-            }
-            if (evt.data === '\\n') {
-              // make the editing visible *after* painting.
-              window.requestAnimationFrame(() =>
-                window.requestAnimationFrame(() => {
-                  document.getElementById('dryads-wake-submit-button').scrollIntoView(false);
-                  // fallback before regular 60 FPS repaint
-                  setTimeout(() =>
-                    document.getElementById('dryads-wake-submit-button').scrollIntoView(false), 5);
-                  // second fallback after regular 60 FPS repaint
-                  setTimeout(() =>
-                    document.getElementById('dryads-wake-submit-button').scrollIntoView(false), 100);
-                }));
-            }
-        };
-        ws.onopen = function() {
-            console.log('connected');
-            setTimeout(() => ws.send(''), 30);
-            setInterval(() => ws.send(''), 1000); // keep the websocket alive
-        }
-        ws.onclose = function() {
-            console.log('closed websocket');
-        }
-        return ws;
-      }
-      var ws = setupWebsocket();
-      var form = document.getElementById('dryads-wake-form');
-      var inp = document.getElementById('dryads-wake-input');
-      var clear = document.getElementById('dryads-wake-input-clear');
-      form.onsubmit = () => {
-        ws.send(inp.value);
-        // write the sent value for the screenreader
-        if (inp.value !== '') {
-          var el = document.createElement('div');
-          el.setAttribute('aria-atomic', 'true');
-          el.innerText = 'choice ' + inp.value + ' sent';
-          document.getElementById('dryads-wake-aria-content').appendChild(el);
-        }
-        inp.value = '';
-        return false };
-      clear.onclick = (evt) => {
-        inp.value = '';
-        inp.focus();
-        evt.preventDefault(); // else inp loses the focus again
-      }
-      clear.onkeydown = (evt) => {
-        if (evt.which === 13) { // enter
-          inp.value = '';
-          inp.focus();
-          evt.preventDefault(); // else inp loses the focus again
-        }
-      }
-      document.getElementById('dryads-wake-number-input').childNodes
-        .forEach(child => {
-          child.onclick = (evt) => {
-            inp.value += child.textContent;
-            inp.focus();
-            evt.preventDefault(); // else inp loses the focus again
-          }
-          child.onkeydown = (evt) => {
-            if (evt.which === 13) { // enter
-              inp.value += child.textContent;
-              inp.focus();
-              evt.preventDefault(); // else inp loses the focus again
-            }
-          }
-          // not adding label and tabindex, because these are aria-hidden: 
-          // child.setAttribute('tabindex', '0');
-          // child.setAttribute('aria-label', child.textContent);
-        });
-    </script></body></html>"
+define static-response ;; use with (format #f ... host port) 
+    let : : port : open-input-file "template.html"
+      define res : read-delimited "" port
+      close port
+      . res
 
 . (define (serve-client client-socket channel static-response)
   "Serve client connected via CLIENT-SOCKET by performing the HTTP
@@ -284,7 +158,7 @@ called for each complete message that is received."
        (let loop ((fragments '())
                  (type #f))
         (show-symbol 'reading)
-        (sleep 0.001)
+        (sleep 0.001) ;; yield to another fiber
         
         (let ((frame (read-frame-maybe)))
           (show-symbol 'read)
