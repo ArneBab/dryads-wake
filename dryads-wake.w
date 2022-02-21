@@ -336,7 +336,8 @@ define : explain-your-home state
         We mean you no harm.
         Tell us what you need so we can live together in peace.
 
-    let : : succeeded : challenge state 'juli 'dryad 'explain 3
+    let-values : : (succeeded new-state) : challenge state 'juli 'dryad 'explain 3
+      set! state new-state
       cond
         succeeded
            Old One
@@ -383,7 +384,9 @@ define : fight-the-dryad state
     Enter : Rooted Breeze :profile dryad
             Juli Fin :profile juli
             Melter Lark :profile melter
-    if : challenge state 'juli 'dryad 'fight 3
+    let-values : : (succeeded new-state) : challenge state 'juli 'dryad 'fight 3
+      set! state new-state
+      if succeeded
         killed-the-dryad state
         dryad-abducted-melter state
 
@@ -539,7 +542,7 @@ define : test
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
   ;; new-game state
-  fight-the-dryad state
+  fast-talk-the-dryad state
   ;; set! state : game-state-outcomes-add! state 'dryad-abducted-melter
   ;; summer-market state
 
