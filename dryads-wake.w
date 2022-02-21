@@ -425,7 +425,8 @@ define-scene : summer-market state
         Juli and Melter get to know the villagers.
         The days seem quiet,
         filled with work.
-        ... ,(begin (usleep 300000) #f) ... ,(begin (usleep 600000) #f) ... ,(begin (sleep 1) #f)
+        ... ,(begin (usleep 300000) #f) ... ,(begin (usleep 600000) #f) ... 
+        ,(begin (usleep 333333) ".") ,(begin (usleep 333333) ".") ,(begin (usleep 333333) ".")
 
     Melter Lark
         Are you ready for the market?
@@ -542,9 +543,8 @@ define : test
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
   ;; new-game state
-  fast-talk-the-dryad state
   ;; set! state : game-state-outcomes-add! state 'dryad-abducted-melter
-  ;; summer-market state
+  summer-market state
 
 
 define : final-action? args
