@@ -21,6 +21,7 @@ import
     only (srfi srfi-19) current-date date->string string->date date->time-utc time-utc->date
                       . make-time time-utc time-duration add-duration current-time
     only (srfi srfi-9) define-record-type
+    only (srfi srfi-11) let-values
     only (ice-9 pretty-print) pretty-print
     only (ice-9 format) format
     only (srfi srfi-1) first second third alist-cons assoc lset<= lset-intersection lset-difference remove drop
