@@ -144,7 +144,7 @@ called for each complete message that is received."
    (let* ((client-key (assoc-ref (request-headers request) 'sec-websocket-key))
           (response (make-handshake-response client-key)))
     (when (false-if-exception (write-response response client-socket))
-     (if (not client-key)
+     (if (not client-key) ;; not a websocket request: serve static content
       (begin
           (catch #t
             (λ() (let ((host (assoc-ref (request-headers request) 'host))
