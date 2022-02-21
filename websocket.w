@@ -89,7 +89,7 @@ string."
 . (define (accept-new-client server-socket)
   (match (accept server-socket SOCK_NONBLOCK)
     ((client-socket . _) client-socket)))
-    
+
 define : write-frame-maybe frame socket
   and : not : port-closed? socket
     with-exception-handler
@@ -99,7 +99,7 @@ define : write-frame-maybe frame socket
         λ() : write-frame frame socket
         . #:unwind? #t
 
-define static-response ;; use with (format #f ... host port) 
+define static-response ;; use with (format #f ... host port)
     let : : port : open-input-file "template.html"
       define res : read-delimited "" port
       close port
@@ -116,7 +116,7 @@ called for each complete message that is received."
   (define (handle-data-frame type data)
     (show-symbol 'handling-data-frame)
     (sleep 0.001)
-    (let ((message 
+    (let ((message
       (match type
         ('text   (let ((msg (utf8->string data)))
             ;; if the message is not empty, add a linebreak (that’s swallowed by the websocket)
@@ -132,10 +132,10 @@ called for each complete message that is received."
     (catch #t
         (λ() (and (not (port-eof? client-socket))
           (read-frame client-socket)))
-        (λ (. args) 
+        (λ (. args)
           (format (current-error-port) "Reading from websocket failed ~A\n" args)
           #f)))
-         
+
   (define ready #f)
 
   ;; Perform the HTTP handshake and upgrade to WebSocket protocol.
@@ -159,7 +159,7 @@ called for each complete message that is received."
                  (type #f))
         (show-symbol 'reading)
         (sleep 0.001) ;; yield to another fiber
-        
+
         (let ((frame (read-frame-maybe)))
           (show-symbol 'read)
           (cond
@@ -234,7 +234,7 @@ should be sent back."
                    when : get-message input-channel
                      spawn-fiber
                          λ ()
-                             handler client-socket write-frame-maybe make-text-frame input-channel 
+                             handler client-socket write-frame-maybe make-text-frame input-channel
                          . #:parallel? #t
                . #:unwind? #t
             ;; format #t "loop\n"
