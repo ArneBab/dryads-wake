@@ -17,7 +17,7 @@
         #dryads-wake-number-input li:not(:first-child)::before {content: ' '; background-color: white;}
       }
       pre {white-space: pre-wrap; font-size: larger;}
-      #dryads-wake-input-control {display: flex; flex-wrap: wrap; width: 100%;}
+      #dryads-wake-input-control {display: flex; flex-wrap: wrap; width: 100%; animation: fadeInDelayed linear 25s;}
       #dryads-wake-form {width: 354px;}
       #dryads-wake-input[type='text'] {width: 350px;}
       ul#dryads-wake-number-input {display: flex; flex-wrap: wrap; width: 230px; padding-left: 5px; margin: 0px;}
@@ -26,6 +26,11 @@
       #dryads-wake-number-input li:active, #dryads-wake-edit:active, #dryads-wake-input-clear:active {background-color: #f6f6f6;}
       #dryads-wake-number-input li::after {content: ' '; background-color: white;}
       #dryads-wake-screenreader-hidden-input {display: flex;}
+      @keyframes fadeInDelayed {
+        0% {opacity: 0;}
+        80% {opacity: 0;}
+        100% {opacity: 1;}
+      }
       #dryads-wake-submit-button {flex-grow: 1;}
       #dryads-wake-edit {appearance: button; background-color: #eee; font-size: smaller; padding-left: 5px; padding-top: 13px; margin-bottom: -13px; height: 44px; display: block; border-width: 0; border-top-width: thin;}
       #dryads-wake-input-clear {appearance: button; background-color: #eee; font-size: smaller; padding-left: 5px; height: 44px; display: block;}
