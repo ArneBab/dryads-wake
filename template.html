@@ -56,14 +56,14 @@
             document.getElementById('dryads-wake-aria-next-line').innerHTML += evt.data;
             nl = document.getElementById('dryads-wake-aria-next-line');
             // avoid empty lines. They can cause duplicate reading in orca screenreader
-            if (evt.data === '\\n' && nl.innerHTML.trim() !== '') {
+            if (evt.data === '\n' && nl.innerHTML.trim() !== '') {
               var el = document.createElement('div');
               el.setAttribute('aria-atomic', 'true');
               el.innerHTML = nl.innerHTML;
               nl.innerHTML = '';
               document.getElementById('dryads-wake-aria-content').appendChild(el);
             }
-            if (evt.data === '\\n') {
+            if (evt.data === '\n') {
               // make the editing visible *after* painting.
               window.requestAnimationFrame(() =>
                 window.requestAnimationFrame(() => {
