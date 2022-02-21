@@ -27,7 +27,7 @@
       #dryads-wake-number-input li::after {content: ' '; background-color: white;}
       #dryads-wake-screenreader-hidden-input {display: flex;}
       #dryads-wake-submit-button {flex-grow: 1;}
-      #dryads-wake-edit {appearance: button; background-color: #eee; font-size: smaller; padding-left: 5px; padding-top: 13px; margin-bottom: -13px; height: 44px; display: block; border-top-width: thin;}
+      #dryads-wake-edit {appearance: button; background-color: #eee; font-size: smaller; padding-left: 5px; padding-top: 13px; margin-bottom: -13px; height: 44px; display: block; border-width: 0; border-top-width: thin;}
       #dryads-wake-input-clear {appearance: button; background-color: #eee; font-size: smaller; padding-left: 5px; height: 44px; display: block;}
       .screen-reader {
           border: 0;
@@ -142,7 +142,7 @@
               evt.preventDefault(); // else inp loses the focus again
             }
           }
-          // not adding label and tabindex, because these are aria-hidden: 
+          // not adding label and tabindex, because these are aria-hidden:
           // child.setAttribute('tabindex', '0');
           // child.setAttribute('aria-label', child.textContent);
         });
