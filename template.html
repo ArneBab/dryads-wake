@@ -63,8 +63,19 @@
               nl.innerHTML = '';
               document.getElementById('dryads-wake-aria-content').appendChild(el);
             }
+            // make the controls visible when writing the first non-empty character after a newline
+            var content = document.getElementById('dryads-wake-content');
             if (evt.data === '\n') {
-              // make the editing visible *after* painting.
+              content.setAttribute('had-newline', 'true');
+            }
+            if (content.getAttribute('had-newline')) {
+              if (evt.data.trim() !== '') { // now the newline is ensured to be visible
+                content.removeAttribute('had-newline');
+              }
+              // scroll before painting for regular newlines
+              window.requestAnimationFrame(() =>
+                document.getElementById('dryads-wake-submit-button').scrollIntoView(false));
+              // and *after* painting for controls.
               window.requestAnimationFrame(() =>
                 window.requestAnimationFrame(() => {
                   document.getElementById('dryads-wake-submit-button').scrollIntoView(false);
