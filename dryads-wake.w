@@ -314,7 +314,8 @@ define : fast-talk-the-dryad state
         It will be full of light and heat,
         you’ll be happier in the woods.
 
-    let-values : : (succeeded state) : challenge state 'juli 'dryad 'fast-talk 3
+    let-values : : (succeeded new-state) : challenge state 'juli 'dryad 'fast-talk 3
+      set! state new-state
       cond
         succeeded
            Old One
