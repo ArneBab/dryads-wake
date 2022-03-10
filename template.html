@@ -137,7 +137,6 @@
         .forEach(child => {
           child.onclick = (evt) => {
             inp.value += child.textContent;
-            inp.focus();
             evt.preventDefault(); // else inp loses the focus again
           }
           child.onkeydown = (evt) => {
