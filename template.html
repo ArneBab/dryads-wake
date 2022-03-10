@@ -100,6 +100,8 @@
             console.log('connected');
             setTimeout(() => ws.send(''), 30);
             setInterval(() => ws.send(''), 10000); // ping every 10s: keep the websocket alive (keep the rate low: creates constant load!)
+            // Show the placeholder when the numbers appeared. Synchronize with CSS fadeInDelayed animation
+            setTimeout(() => document.getElementById('dryads-wake-input').setAttribute('placeholder', 'enter choice here'), 24000);
         }
         ws.onclose = function() {
             console.log('closed websocket');
