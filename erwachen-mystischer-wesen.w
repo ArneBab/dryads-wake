@@ -61,6 +61,19 @@ define : prologue
         no longer good.
         The seas are close again.
 
+
+define : choose-language
+    Print
+        Wähle die Sprache
+    Choose
+       : Deutsch
+         ,(welcome-screen)
+       : Englisch
+         ,(begin
+             ((@@ (dryads-wake) title-screen))
+             ((@@ (dryads-wake) welcome-screen)))
+
+
 define : load-game
     define states
         remove : λ (x) : string-prefix? "." x
@@ -138,6 +151,8 @@ define : welcome-menu
               ,(prologue) ,(welcome-screen)
             : show copyright
               ,(copyright) ,(welcome-screen)
+            : Sprache wählen
+              ,(choose-language)
             : exit
               We hope you enjoyed our game!
         Choose
@@ -149,6 +164,8 @@ define : welcome-menu
               ,(prologue) ,(welcome-screen)
             : show copyright
               ,(copyright) ,(welcome-screen)
+            : Sprache wählen
+              ,(choose-language)
             : exit
               We hope you enjoyed our game!
 

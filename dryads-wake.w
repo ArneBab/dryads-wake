@@ -61,6 +61,18 @@ define : prologue
         The seas are close again.
 
 
+define : choose-language
+    Print
+        Select language
+    Choose
+       : English
+         ,(welcome-screen)
+       : German (incomplete)
+         ,(begin
+             ((@@ (erwachen-mystischer-wesen) title-screen))
+             ((@@ (erwachen-mystischer-wesen) welcome-screen)))
+
+
 define : load-game ;; TODO: extract to game-helpers as
                    ;; : load-game new-game-thunk first-scene
                    ;; with new-game-thunk: (λ()(new game (game-state)))
@@ -195,6 +207,8 @@ define : welcome-menu
               ,(prologue) ,(welcome-screen)
             : show copyright
               ,(copyright) ,(welcome-screen)
+            : choose language
+              ,(choose-language)
             : set speed
               ,(settings) ,(welcome-screen)
             : exit
@@ -210,6 +224,8 @@ define : welcome-menu
               ,(copyright) ,(welcome-screen)
             : set speed
               ,(settings) ,(welcome-screen)
+            : choose language
+              ,(choose-language)
             : exit
               We hope you enjoyed our game!
 
