@@ -205,7 +205,7 @@ define : welcome-menu
               ,(new-game (game-state-init!))
             : show prologue
               ,(prologue) ,(welcome-screen)
-            : show copyright
+            : about & copyright
               ,(copyright) ,(welcome-screen)
             : choose language
               ,(choose-language)
@@ -239,7 +239,7 @@ define : title-screen
         A game of uncertain
         choices & dialogue.
 
-        ,(color 'red),(faster) Early proof-of-concept version! ,(color #f),(slower)
+        ,(faster),(color 'red) Early proof-of-concept version! ,(color #f),(slower)
 
 
 define : welcome-screen
@@ -557,10 +557,10 @@ define : test
   doctests-testmod %this-module
   save-state state : game-state-id : game-state state
   ;; load-game
-  ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
+  welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
   ;; new-game state
   ;; set! state : game-state-outcomes-add! state 'dryad-abducted-melter
-  summer-market state
+  ;; summer-market state
 
 
 define : final-action? args
