@@ -179,7 +179,7 @@ define : title-screen
         Ein Spiel voll unsicherer
         Entscheidungen & Dialoge
 
-        ,(faster),(color 'red) Unfertige Übersetzung! Sie in Arbeit. ,(color #f),(slower)
+        ,(faster),(color 'red) Unfertige Übersetzung! Sie ist in Arbeit. ,(color #f),(slower)
 
 
 define : welcome-screen
