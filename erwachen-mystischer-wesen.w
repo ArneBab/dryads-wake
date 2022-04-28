@@ -179,6 +179,8 @@ define : title-screen
         Ein Spiel voll unsicherer
         Entscheidungen & Dialoge
 
+        ,(faster),(color 'red) Unfertige Übersetzung! Sie in Arbeit. ,(color #f),(slower)
+
 
 define : welcome-screen
     Enter : Old One :role narrator
