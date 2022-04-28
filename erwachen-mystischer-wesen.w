@@ -156,7 +156,7 @@ define : welcome-menu
             : exit
               We hope you enjoyed our game!
         Choose
-            : new game
+            : Neues Spiel
               ,(first-encounter (game-state-init!))
             : load game
               ,(load-game)
@@ -172,7 +172,7 @@ define : welcome-menu
 
 define : title-screen
     Print
-        Welcome to
+        Willkommen bei
         ""
         ~~~ Erwachen Mystischer Wesen ~~~
         ""
