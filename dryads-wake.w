@@ -483,6 +483,7 @@ define-scene : second-dryad-the-child state
             Juli Fin
             Melter Lark
             Rooted Breeze
+            Old One
 
     Becky Waly :aims-with-the-crossbow
         Step back. It has to die!
