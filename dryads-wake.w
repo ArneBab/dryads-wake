@@ -482,6 +482,7 @@ define-scene : second-dryad-the-child state
             Geb Namia ;; the child
             Juli Fin
             Melter Lark
+            Rooted Breeze
 
     Becky Waly :aims-with-the-crossbow
         Step back. It has to die!
@@ -489,8 +490,48 @@ define-scene : second-dryad-the-child state
     Geb Namia :the-young-child
         Please help me!
 
-    to-be-continued state
+    cond
+      : game-state-outcomes-contains? state 'kindred-house-dryad
+        Rooted Breeze :in-your-mind
+            Feel the wind, friends,
+            Danger looms in this one.
+            Her roots go into darkness,
+            Where humans get lost.
+      : game-state-outcomes-contains? state 'dryad-left-the-groove-lives
+        Geb Namia :whispers
+            I feel her close by.
+            Where is she?
+            You have seen her!
+            Bring me there!
+      : game-state-outcomes-contains? state 'angry-dryad-haunts-the-house
+        set! state : game-state-outcomes-add! state 'dryads-presence-exposed-to-the-merchant
+        Geb Namia :whispers
+            If I survive today,
+            I will free you of her curse.
+            Rooted Breeze, one of the light.
+            You should not have sparked her anger.
+      : game-state-outcomes-contains? state 'dryad-abducted-melter
+        set! state : game-state-outcomes-add! state 'dryads-presence-exposed-to-the-merchant
+        Geb Namia :whispers
+            You are touched.
+            If I survive today,
+            I shall serve you as she did.
 
+    Old One
+        Now you decide your fate.
+        How do you choose?
+
+    Choose
+        : step between merchant and child
+          ;; fight the merchant
+          to-be-continued state
+        : attack the child yourself
+          ;; fight the dryad-child
+          to-be-continued state
+        : step back and leave the child to the merchant
+          ;; caused the dryads fury
+          to-be-continued state
+          
 
 define : to-be-continued state
     Enter : Old One
@@ -557,10 +598,10 @@ define : test
   doctests-testmod %this-module
   save-state state : game-state-id : game-state state
   ;; load-game
-  welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
+  ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
   ;; new-game state
   ;; set! state : game-state-outcomes-add! state 'dryad-abducted-melter
-  ;; summer-market state
+  second-dryad-the-child state
 
 
 define : final-action? args
