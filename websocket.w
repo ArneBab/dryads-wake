@@ -35,6 +35,9 @@ import
     web request
     web response
     web uri
+;; compat for missing guile fibers
+false-if-exception
+  import
     fibers
     fibers channels
 
@@ -44,8 +47,8 @@ false-if-exception
 false-if-exception
     import : fibers scheduler
 
-; false-if-exception
-import
+false-if-exception
+  import
         web socket frame
         web socket utils
 define : websocket-available?

@@ -33,12 +33,17 @@ import
     only (names) first-names last-names
     ;; websocket server imports
     only (websocket) run-server websocket-available? make-server-socket
-    fibers channels
-    fibers
     ice-9 popen
     web response
     only (srfi srfi-27) random-source-make-integers
       . make-random-source random-source-randomize!
+
+;; missing fibers compat
+false-if-exception
+  import
+    fibers channels
+    fibers
+
 ;; fibers 1.0 and 1.1 compat
 false-if-exception
     import : fibers internal
@@ -203,8 +208,10 @@ define : name->id name
 define-syntax-rule : define-scene (scene-name state) body ...
     . "A scene that saves its state. Loading the game again will start at the last entered scene."
     define : scene-name state
-        set! state : game-state-scene-set! state scene-name
-        save-state state : game-state-id : game-state state
+        define _
+          set! state : game-state-scene-set! state scene-name
+        define __
+          save-state state : game-state-id : game-state state
         define : scene state ;; defining an inner procedure to allow setting properties
             . body ...
         let : : name : procedure-property scene-name 'name
@@ -322,7 +329,6 @@ define* : as-webserver thunk #:key static-response
     . "serve dryads wake over a server port. This REQUIRES guile-websocket installed."
     ;; TODO: Currently this is called on websocket.send()
     define port 9423
-    format #t "Running on http://localhost:~a" port
     define done : make-channel
     define : handler client-socket write-frame make-text-frame input-channel
         define stdout : current-output-port
@@ -364,7 +370,7 @@ define* : as-webserver thunk #:key static-response
                       ;;   . client-socket
                       map (λ (x) (write-char x (cdr in-socket)))
                           if message (string->list message) '()
-                      sleep 0.01
+                      usleep : inexact->exact : floor : * 1000000 0.01
           . #:parallel? #t
         ;; provide all data from socketpair as output via the websocket
         spawn-fiber
@@ -383,6 +389,7 @@ define* : as-webserver thunk #:key static-response
             . #:parallel? #t
         ;; wait for completion
         get-message done
+    format #t "Running on http://localhost:~a" port
     module-set! (resolve-module '(enter)) 'colortable html-colortable
     if : websocket-available?
         if static-response
