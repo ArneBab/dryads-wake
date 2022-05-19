@@ -527,6 +527,10 @@ define-scene : second-dryad-the-child state
             You are touched.
             If I survive today,
             I shall serve you as she did.
+      : game-state-outcomes-contains? state 'killed-the-dryad
+        Geb Namia :whispers
+            You killed her!
+            I will take you down!
 
     Old One
         Now you decide your fate.
@@ -659,4 +663,4 @@ define : main args
              prologue
          welcome-screen
 
-;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
+;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file)(defun analyze-plot () (interactive) (save-current-buffer) (async-shell-command (concat "./analyze-plot.w " (buffer-file-name (current-buffer))))) (local-set-key (kbd "<f8>") 'analyze-plot))
