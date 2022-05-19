@@ -13,10 +13,19 @@ else
 fi
 ; !#
 
+
+define-syntax-rule : define-module** name args ...
+  cond-expand
+   guile-3
+    define-module name
+      . #:declarative? #f
+      . args ...
+   guile
+    define-module name args ...
+
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
-define-module : game-helpers
+define-module** : game-helpers
     . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
-    . #:declarative? #f
 
 import
     only (srfi srfi-19) current-date date->string string->date date->time-utc time-utc->date

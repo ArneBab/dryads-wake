@@ -32,7 +32,16 @@ else
 fi
 ; !#
 
-define-module : enter
+define-syntax-rule : define-module** name args ...
+  cond-expand
+   guile-3
+    define-module name
+      . #:declarative? #f
+      . args ...
+   guile
+    define-module name args ...
+
+define-module** : enter
     . #:export
     introduced-names ->string list->textline 
         . show colortable color
@@ -43,7 +52,6 @@ define-module : enter
         . Ask Choose ask respond
         . Enter Call
         . main 
-    . #:declarative? #f
 
 use-modules : ice-9 optargs
               srfi srfi-1

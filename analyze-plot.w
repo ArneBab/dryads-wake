@@ -9,9 +9,18 @@ exec -a "${PROG}" ${GUILE} -L $(dirname $(realpath "$0")) -C $(dirname $(realpat
 ; !#
 
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
-define-module : analyze-plot
+
+define-syntax-rule : define-module** name args ...
+  cond-expand
+   guile-3
+    define-module name
+      . #:declarative? #f
+      . args ...
+   guile
+    define-module name args ...
+
+define-module** : analyze-plot
     . #:export : main
-    . #:declarative? #f
 
 import : ice-9 pretty-print
          ice-9 match
