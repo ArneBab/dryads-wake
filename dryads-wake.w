@@ -40,7 +40,7 @@ import
     enter
     only (d6) roll check
     only (names) first-names last-names
-    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
+    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score state-profile score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
 
 
 define version "0.0.0 just-do-it"
@@ -340,7 +340,7 @@ define : fast-talk-the-dryad state
         It will be full of light and heat,
         you’ll be happier in the woods.
 
-    let-values : : (succeeded new-state) : challenge state 'juli 'dryad 'fast-talk 3
+    let-values : : (succeeded effect-level new-state) : challenge state 'juli 'dryad 'fast-talk 3
       set! state new-state
       cond
         succeeded
@@ -362,7 +362,7 @@ define : explain-your-home state
         We mean you no harm.
         Tell us what you need so we can live together in peace.
 
-    let-values : : (succeeded new-state) : challenge state 'juli 'dryad 'explain 3
+    let-values : : (succeeded effect-level new-state) : challenge state 'juli 'dryad 'explain 3
       set! state new-state
       cond
         succeeded
@@ -410,7 +410,7 @@ define : fight-the-dryad state
     Enter : Rooted Breeze :profile dryad
             Juli Fin :profile juli
             Melter Lark :profile melter
-    let-values : : (succeeded new-state) : challenge state 'juli 'dryad 'fight 3
+    let-values : : (succeeded effect-level new-state) : challenge state 'juli 'dryad 'fight 3
       set! state new-state
       if succeeded
         killed-the-dryad state
@@ -571,12 +571,20 @@ define : summer-market-fight-the-merchant state
     Choose
         : step aside
           The merchant fires.
+          ,(summer-market-merchant-attacks-the-child state)
         : grab the crossbow
           . #f
         
     to-be-continued state
+
+define : summer-market-merchant-attacks-the-child state
+    let-values : : (succeeded effect-level new-state) : challenge state 'becky-waly 'dark-dryad 'fight 4
+        set! state new-state
+        
+
 define : summer-market-fight-the-dryad-child state
     to-be-continued state
+
 define : summer-market-dryads-fury state
     to-be-continued state
 

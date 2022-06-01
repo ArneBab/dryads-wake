@@ -25,7 +25,7 @@ define-syntax-rule : define-module** name args ...
 
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 define-module** : game-helpers
-    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score profile-state score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
+    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score state-profile score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
 
 import
     only (srfi srfi-19) current-date date->string string->date date->time-utc time-utc->date
@@ -260,22 +260,22 @@ define : profile-ability-score state profile-name ability
             test-equal 12
                 profile-ability-score `((profiles ,(make-profile 'juli '(explain . 12))))
                     . 'juli 'explain
-    cdr : assoc ability : profile-state state profile-name
+    cdr : assoc ability : state-profile state profile-name
 
-define : profile-state state profile-name
-    . "Get the profile for the PROFILE-NAME."
+define : state-profile state profile-name
+    . "Get the profile from the STATE for the PROFILE-NAME."
     ##
         tests
             test-equal '((explain . 12))
-                profile-state '((profiles (juli (explain . 12))) (scene . first-encounter)) 'juli
+                state-profile '((profiles (juli (explain . 12))) (scene . first-encounter)) 'juli
     and=> : assoc profile-name : cdr : assoc 'profiles state
           . cdr
 
-define : profile-state-set! state profile-name profile-key profile-value
+define : state-profile-set! state profile-name profile-key profile-value
     define profiles : cdr : assoc 'profiles state
     define profile
       profile-key-set!
-        or : profile-state state profile-name
+        or : state-profile state profile-name
              make-profile id
         . profile-key profile-value
     alist-cons 
@@ -327,15 +327,22 @@ define : increase-ability-probabilistic state profile ability
     . state
 
 define : challenge state profile1 profile2 ability effect-threshold
-    . "Let profile1 challenge profile2 with the ability using the given effect-threshold (i.e. wound threshold, or 3."
+    . "Let profile1 challenge profile2 with the ability using the given effect-threshold (i.e. wound threshold, or 3).
+    
+    Returns (won? effect-level new-state):
+    
+    - won?: whether profile1 won the challenge
+    - effect-level: how many times the effect-threshold was beat
+    - new-state: the state with the profiles changed due to added experience
+    "
     set! state : increase-ability-probabilistic state profile1 ability
     set! state : increase-ability-probabilistic state profile2 ability
     let
       : score1 : profile-ability-score state profile1 ability
         score2 : profile-ability-score state profile2 ability
       ;; TODO: roll for both, this currently treats score2 as target number
-      values : compete score1 score2 effect-threshold
-             . state
+      let-values : : (won? effect-level) : compete score1 score2 effect-threshold
+      values won? effect-level state
 
 
 ;;; experimental dryads-wake via websocket

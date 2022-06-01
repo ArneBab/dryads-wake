@@ -58,7 +58,9 @@ use-modules : ice-9 optargs
               system syntax
               ice-9 rdelim
               ice-9 pretty-print
-              fibers
+;; no fibers compat
+false-if-exception
+    import : fibers
 ;; fibers 1.0 and 1.1 compat
 false-if-exception
     import : fibers internal
