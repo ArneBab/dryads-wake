@@ -40,7 +40,7 @@ import
     enter
     only (d6) roll check
     only (names) first-names last-names
-    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score state-profile score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
+    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score make-profile state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
 
 
 define version "0.0.0 just-do-it"
@@ -578,6 +578,9 @@ define : summer-market-fight-the-merchant state
     to-be-continued state
 
 define : summer-market-merchant-attacks-the-child state
+    set! state
+      state-profile-key-set! state 'becky-waly 'fight 12
+    pretty-print state
     let-values : : (succeeded effect-level new-state) : challenge state 'becky-waly 'dark-dryad 'fight 4
         set! state new-state
         
@@ -658,7 +661,8 @@ define : test scene
   set! state : game-state-outcomes-add! state 'dryad-abducted-melter
   if scene
           (eval (string->symbol scene) %this-module ) state
-          second-dryad-the-child state
+          ;; second-dryad-the-child state
+          summer-market-merchant-attacks-the-child state
 
 
 define : final-action? args

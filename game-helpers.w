@@ -25,7 +25,7 @@ define-syntax-rule : define-module** name args ...
 
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 define-module** : game-helpers
-    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score state-profile score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
+    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene make-profile profile-ability-score describe-ability-score state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
 
 import
     only (srfi srfi-19) current-date date->string string->date date->time-utc time-utc->date
@@ -250,8 +250,12 @@ define : game-states
         
         
 ;; Game logic helpers
-define : make-profile id . properties
-    cons id properties
+define : make-profile . properties
+    ##
+        tests
+            test-equal '((foo . bar) (baz))
+                make-profile '(foo . bar) '(baz)
+    . properties
 
 define : profile-ability-score state profile-name ability
     . "Get the ABILITY for the given PROFILE-NAME."
@@ -268,19 +272,27 @@ define : state-profile state profile-name
         tests
             test-equal '((explain . 12))
                 state-profile '((profiles (juli (explain . 12))) (scene . first-encounter)) 'juli
-    and=> : assoc profile-name : cdr : assoc 'profiles state
-          . cdr
+    assoc-ref : assoc-ref state 'profiles 
+          . profile-name
 
-define : state-profile-set! state profile-name profile-key profile-value
-    define profiles : cdr : assoc 'profiles state
-    define profile
-      profile-key-set!
-        or : state-profile state profile-name
-             make-profile id
-        . profile-key profile-value
-    alist-cons 
-    cons profile profiles
+define : state-profile-key-set! state profile-name profile-key profile-value
+    . "Set the key PROFILE-KEY of the profile PROFILE-NAME in STATE to PROFILE-VALUE.
     
+    Returns the changed state."
+    ##
+      tests
+          test-equal '((becky-waly (fight . 5)))
+              game-state-key
+                  state-profile-key-set! '((profiles)) 'becky-waly 'fight 5 
+                  . 'profiles
+    define profiles : assoc-ref state 'profiles
+    define profile
+        or : state-profile state profile-name
+             make-profile
+    set! profile
+      profile-key-set! profile profile-key profile-value
+    game-state-key-set! state 'profiles
+        assoc-set! profiles profile-name profile
     
 
 define : score->description score
@@ -305,8 +317,11 @@ define : describe-ability-score state profile-name ability
     score->description : profile-ability-score state profile-name ability 
 
 define : profile-key-set! profile key value
-    cons : car profile
-        alist-cons profile key value
+    ##
+        tests
+            test-equal '((foo . bar))
+                profile-key-set! '() 'foo 'bar
+    alist-cons key value profile
 
 define : increase-ability-probabilistic state profile ability
     . "Use the cost mechanic of 1d6 without actually tracking costs: if it costs 3 points to increase an ability, increase it with 33% probability."
