@@ -250,12 +250,15 @@ define : game-states
         
         
 ;; Game logic helpers
+define : make-profile id . properties
+    cons id properties
+
 define : profile-ability-score state profile-name ability
     . "Get the ABILITY for the given PROFILE-NAME."
     ##
         tests
             test-equal 12
-                profile-ability-score '((profiles (juli (explain . 12))))
+                profile-ability-score `((profiles ,(make-profile 'juli '(explain . 12))))
                     . 'juli 'explain
     cdr : assoc ability : profile-state state profile-name
 
@@ -265,7 +268,20 @@ define : profile-state state profile-name
         tests
             test-equal '((explain . 12))
                 profile-state '((profiles (juli (explain . 12))) (scene . first-encounter)) 'juli
-    cdr : assoc profile-name : cdr : assoc 'profiles state
+    and=> : assoc profile-name : cdr : assoc 'profiles state
+          . cdr
+
+define : profile-state-set! state profile-name profile-key profile-value
+    define profiles : cdr : assoc 'profiles state
+    define profile
+      profile-key-set!
+        or : profile-state state profile-name
+             make-profile id
+        . profile-key profile-value
+    alist-cons 
+    cons profile profiles
+    
+    
 
 define : score->description score
        . "Give the descriptive label for the given SCORE: ... is <label> at …"
@@ -287,6 +303,10 @@ define : score->description score
 define : describe-ability-score state profile-name ability 
     . "Give the descriptive label for the ABILITY score of the given PROFILE-NAME"
     score->description : profile-ability-score state profile-name ability 
+
+define : profile-key-set! profile key value
+    cons : car profile
+        alist-cons profile key value
 
 define : increase-ability-probabilistic state profile ability
     . "Use the cost mechanic of 1d6 without actually tracking costs: if it costs 3 points to increase an ability, increase it with 33% probability."

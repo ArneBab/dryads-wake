@@ -539,14 +539,46 @@ define-scene : second-dryad-the-child state
     Choose
         : step between merchant and child
           ;; fight the merchant
-          ,(to-be-continued state)
+          ,(summer-market-fight-the-merchant state)
         : attack the child yourself
           ;; fight the dryad-child
-          ,(to-be-continued state)
+          ,(summer-market-fight-the-dryad-child state)
         : step back and leave the child to the merchant
           ;; caused the dryads fury
-          ,(to-be-continued state)
-          
+          ,(summer-market-dryads-fury state)
+
+define : summer-market-fight-the-merchant state
+    Enter : Becky Waly ;; the merchant
+            Geb Namia ;; the child
+            Juli Fin
+            Melter Lark
+            Rooted Breeze
+            Old One
+
+    Juli Fin :steps-between-merchant-and-child
+        Move away from her. You can’t just kill a child!
+
+    Becky Waly
+        Out of the way! ,(color red)Points the crossbow at Juli,(color #f)
+        
+    Old One
+        The merchants finger twitches,
+        do you step aside to avoid the bolt
+        and risk that it hits the child
+        or try to grab the crossbow
+        and risk being hit yourself?
+        
+    Choose
+        : step aside
+          The merchant fires.
+        : grab the crossbow
+          . #f
+        
+    to-be-continued state
+define : summer-market-fight-the-dryad-child state
+    to-be-continued state
+define : summer-market-dryads-fury state
+    to-be-continued state
 
 define : to-be-continued state
     Enter : Old One
