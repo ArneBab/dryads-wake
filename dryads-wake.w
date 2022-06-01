@@ -540,7 +540,7 @@ define-scene : second-dryad-the-child state
         : step between merchant and child
           ;; fight the merchant
           ,(summer-market-fight-the-merchant state)
-        : attack the child yourself
+        : attack the child
           ;; fight the dryad-child
           ,(summer-market-fight-the-dryad-child state)
         : step back and leave the child to the merchant
@@ -559,13 +559,13 @@ define : summer-market-fight-the-merchant state
         Move away from her. You can’t just kill a child!
 
     Becky Waly
-        Out of the way! ,(color red)Points the crossbow at Juli,(color #f)
+        Out of the way! ,(color 'red)Points the crossbow at Juli ,(color #f)
         
     Old One
         The merchants finger twitches,
         do you step aside to avoid the bolt
         and risk that it hits the child
-        or try to grab the crossbow
+        or do you try to grab the crossbow
         and risk being hit yourself?
         
     Choose
@@ -639,7 +639,7 @@ define : help args
            first args
 
 define %this-module : current-module
-define : test
+define : test scene
   define state : game-state-init!
   set-speed-extremely-fast!
   doctests-testmod %this-module
@@ -647,8 +647,10 @@ define : test
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
   ;; new-game state
-  ;; set! state : game-state-outcomes-add! state 'dryad-abducted-melter
-  second-dryad-the-child state
+  set! state : game-state-outcomes-add! state 'dryad-abducted-melter
+  if scene
+          (eval (string->symbol scene) %this-module ) state
+          second-dryad-the-child state
 
 
 define : final-action? args
@@ -664,7 +666,7 @@ define : final-action? args
                 . "~a\n" version
          . #t
        : equal? "--test" : second args
-         test
+         test : if {(length args) > 2} (third args) #f
          . #t
        : member (second args) '("--servertest" "--server")
          as-webserver
