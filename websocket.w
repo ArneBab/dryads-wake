@@ -162,7 +162,7 @@ called for each complete message that is received."
        (let loop ((fragments '())
                  (type #f))
         (show-symbol 'reading)
-        (usleep 10000)  ;; limit threads per second
+        (usleep 1000)  ;; limit threads per second
         (sleep 0)  ;; yield to another fiber
 
         (let ((frame (read-frame-maybe)))
