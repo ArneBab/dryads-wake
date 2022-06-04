@@ -73,6 +73,9 @@ define : choose-language
              ((@@ (erwachen-mystischer-wesen) welcome-screen)))
 
 
+;; are we running as webserver?
+define running-as-webserver #f
+
 define : load-game ;; TODO: extract to game-helpers as
                    ;; : load-game new-game-thunk first-scene
                    ;; with new-game-thunk: (λ()(new game (game-state)))
@@ -86,6 +89,28 @@ define : load-game ;; TODO: extract to game-helpers as
         Print
             No save games found. Starting new game.
             ,(new-game (game-state))
+      : not running-as-webserver
+        Print
+          Choose your save state ,(faster)
+        let* ;; when running locally, select the game state by number
+          :
+            answer
+              ask
+                    map : λ (filename) `(,filename)
+                        . states
+            index : string->number answer
+            state-name : list-ref states : 1- index
+            state : load-state state-name
+            scene : game-state-scene state
+          cond
+            scene
+              Print
+                Loaded ,state-name .. ,(slower)
+              (module-ref (resolve-module '(dryads-wake)) (cdr scene)) state
+            else
+              Print
+                No save point found. Starting from the beginning. ,(slower)
+              first-encounter state
       else
         let*
           :
@@ -560,8 +585,7 @@ define : summer-market-fight-the-merchant state
         
     Choose
         : step aside
-          The merchant fires.
-          ,(summer-market-merchant-attacks-the-child state)
+          The merchant fires. ,(summer-market-merchant-attacks-the-child state)
         : grab the crossbow
           . #f
         
@@ -671,6 +695,7 @@ define : final-action? args
          test : if {(length args) > 2} (third args) #f
          . #t
        : member (second args) '("--servertest" "--server")
+         set! running-as-webserver #t
          as-webserver
              λ :
                title-screen
