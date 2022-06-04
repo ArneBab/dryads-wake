@@ -342,7 +342,7 @@ define : challenge state profile1 profile2 ability effect-threshold
         score2 : profile-ability-score state profile2 ability
       ;; TODO: roll for both, this currently treats score2 as target number
       let-values : : (won? effect-level) : compete score1 score2 effect-threshold
-      values won? effect-level state
+        values won? effect-level state
 
 
 ;;; experimental dryads-wake via websocket
