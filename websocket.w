@@ -118,7 +118,7 @@ called for each complete message that is received."
     #f)
   (define (handle-data-frame type data)
     (show-symbol 'handling-data-frame)
-    (usleep 1000)
+    (sleep 0.001)
     (sleep 0)
     (let ((message
       (match type
@@ -162,8 +162,7 @@ called for each complete message that is received."
        (let loop ((fragments '())
                  (type #f))
         (show-symbol 'reading)
-        (usleep 1000)  ;; limit threads per second
-        (sleep 0)  ;; yield to another fiber
+        (sleep 0.001)  ;; yield to another fiber
 
         (let ((frame (read-frame-maybe)))
           (show-symbol 'read)
@@ -226,7 +225,7 @@ should be sent back."
           let loop :
             define client-socket : accept-new-client server-socket
             if : not client-socket
-              usleep 1000
+              sleep 0.001
               with-exception-handler
                λ _ #f
                λ :
