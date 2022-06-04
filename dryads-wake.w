@@ -585,7 +585,8 @@ define : summer-market-fight-the-merchant state
         
     Choose
         : step aside
-          The merchant fires. ,(summer-market-merchant-attacks-the-child state)
+          The merchant fires.
+          ,(summer-market-merchant-attacks-the-child state)
         : grab the crossbow
           . #f
         
@@ -594,9 +595,9 @@ define : summer-market-fight-the-merchant state
 define : summer-market-merchant-attacks-the-child state
     set! state
       state-profile-key-set! state 'becky-waly 'fight 12
-    pretty-print state
     let-values : : (succeeded effect-level new-state) : challenge state 'becky-waly 'dark-dryad 'fight 4
         set! state new-state
+        to-be-continued state
         
 
 define : summer-market-fight-the-dryad-child state
