@@ -15,18 +15,9 @@ fi
 
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 
-define-syntax-rule : define-module** name args ...
-  cond-expand
-   guile-3
-    define-module name
-      . #:declarative? #f
-      . args ...
-   guile
-    define-module name args ...
-
-define-module** : erwachen-mystischer-wesen
+define-module : erwachen-mystischer-wesen
     . #:export : main
-
+    . #:declarative? #f
 
 import
     only (srfi srfi-19) current-date date->string string->date date->time-utc time-utc->date

@@ -35,9 +35,6 @@ import
     web request
     web response
     web uri
-;; compat for missing guile fibers
-;; false-if-exception
-import
     fibers
     fibers channels
 
@@ -47,7 +44,7 @@ false-if-exception
 false-if-exception
     import : fibers scheduler
 
-;; false-if-exception
+; false-if-exception
 import
         web socket frame
         web socket utils
@@ -119,7 +116,6 @@ called for each complete message that is received."
   (define (handle-data-frame type data)
     (show-symbol 'handling-data-frame)
     (sleep 0.001)
-    (sleep 0)
     (let ((message
       (match type
         ('text   (let ((msg (utf8->string data)))
@@ -162,7 +158,7 @@ called for each complete message that is received."
        (let loop ((fragments '())
                  (type #f))
         (show-symbol 'reading)
-        (sleep 0.001)  ;; yield to another fiber
+        (sleep 0.001) ;; yield to another fiber
 
         (let ((frame (read-frame-maybe)))
           (show-symbol 'read)

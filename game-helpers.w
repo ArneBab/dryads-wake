@@ -13,19 +13,10 @@ else
 fi
 ; !#
 
-
-define-syntax-rule : define-module** name args ...
-  cond-expand
-   guile-3
-    define-module name
-      . #:declarative? #f
-      . args ...
-   guile
-    define-module name args ...
-
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
-define-module** : game-helpers
+define-module : game-helpers
     . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene make-profile profile-ability-score describe-ability-score state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
+    . #:declarative? #f
 
 import
     only (srfi srfi-19) current-date date->string string->date date->time-utc time-utc->date
@@ -42,17 +33,12 @@ import
     only (names) first-names last-names
     ;; websocket server imports
     only (websocket) run-server websocket-available? make-server-socket
+    fibers channels
+    fibers
     ice-9 popen
     web response
     only (srfi srfi-27) random-source-make-integers
       . make-random-source random-source-randomize!
-
-;; missing fibers compat
-false-if-exception
-  import
-    fibers channels
-    fibers
-
 ;; fibers 1.0 and 1.1 compat
 false-if-exception
     import : fibers internal
@@ -217,10 +203,8 @@ define : name->id name
 define-syntax-rule : define-scene (scene-name state) body ...
     . "A scene that saves its state. Loading the game again will start at the last entered scene."
     define : scene-name state
-        define _
-          set! state : game-state-scene-set! state scene-name
-        define __
-          save-state state : game-state-id : game-state state
+        set! state : game-state-scene-set! state scene-name
+        save-state state : game-state-id : game-state state
         define : scene state ;; defining an inner procedure to allow setting properties
             . body ...
         let : : name : procedure-property scene-name 'name
@@ -421,7 +405,7 @@ define* : as-webserver thunk #:key static-response
                       ;;   . client-socket
                       map (λ (x) (write-char x (cdr in-socket)))
                           if message (string->list message) '()
-                      usleep : inexact->exact : floor : * 1000000 0.01
+                      sleep 0.01
           . #:parallel? #t
         ;; provide all data from socketpair as output via the websocket
         spawn-fiber

@@ -13,19 +13,9 @@ fi
 ; !#
 
 
-define-syntax-rule : define-module** name args ...
-  cond-expand
-   guile-3
-    define-module name
-      . #:declarative? #f
-      . args ...
-   guile
-    define-module name args ...
-
-
-define-module** : dryads-wake
+define-module : dryads-wake
     . #:export : main
-
+    . #:declarative? #f
 
 import
     only (srfi srfi-19) current-date date->string string->date date->time-utc time-utc->date

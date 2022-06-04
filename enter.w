@@ -32,16 +32,7 @@ else
 fi
 ; !#
 
-define-syntax-rule : define-module** name args ...
-  cond-expand
-   guile-3
-    define-module name
-      . #:declarative? #f
-      . args ...
-   guile
-    define-module name args ...
-
-define-module** : enter
+define-module : enter
     . #:export
     introduced-names ->string list->textline 
         . show colortable color
@@ -52,15 +43,14 @@ define-module** : enter
         . Ask Choose ask respond
         . Enter Call
         . main 
+    . #:declarative? #f
 
 use-modules : ice-9 optargs
               srfi srfi-1
               system syntax
               ice-9 rdelim
               ice-9 pretty-print
-;; no fibers compat
-false-if-exception
-    import : fibers
+              fibers
 ;; fibers 1.0 and 1.1 compat
 false-if-exception
     import : fibers internal
@@ -114,7 +104,7 @@ define : show str
               . #t
             else
               write-char : car chars
-              usleep : inexact->exact : floor : * 1000000 0.06 : speed-scaling
+              sleep : * 0.06 : speed-scaling
               lp : cdr chars
 
 
@@ -256,7 +246,7 @@ define-syntax print-lines ;; this is say-lines without indentation and without u
                  print-lines ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
             : _ ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0  (() lines ...)
               #` begin
-                 usleep : inexact->exact : floor : * 1000000 0.2 : speed-scaling
+                 sleep : * 0.2 : speed-scaling
                  newline
                  print-lines (lines ...)
             ;; lines of form ,(...)
