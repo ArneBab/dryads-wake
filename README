@@ -9,7 +9,7 @@ Play
 
     ./dryads-wake.w
 
-Requires [Guile 2.2 or later](http://gnu.org/s/guile) and guile-websocket (for the webserver).
+Requires [Guile 3.0.1 or later](http://gnu.org/s/guile) and guile-websocket (for the webserver).
 
 
 Write
