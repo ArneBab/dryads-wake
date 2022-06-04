@@ -595,6 +595,8 @@ define : summer-market-fight-the-merchant state
 define : summer-market-merchant-attacks-the-child state
     set! state
       state-profile-key-set! state 'becky-waly 'fight 12
+    set! state
+      state-profile-key-set! state 'dark-dryad 'fight 15
     let-values : : (succeeded effect-level new-state) : challenge state 'becky-waly 'dark-dryad 'fight 4
         set! state new-state
         to-be-continued state
