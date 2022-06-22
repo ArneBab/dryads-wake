@@ -111,14 +111,14 @@ define : show str
 define colortable
     `
       #f . "\x1b[0m"
-      black . "\x1b[1;30m"
+      black . "\x1b[1;30m" ;; might not be visible
       blue . "\x1b[1;34m"
       yellow . "\x1b[1;33m"
       red . "\x1b[1;31m"
       cyan . "\x1b[1;36m"
       magenta . "\x1b[1;35m"
       green . "\x1b[1;32m"
-      white . "\x1b[1;37m"
+      white . "\x1b[1;37m" ;; might not be visible
       
 
 define : color col
@@ -594,7 +594,7 @@ define : main args
 
   First Witch
       When shall we three meet again
-      In ,(color 'cyan) thunder, ,(color #f) ,(color 'white) lightning, ,(color #f) or in ,(color 'blue) rain? ,(color #f)
+      In ,(color 'cyan) thunder, ,(color #f) ,(color 'yellow) lightning, ,(color #f) or in ,(color 'blue) rain? ,(color #f)
   
   Second Witch :resolute
       When the hurlyburly's done, (we ,(+ 1 2)) ; inline-code is allowed!

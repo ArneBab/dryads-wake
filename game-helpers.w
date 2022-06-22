@@ -323,7 +323,7 @@ define : increase-ability-probabilistic state profile ability
             set! state
                 alist-cons 'profiles profiles state
             when : assoc 'player-character profile-value
-                say-lines : : ,(color 'white) the ,ability score of ,profile increased from ,score to ,(profile-ability-score state profile ability) ,(color #f)
+                say-lines : : ,(color 'yellow) the ,ability score of ,profile increased from ,score to ,(profile-ability-score state profile ability) ,(color #f)
     . state
 
 define : challenge state profile1 profile2 ability effect-threshold
