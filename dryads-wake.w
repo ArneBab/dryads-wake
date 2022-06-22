@@ -635,6 +635,27 @@ define : to-be-continued state
     welcome-screen
 
 
+define : help args
+    format : current-output-port
+           . "~a [-i] [--help | --version | --test | --server [host]]\n"
+           first args
+
+define %this-module : current-module
+define : test scene
+  define state : game-state-init!
+  set-speed-extremely-fast!
+  doctests-testmod %this-module
+  save-state state : game-state-id : game-state state
+  ;; load-game
+  ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
+  ;; new-game state
+  set! state : game-state-outcomes-add! state 'dryad-abducted-melter
+  if scene
+          (eval (string->symbol scene) %this-module ) state
+          ;; second-dryad-the-child state
+          summer-market-merchant-attacks-the-child state
+
+
 define-scene : ild state
     Enter : Spinner
     Spinner
@@ -660,26 +681,6 @@ define-scene : ild state
           ,(ild state)
         : Später
           "@}-,-`-"
-
-define : help args
-    format : current-output-port
-           . "~a [-i] [--help | --version | --test | --server [host]]\n"
-           first args
-
-define %this-module : current-module
-define : test scene
-  define state : game-state-init!
-  set-speed-extremely-fast!
-  doctests-testmod %this-module
-  save-state state : game-state-id : game-state state
-  ;; load-game
-  ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
-  ;; new-game state
-  set! state : game-state-outcomes-add! state 'dryad-abducted-melter
-  if scene
-          (eval (string->symbol scene) %this-module ) state
-          ;; second-dryad-the-child state
-          summer-market-merchant-attacks-the-child state
 
 
 define : final-action? args
