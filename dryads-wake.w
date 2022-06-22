@@ -550,7 +550,7 @@ define-scene : second-dryad-the-child state
         Geb Namia :whispers
             You killed her!
             I will take you down!
-        summer-market-dryad-child-revenge
+        summer-market-dryad-child-revenge state
 
 
 define : summer-market-choose state
