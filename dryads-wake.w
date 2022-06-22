@@ -30,7 +30,7 @@ import
     enter
     only (d6) roll check
     only (names) first-names last-names
-    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score make-profile state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
+    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score make-profile state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
 
 
 define version "0.0.0 just-do-it"
@@ -390,6 +390,7 @@ define : explain-your-home state
            haunted-house state
 
 
+define-outcome dryad-left-the-groove-lives
 ;; different outcomes of the first confrontation
 define : the-groove-lives state
     Enter : Rooted Breeze :profile dryad
@@ -397,7 +398,7 @@ define : the-groove-lives state
         I will move into a plank of the floor,
         bring it into the forest
         and I will leave you be.
-    set! state : game-state-outcomes-add! state 'dryad-left-the-groove-lives
+    set! state : game-state-outcomes-add! state dryad-left-the-groove-lives
     summer-market state
 
 define : haunted-house state
@@ -551,7 +552,8 @@ define-scene : second-dryad-the-child state
             You killed her!
             I will take you down!
         summer-market-dryad-child-revenge state
-
+      else
+        to-be-continued state
 
 define : summer-market-choose state
     Enter : Old One
@@ -582,8 +584,8 @@ define : summer-market-fight-the-merchant state
     Juli Fin :steps-between-merchant-and-child
         Move away from her. You can’t just kill a child!
 
-    Becky Waly
-        Out of the way! ,(color 'red)Points the crossbow at Juli ,(color #f)
+    Becky Waly :points-the-crossbow-at-juli
+        Out of the way!
         
     Old One
         The merchants finger twitches,
@@ -597,9 +599,8 @@ define : summer-market-fight-the-merchant state
           The merchant fires.
           ,(summer-market-merchant-attacks-the-child state)
         : grab the crossbow
-          . #f
-        
-    to-be-continued state
+          ,(to-be-continued state)
+    
 
 define : summer-market-merchant-attacks-the-child state
     set! state
@@ -611,12 +612,60 @@ define : summer-market-merchant-attacks-the-child state
                 Geb Namia
                 Old One
         cond
-            : and succeeded {effect-level > 3}
+            : and succeeded {effect-level >= 3}
               Old One
-                  The eyes of the child grow dark,
+                  The eyes of the child grow dark.
                   The bolt pierces its skin.
+              if : game-state-outcomes-contains? state 'killed-the-dryad
+                  Geb Namia :whispering
+                      You cannot atone in fear.
+                      More of us will come.
+                      Dark water is near.
+                  Geb Namia :whispering
+                      You tried. She will know.
+              set! state : game-state-outcomes-add! state 'tried-to-defend-dark-dryad
+              set! state : game-state-outcomes-add! state 'merchant-killed-dark-dryad
+              village-gathering state
+            succeeded
+              Old One
+                  The bolt hits the Dryad.
+                  Her skin shrivels
+                  as roots from her limbs
+                  disappear into the ground.
               Geb Namia :whispering
-        to-be-continued state
+                  You will suffer for this!
+              set! state : game-state-outcomes-add! state 'merchant-injured-dark-dryad
+              summer-market-dryads-fury state
+            {effect-level < 3}
+              Old One
+                  Before the bolt moves,
+                  the child twists,
+                  vines sprout from its hands,
+                  theirs thorns rip the merchants skin,
+                  blood drips to the ground.
+              Geb Namia
+                  You will suffer for this in darkness.
+              Old One
+                  The bolt rips through gras
+                  where the dryad was.
+              set! state : game-state-outcomes-add! state 'dark-dryad-injured-merchant
+              village-gathering state
+            else
+              Old One
+                  The merchants gaze breaks,
+                  The crossbow falls from dead hands.
+              Becky Waly
+                  I failed. You must stop her!
+              Geb Namia
+                  I will leave. Try to hinder me.
+              set! state : game-state-outcomes-add! state 'dark-dryad-killed-merchant
+              Choose
+                  : Attack the dryad child
+                    ,(summer-market-fight-the-dryad-child state)
+                  : Step aside
+                    Geb Namia :whispers
+                        I will remember.
+                    village-gathering state
         
 
 define : summer-market-fight-the-dryad-child state
@@ -627,6 +676,11 @@ define : summer-market-dryad-child-revenge state
 
 define : summer-market-dryads-fury state
     to-be-continued state
+
+define : village-gathering state
+    to-be-continued state
+
+
 
 define : to-be-continued state
     Enter : Old One
@@ -669,10 +723,11 @@ define : test scene
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
   ;; new-game state
-  set! state : game-state-outcomes-add! state 'dryad-abducted-melter
+  set! state : game-state-outcomes-add! state 'killed-the-dryad
   if scene
           (eval (string->symbol scene) %this-module ) state
-          second-dryad-the-child state
+          ;; second-dryad-the-child state
+          summer-market-choose state
           ;; summer-market-merchant-attacks-the-child state
 
 
