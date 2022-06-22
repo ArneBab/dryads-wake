@@ -523,12 +523,14 @@ define-scene : second-dryad-the-child state
             Danger looms in this one.
             Her roots go into darkness,
             Where humans get lost.
+        summer-market-choose state
       : game-state-outcomes-contains? state 'dryad-left-the-groove-lives
         Geb Namia :whispers
             I feel her close by.
             Where is she?
             You have seen her!
             Bring me there!
+        summer-market-choose state
       : game-state-outcomes-contains? state 'angry-dryad-haunts-the-house
         set! state : game-state-outcomes-add! state 'dryads-presence-exposed-to-the-merchant
         Geb Namia :whispers
@@ -536,16 +538,23 @@ define-scene : second-dryad-the-child state
             I will free you of her curse.
             Rooted Breeze, one of the light.
             You should not have sparked her anger.
+        summer-market-choose state
       : game-state-outcomes-contains? state 'dryad-abducted-melter
         set! state : game-state-outcomes-add! state 'dryads-presence-exposed-to-the-merchant
         Geb Namia :whispers
             You are touched.
             If I survive today,
             I shall serve you as she did.
+        summer-market-choose state
       : game-state-outcomes-contains? state 'killed-the-dryad
         Geb Namia :whispers
             You killed her!
             I will take you down!
+        summer-market-dryad-child-revenge
+
+
+define : summer-market-choose state
+    Enter : Old One
 
     Old One
         Now you decide your fate.
@@ -597,12 +606,23 @@ define : summer-market-merchant-attacks-the-child state
       state-profile-key-set! state 'becky-waly 'fight 12
     set! state
       state-profile-key-set! state 'dark-dryad 'fight 15
-    let-values : : (succeeded effect-level new-state) : challenge state 'becky-waly 'dark-dryad 'fight 4
-        set! state new-state
+    let-values : : (succeeded effect-level state) : challenge state 'becky-waly 'dark-dryad 'fight 4
+        Enter : Becky Waly
+                Geb Namia
+                Old One
+        cond
+            : and succeeded {effect-level > 3}
+              Old One
+                  The eyes of the child grow dark,
+                  The bolt pierces its skin.
+              Geb Namia :whispering
         to-be-continued state
         
 
 define : summer-market-fight-the-dryad-child state
+    to-be-continued state
+
+define : summer-market-dryad-child-revenge state
     to-be-continued state
 
 define : summer-market-dryads-fury state
@@ -652,8 +672,8 @@ define : test scene
   set! state : game-state-outcomes-add! state 'dryad-abducted-melter
   if scene
           (eval (string->symbol scene) %this-module ) state
-          ;; second-dryad-the-child state
-          summer-market-merchant-attacks-the-child state
+          second-dryad-the-child state
+          ;; summer-market-merchant-attacks-the-child state
 
 
 define-scene : ild state
