@@ -12,6 +12,8 @@ else
 fi
 ; !#
 
+;; no declarative modules because we change bindings.
+eval-when (expand) : false-if-exception : user-modules-declarative? #f
 
 define-module : dryads-wake
     . #:export : main
