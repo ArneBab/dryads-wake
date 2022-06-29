@@ -679,6 +679,59 @@ define : summer-market-fight-the-dryad-child state
     to-be-continued state
 
 define : summer-market-dryad-child-revenge state
+    Enter : Old One
+            Geb Namia
+            Juli Fin
+    Old One
+        The eyes of the child shimmer
+        like pools of water,
+        its fingers crack
+        like twigs under a boot,
+        then vines break though its skin,
+        roots spring from its feet,
+        lashing out.
+        Do you stand or run?
+        
+    Choose
+      : Stand your ground
+        ,(dryad-child-attacks-juli state)
+      : Turn and run
+        ,(escape-from-the-dryad-childs-revenge state)
+      : Explain and plead for mercy
+        ,(to-be-continued state)
+
+define : escape-from-the-dryad-childs-revenge state
+    Enter : Old One
+            Geb Namia
+    set! state
+      state-profile-key-set! state 'dark-dryad 'run 9
+    let-values : : (succeeded effect-level state) : challenge state 'juli-fin 'dark-dryad 'run 4
+      cond
+          : and succeeded {effect-level >= 3}
+            Old One
+                You turn and run like the wind.
+                Screams echo from the market.
+                The guards shout.
+                When you return, many guards are dead.
+                No trace is found of child or merchant.
+                set! state : game-state-outcomes-add! state dark-dryad-killed-merchant
+          succeeded
+            Old One
+                Vines pierce your cloth,
+                Roots hit your feet,
+                Then you tumble through guards.
+                They curse and attack the dryad.
+                It will take days for the merchant
+                to awake in the healers bed.
+                set! state : game-state-outcomes-add! state dark-dryad-injured-merchant
+          {effect-level < 3}
+            to-be-continued state
+          {effect-level < 3}
+            to-be-continued state
+          else
+            to-be-continued state
+    
+define : dryad-child-attacks-juli state
     to-be-continued state
 
 define : summer-market-dryads-fury state
