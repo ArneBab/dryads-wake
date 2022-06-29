@@ -33,7 +33,7 @@ import
     only (d6) roll check
     only (names) first-names last-names
     only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score make-profile state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
-
+    only (analyze-plot) analyze
 
 define version "0.0.0 just-do-it"
 
@@ -724,6 +724,14 @@ define : help args
 define %this-module : current-module
 define : test scene
   define state : game-state-init!
+  ;; analyze the plot
+  define : module->filename mod
+      string-append
+          string-join : map symbol->string : module-name mod
+              . "/" 
+          . ".w"
+  pretty-print
+      analyze : list : module->filename %this-module
   set-speed-extremely-fast!
   doctests-testmod %this-module
   save-state state : game-state-id : game-state state
