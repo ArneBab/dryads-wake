@@ -24,7 +24,11 @@ define : known-outcomes files
             map wisp-scheme-read-file files
     let loop : : code code
         match code
+            ;; raw outcomes by value
             : 'game-state-outcomes-add! state ('quote name)
+              list name
+            ;; defined outcomes
+            : 'game-state-outcomes-add! state name
               list name
             : (a ...) b ...
               append
@@ -41,7 +45,11 @@ define : used-outcomes files
             map wisp-scheme-read-file files
     let loop : : code code
         match code
+            ;; raw outcomes by value
             : 'game-state-outcomes-contains? state ('quote name)
+              list name
+            ;; defined outcomes
+            : 'game-state-outcomes-contains? state name
               list name
             : (a ...) b ...
               append
@@ -64,12 +72,13 @@ define : count-outcomes outcome-list
 define : analyze files
     define known : known-outcomes files
     define used : used-outcomes files
-    define count : count-outcomes used
+    define count-used : count-outcomes used
     define unused : lset-difference equal? known used
+    define count-unused : count-outcomes unused
     ` Outcomes:
         Known: ,@known
-        Used: ,@count
-        Unused: ,@unused
+        Used: ,@count-used
+        Unused: : ,@ map car count-unused
 
 
 define : help args
