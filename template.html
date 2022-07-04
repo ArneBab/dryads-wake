@@ -81,14 +81,8 @@
                 content.removeAttribute('had-newline');
               }
               // scroll before painting for regular newlines
-              var scrollIntoView = () => {
-                var submitButton = document.getElementById('dryads-wake-submit-button');
-                var bounding = submitButton.getBoundingClientRect();
-                // only scroll into view if the bottom is not visible, otherwise this scrolls embedding iframes too early.
-                if (bounding.bottom > (window.innerHeight || document.documentElement.clientHeight)) {
-                  submitButton.scrollIntoView(false);
-                }
-              };
+              var scrollIntoView = () =>
+                  document.getElementById('dryads-wake-submit-button').scrollIntoView(false);
               window.requestAnimationFrame(scrollIntoView);
               // and *after* painting for controls.
               window.requestAnimationFrame(() =>
