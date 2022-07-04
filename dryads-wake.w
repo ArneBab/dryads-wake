@@ -505,60 +505,58 @@ define-scene : summer-market state
 
     second-dryad-the-child state
 
+
 define-scene : second-dryad-the-child state
     Enter : Becky Waly ;; the merchant
             Geb Namia ;; the child
-            Juli Fin
-            Melter Lark
-            Rooted Breeze
-            Old One
 
     Becky Waly :aims-with-the-crossbow
         Step back. It has to die!
-
+        
     Geb Namia :the-young-child
         Please help me!
+        
+    cond
+      : game-state-outcomes-contains? state 'killed-the-dryad
+        Geb Namia :whispers
+            But ... no! You killed her!
+            I will take you down!
+        summer-market-dryad-child-revenge state
+      else
+        summer-market-choose state
+
+
+define : summer-market-choose state
+    Enter : Geb Namia ;; the child
+            Rooted Breeze
+            Old One
 
     cond
       : game-state-outcomes-contains? state 'kindred-house-dryad
         Rooted Breeze :in-your-mind
             Feel the wind, friends,
             Danger looms in this one.
-            Her roots go into darkness,
+            Her roots reach into darkness,
             Where humans get lost.
-        summer-market-choose state
       : game-state-outcomes-contains? state 'dryad-left-the-groove-lives
         Geb Namia :whispers
             I feel her close by.
             Where is she?
             You have seen her!
             Bring me there!
-        summer-market-choose state
       : game-state-outcomes-contains? state 'angry-dryad-haunts-the-house
         set! state : game-state-outcomes-add! state 'dryads-presence-exposed-to-the-merchant
         Geb Namia :whispers
             If I survive today,
             I will free you of her curse.
-            Rooted Breeze, one of the light.
+            Rooted Breeze is one of the light.
             You should not have sparked her anger.
-        summer-market-choose state
       : game-state-outcomes-contains? state 'dryad-abducted-melter
         set! state : game-state-outcomes-add! state 'dryads-presence-exposed-to-the-merchant
         Geb Namia :whispers
             You are touched.
             If I survive today,
-            I shall serve you as she did.
-        summer-market-choose state
-      : game-state-outcomes-contains? state 'killed-the-dryad
-        Geb Namia :whispers
-            You killed her!
-            I will take you down!
-        summer-market-dryad-child-revenge state
-      else
-        to-be-continued state
-
-define : summer-market-choose state
-    Enter : Old One
+            I shall serve you as she did.    
 
     Old One
         Now you decide your fate.
@@ -566,14 +564,12 @@ define : summer-market-choose state
 
     Choose
         : step between merchant and child
-          ;; fight the merchant
           ,(summer-market-fight-the-merchant state)
         : attack the child
-          ;; fight the dryad-child
           ,(summer-market-fight-the-dryad-child state)
         : step back and leave the child to the merchant
-          ;; caused the dryads fury
           ,(summer-market-dryads-fury state)
+
 
 define : summer-market-fight-the-merchant state
     Enter : Becky Waly ;; the merchant
@@ -588,12 +584,12 @@ define : summer-market-fight-the-merchant state
 
     Becky Waly :points-the-crossbow-at-juli
         Out of the way!
-        
+    
     Old One
         The merchants finger twitches,
         do you step aside to avoid the bolt
         and risk that it hits the child
-        or do you try to grab the crossbow
+        or try to grab the crossbow
         and risk being hit yourself?
         
     Choose
@@ -624,7 +620,7 @@ define : summer-market-merchant-attacks-the-child state
                       More of us will come.
                       Dark water is near.
                   Geb Namia :whispering
-                      You tried. She will know.
+                      You wanted to aid me. She will know.
               set! state : game-state-outcomes-add! state 'tried-to-defend-dark-dryad
               set! state : game-state-outcomes-add! state 'merchant-killed-dark-dryad
               village-gathering state
