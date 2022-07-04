@@ -10,7 +10,7 @@ exec -a "${PROG}" ${GUILE} -L $(dirname $(realpath "$0")) -C $(dirname $(realpat
 
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 define-module : analyze-plot
-    . #:export : main
+    . #:export : main analyze
     . #:declarative? #f
 
 import : ice-9 pretty-print

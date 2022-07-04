@@ -413,7 +413,7 @@ define : haunted-house state
     set! state : game-state-outcomes-add! state angry-dryad-haunts-the-house
     summer-market state
 
-define-outcome kindred-house-dryad
+define-outcome outcome-kindred-house-dryad
 define : kindred-house-dryad state
     Enter : Rooted Breeze :profile dryad
     Rooted Breeze
@@ -423,7 +423,7 @@ define : kindred-house-dryad state
         Build clean water in the back,
         and I will protect your home.
         ,(color 'green) Rooted Breeze becomes your kindred house dryad ,(color #f)
-    set! state : game-state-outcomes-add! state kindred-house-dryad
+    set! state : game-state-outcomes-add! state outcome-kindred-house-dryad
     summer-market state
 
 define : fight-the-dryad state
@@ -436,24 +436,24 @@ define : fight-the-dryad state
         killed-the-dryad state
         dryad-abducted-melter state
 
-define-outcome killed-the-dryad
+define-outcome outcome-killed-the-dryad
 define : killed-the-dryad state
     Enter : Rooted Breeze :profile dryad
     Rooted Breeze
         You will suffer for this!
         ,(color 'red) gained dryad essence ,(color #f)
     set! state : game-state-things-add-one! state 'dryad-essence
-    set! state : game-state-outcomes-add! state killed-the-dryad
+    set! state : game-state-outcomes-add! state outcome-killed-the-dryad
     summer-market state
 
-define-outcome dryad-abducted-melter
+define-outcome outcome-dryad-abducted-melter
 define : dryad-abducted-melter state
     Enter : Rooted Breeze :profile dryad
     Rooted Breeze
         You tried to fight and you lost.
         You are mine now, and you will pay!
         ,(color 'red) Takes Melter into the woods ,(color #f)
-    set! state : game-state-outcomes-add! state dryad-abducted-melter
+    set! state : game-state-outcomes-add! state outcome-dryad-abducted-melter
     summer-market state
 
 define-scene : summer-market state
@@ -461,7 +461,7 @@ define-scene : summer-market state
             Melter Lark :profile melter
             Old One
 
-    when : game-state-outcomes-contains? state 'dryad-abducted-melter
+    when : game-state-outcomes-contains? state outcome-dryad-abducted-melter
         Old One
             When Melter returns after many weeks,
             he is changed,
@@ -490,7 +490,7 @@ define-scene : summer-market state
         and the king is far away.
         What should happen?
 
-    if : game-state-outcomes-contains? state 'angry-dryad-haunts-the-house
+    if : game-state-outcomes-contains? state angry-dryad-haunts-the-house
         Melter Lark
             The dark water spread further.
             Nothing can catch fire anywhere near our house.
@@ -521,7 +521,7 @@ define-scene : second-dryad-the-child state
         Please help me!
         
     cond
-      : game-state-outcomes-contains? state 'killed-the-dryad
+      : game-state-outcomes-contains? state outcome-killed-the-dryad
         Geb Namia :whispers
             But ... no! You killed her!
             I will take you down!
@@ -536,26 +536,26 @@ define : summer-market-choose state
             Old One
 
     cond
-      : game-state-outcomes-contains? state 'kindred-house-dryad
+      : game-state-outcomes-contains? state outcome-kindred-house-dryad
         Rooted Breeze :in-your-mind
             Feel the wind, friends,
             Danger looms in this one.
             Her roots reach into darkness,
             Where humans get lost.
-      : game-state-outcomes-contains? state 'dryad-left-the-groove-lives
+      : game-state-outcomes-contains? state dryad-left-the-groove-lives
         Geb Namia :whispers
             I feel her close by.
             Where is she?
             You have seen her!
             Bring me there!
-      : game-state-outcomes-contains? state 'angry-dryad-haunts-the-house
+      : game-state-outcomes-contains? state angry-dryad-haunts-the-house
         set! state : game-state-outcomes-add! state dryads-presence-exposed-to-the-merchant
         Geb Namia :whispers
             If I survive today,
             I will free you of her curse.
             Rooted Breeze is one of the light.
             You should not have sparked her anger.
-      : game-state-outcomes-contains? state 'dryad-abducted-melter
+      : game-state-outcomes-contains? state outcome-dryad-abducted-melter
         set! state : game-state-outcomes-add! state dryads-presence-exposed-to-the-merchant
         Geb Namia :whispers
             You are touched.
@@ -623,7 +623,7 @@ define : summer-market-merchant-attacks-the-child state
               Old One
                   The eyes of the child grow dark.
                   The bolt pierces its skin.
-              if : game-state-outcomes-contains? state 'killed-the-dryad
+              if : game-state-outcomes-contains? state outcome-killed-the-dryad
                   Geb Namia :whispering
                       You cannot atone in fear.
                       More of us will come.
@@ -791,7 +791,7 @@ define : test scene
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
   ;; new-game state
-  set! state : game-state-outcomes-add! state killed-the-dryad
+  set! state : game-state-outcomes-add! state outcome-killed-the-dryad
   if scene
           (eval (string->symbol scene) %this-module ) state
           ;; second-dryad-the-child state
