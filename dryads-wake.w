@@ -791,6 +791,11 @@ define : test scene
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
   ;; new-game state
+  unless : equal? scene "to-be-continued"
+      set! to-be-continued
+          lambda (state)
+              Print
+                  to be continued ...
   set! state : game-state-outcomes-add! state outcome-killed-the-dryad
   if scene
           (eval (string->symbol scene) %this-module ) state
