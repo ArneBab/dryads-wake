@@ -603,6 +603,56 @@ define : summer-market-fight-the-merchant state
         : grab the crossbow
           ,(grab-the-crossbow state)
 
+define : dark-dryad-answers-to-being-saved state
+    ;; this returns the state to be used multiple times.
+    Enter : Old One
+            Becky Waly
+            Juli Finn :profile juli
+            Melter Lark :profile melter
+            Geb Namia :profile dark-dryad
+            Rooted Breeze
+    cond
+      : game-state-outcomes-contains? state outcome-killed-the-dryad
+        Geb Namia :whispers
+            I cannot forgive your murder
+            of one of my kind.
+            But I now carry a debt.
+            Call upon me and I will come
+            to save your life in turn.
+            Once.
+        set! state : game-state-outcomes-add! state dark-dryad-owes-juli-a-life-debt
+      : game-state-outcomes-contains? state angry-dryad-haunts-the-house
+        Geb Namia :whispers
+            As I promised, her curse is lifted.
+            I will share your house
+            as a friend.
+        Rooted Breeze :in-your-mind
+            You saved the life of the dark one.
+            I will move into the forest.
+            As a friend.
+        set! state : game-state-outcomes-remove! state angry-dryad-haunts-the-house
+        set! state : game-state-outcomes-add! state dark-house-dryad
+        set! state : game-state-outcomes-add! state dryad-left-the-groove-lives
+      : game-state-outcomes-contains? state outcome-dryad-abducted-melter
+        Geb Namia :whispers
+            As promised, I serve you.
+        Geb Namia :chuckles
+            You will see the darkness through my eyes,
+            but you may come to hate my gift.
+        Old One
+            The child touches Julis hand
+            and pain burns through her face.
+            Visions wack her mind
+            of skelletons in the marshlands
+            of fires burning in dead hands.
+            Darkness engulfs the child,
+            and while the village sees it disappear,
+            Juli watches its shadow deform
+            and move into the forest.
+        set! state : game-state-outcomes-add! state dark-dryad-lent-juli-the-dark-sight
+    . state
+
+
 define-outcome dryads-presence-exposed-to-the-village
 define-outcome dark-dryad-owes-juli-a-life-debt
 define-outcome dark-house-dryad
@@ -630,58 +680,40 @@ define : grab-the-crossbow state
               Geb Namia :whispers
                   You saved me!
                   How can this be?
-              cond
-                : game-state-outcomes-contains? state outcome-killed-the-dryad
-                  Geb Namia :whispers
-                      I cannot forgive your murder
-                      of one of my kind.
-                      But I now carry a debt.
-                      Call upon me and I will come
-                      to save your life in turn.
-                      Once.
-                  set! state : game-state-outcomes-add! state dark-dryad-owes-juli-a-life-debt
-                : game-state-outcomes-contains? state angry-dryad-haunts-the-house
-                  Geb Namia :whispers
-                      As I promised, her curse is lifted.
-                      I will share your house
-                      as a friend.
-                  Rooted Breeze :in-your-mind
-                      You saved the life of the dark one.
-                      I will move into the forest.
-                      As a friend.
-                  set! state : game-state-outcomes-remove! state angry-dryad-haunts-the-house
-                  set! state : game-state-outcomes-add! state dark-house-dryad
-                  set! state : game-state-outcomes-add! state dryad-left-the-groove-lives
-                : game-state-outcomes-contains? state outcome-dryad-abducted-melter
-                  Geb Namia :whispers
-                      As promised, I serve you.
-                  Geb Namia :chuckles
-                      You will see the darkness through my eyes,
-                      but you may come to hate my gift.
-                  Old One
-                      The child touches Julis hand
-                      and pain burns through her face.
-                      Visions wack her mind
-                      of skelletons in the marshlands
-                      of fires burning in dead hands.
-                      Darkness engulfs the child,
-                      and while the village sees it disappear,
-                      Juli watches its shadow deform
-                      and move into the forest.
-                  set! state : game-state-outcomes-add! state dark-dryad-lent-juli-the-dark-sight
+              set! state : dark-dryad-answers-to-being-saved state
               village-gathering state
             succeeded
               Old One
-                  You won.
-              to-be-continued state
+                  Julis flicks her spear,
+                  breaks the merchants arm
+                  and sends the crossbow
+                  clattering over the ground.
+              Becky Waly
+                  What have you done?
+              Geb Namia :eyes-going-dark
+                  It is too late, hunter.
+              Old One
+                  The child raises a hand.
+                  Roots grow from the ground
+                  and bind the merchant.
+                  It turns to Juli.
+              set! state : dark-dryad-answers-to-being-saved state
+              village-gathering state
             {effect-level < 3}
               Old One
-                  You lost.
-              to-be-continued state
+                  The trigger creaks,
+                  the crossbow fires,
+                  the bolt pierces Julis arm.
+              Becky Waly :reloads-the-crossbow
+                  I will take that monster down!
+              summer-market-merchant-attacks-the-child state
             else
               Old One
-                  You suffered a terrible defeat.
-              to-be-continued state
+                  The bolt hits,
+                  pierces Julis chest.
+                  Frozen in place,
+                  nothing remains but to watch.
+              summer-market-merchant-attacks-the-child state
 
 
 
@@ -820,6 +852,11 @@ define : summer-market-dryads-fury state
     to-be-continued state
 
 define : village-gathering state
+    Enter : Old One
+    Old One
+        Quiet weeks pass,
+        then Juli and Melter are called
+        to the gathering of the village.
     to-be-continued state
 
 
