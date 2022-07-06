@@ -316,12 +316,13 @@ define : increase-ability-probabilistic state profile ability
     . "Use the cost mechanic of 1d6 without actually tracking costs: if it costs 3 points to increase an ability, increase it with 33% probability."
     define score : profile-ability-score state profile ability
     define cost : max 1 : floor/ {score - 6} 3
+    define increment : if {score = 9} 2 1
     when : = 0 : random cost
         let*
             : profiles : cdr : assoc 'profiles state
               profile-value : cdr : assoc profile profiles
             set! profile-value
-                alist-cons ability {score + 1} profile-value
+                alist-cons ability {score + increment} profile-value
             set! profiles
                 alist-cons profile profile-value profiles
             set! state
