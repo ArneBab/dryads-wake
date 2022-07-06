@@ -208,8 +208,9 @@ define : name->id name
 define-syntax-rule : define-scene (scene-name state) body ...
     . "A scene that saves its state. Loading the game again will start at the last entered scene."
     define : scene-name state
-        set! state : game-state-scene-set! state scene-name
-        save-state state : game-state-id : game-state state
+        ;; use define _ for Guile 2.2 compat
+        define _ : set! state : game-state-scene-set! state scene-name
+        define __ : save-state state : game-state-id : game-state state
         define : scene state ;; defining an inner procedure to allow setting properties
             . body ...
         let : : name : procedure-property scene-name 'name
