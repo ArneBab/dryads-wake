@@ -14,6 +14,7 @@ fi
 ; !#
 
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
+
 define-module : game-helpers
     . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene make-profile profile-ability-score describe-ability-score state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
     . #:declarative? #f
@@ -49,7 +50,8 @@ false-if-exception
 define game-state-initial
     '
       profiles
-          juli (player-character) (explain . 9) (fast-talk . 12) (fight . 6)
+          juli (player-character) (explain . 9) (fast-talk . 12) (fight . 9)
+          melter (player-character) (explain . 12) (fight . 9)
           dryad (explain . 9) (fast-talk . 9) (fight . 18)
       things ()
       outcomes ()
@@ -314,12 +316,17 @@ define : increase-ability-probabilistic state profile ability
     . "Use the cost mechanic of 1d6 without actually tracking costs: if it costs 3 points to increase an ability, increase it with 33% probability."
     define score : profile-ability-score state profile ability
     define cost : max 1 : floor/ {score - 6} 3
+    define increment
+        cond
+            {score < 9} {9 - score}
+            {score = 9} 2
+            else 1
     when : = 0 : random cost
         let*
             : profiles : cdr : assoc 'profiles state
               profile-value : cdr : assoc profile profiles
             set! profile-value
-                alist-cons ability {score + 1} profile-value
+                alist-cons ability {score + increment} profile-value
             set! profiles
                 alist-cons profile profile-value profiles
             set! state

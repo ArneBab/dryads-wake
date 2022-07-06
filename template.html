@@ -81,18 +81,17 @@
                 content.removeAttribute('had-newline');
               }
               // scroll before painting for regular newlines
-              window.requestAnimationFrame(() =>
-                document.getElementById('dryads-wake-submit-button').scrollIntoView(false));
+              var scrollIntoView = () =>
+                  document.getElementById('dryads-wake-submit-button').scrollIntoView(false);
+              window.requestAnimationFrame(scrollIntoView);
               // and *after* painting for controls.
               window.requestAnimationFrame(() =>
                 window.requestAnimationFrame(() => {
-                  document.getElementById('dryads-wake-submit-button').scrollIntoView(false);
+                  scrollIntoView();
                   // fallback before regular 60 FPS repaint
-                  setTimeout(() =>
-                    document.getElementById('dryads-wake-submit-button').scrollIntoView(false), 5);
+                  setTimeout(scrollIntoView, 5);
                   // second fallback after regular 60 FPS repaint
-                  setTimeout(() =>
-                    document.getElementById('dryads-wake-submit-button').scrollIntoView(false), 100);
+                  setTimeout(scrollIntoView, 100);
                 }));
             }
         };

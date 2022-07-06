@@ -12,6 +12,8 @@ else
 fi
 ; !#
 
+;; no declarative modules because we change bindings.
+eval-when (expand) : false-if-exception : user-modules-declarative? #f
 
 define-module : dryads-wake
     . #:export : main
@@ -410,6 +412,7 @@ define : haunted-house state
     set! state : game-state-outcomes-add! state 'angry-dryad-haunts-the-house
     summer-market state
 
+define-outcome outcome-kindred-house-dryad
 define : kindred-house-dryad state
     Enter : Rooted Breeze :profile dryad
     Rooted Breeze
@@ -419,7 +422,7 @@ define : kindred-house-dryad state
         Build clean water in the back,
         and I will protect your home.
         ,(color 'green) Rooted Breeze becomes your kindred house dryad ,(color #f)
-    set! state : game-state-outcomes-add! state 'kindred-house-dryad
+    set! state : game-state-outcomes-add! state outcome-kindred-house-dryad
     summer-market state
 
 define : fight-the-dryad state
@@ -432,22 +435,24 @@ define : fight-the-dryad state
         killed-the-dryad state
         dryad-abducted-melter state
 
+define-outcome outcome-killed-the-dryad
 define : killed-the-dryad state
     Enter : Rooted Breeze :profile dryad
     Rooted Breeze
         You will suffer for this!
         ,(color 'red) gained dryad essence ,(color #f)
     set! state : game-state-things-add-one! state 'dryad-essence
-    set! state : game-state-outcomes-add! state 'killed-the-dryad
+    set! state : game-state-outcomes-add! state outcome-killed-the-dryad
     summer-market state
 
+define-outcome outcome-dryad-abducted-melter
 define : dryad-abducted-melter state
     Enter : Rooted Breeze :profile dryad
     Rooted Breeze
         You tried to fight and you lost.
         You are mine now, and you will pay!
         ,(color 'red) Takes Melter into the woods ,(color #f)
-    set! state : game-state-outcomes-add! state 'dryad-abducted-melter
+    set! state : game-state-outcomes-add! state outcome-dryad-abducted-melter
     summer-market state
 
 define-scene : summer-market state
@@ -455,7 +460,7 @@ define-scene : summer-market state
             Melter Lark :profile melter
             Old One
 
-    when : game-state-outcomes-contains? state 'dryad-abducted-melter
+    when : game-state-outcomes-contains? state outcome-dryad-abducted-melter
         Old One
             When Melter returns after many weeks,
             he is changed,
@@ -484,7 +489,7 @@ define-scene : summer-market state
         and the king is far away.
         What should happen?
 
-    if : game-state-outcomes-contains? state 'angry-dryad-haunts-the-house
+    if : game-state-outcomes-contains? state angry-dryad-haunts-the-house
         Melter Lark
             The dark water spread further.
             Nothing can catch fire anywhere near our house.
@@ -506,57 +511,54 @@ define-scene : summer-market state
 define-scene : second-dryad-the-child state
     Enter : Becky Waly ;; the merchant
             Geb Namia ;; the child
-            Juli Fin
-            Melter Lark
-            Rooted Breeze
-            Old One
 
     Becky Waly :aims-with-the-crossbow
         Step back. It has to die!
-
+        
     Geb Namia :the-young-child
         Please help me!
+        
+    cond
+      : game-state-outcomes-contains? state outcome-killed-the-dryad
+        Geb Namia :whispers
+            But ... no! You killed her!
+            I will take you down!
+        summer-market-dryad-child-revenge state
+      else
+        summer-market-choose state
+
+
+define : summer-market-choose state
+    Enter : Geb Namia ;; the child
+            Rooted Breeze
+            Old One
 
     cond
-      : game-state-outcomes-contains? state 'kindred-house-dryad
+      : game-state-outcomes-contains? state outcome-kindred-house-dryad
         Rooted Breeze :in-your-mind
             Feel the wind, friends,
             Danger looms in this one.
-            Her roots go into darkness,
+            Her roots reach into darkness,
             Where humans get lost.
-        summer-market-choose state
-      : game-state-outcomes-contains? state 'dryad-left-the-groove-lives
+      : game-state-outcomes-contains? state dryad-left-the-groove-lives
         Geb Namia :whispers
             I feel her close by.
             Where is she?
             You have seen her!
             Bring me there!
-        summer-market-choose state
-      : game-state-outcomes-contains? state 'angry-dryad-haunts-the-house
-        set! state : game-state-outcomes-add! state 'dryads-presence-exposed-to-the-merchant
+      : game-state-outcomes-contains? state angry-dryad-haunts-the-house
+        set! state : game-state-outcomes-add! state dryads-presence-exposed-to-the-merchant
         Geb Namia :whispers
             If I survive today,
             I will free you of her curse.
-            Rooted Breeze, one of the light.
+            Rooted Breeze is one of the light.
             You should not have sparked her anger.
-        summer-market-choose state
-      : game-state-outcomes-contains? state 'dryad-abducted-melter
-        set! state : game-state-outcomes-add! state 'dryads-presence-exposed-to-the-merchant
+      : game-state-outcomes-contains? state outcome-dryad-abducted-melter
+        set! state : game-state-outcomes-add! state dryads-presence-exposed-to-the-merchant
         Geb Namia :whispers
             You are touched.
             If I survive today,
-            I shall serve you as she did.
-        summer-market-choose state
-      : game-state-outcomes-contains? state 'killed-the-dryad
-        Geb Namia :whispers
-            You killed her!
-            I will take you down!
-        summer-market-dryad-child-revenge state
-      else
-        to-be-continued state
-
-define : summer-market-choose state
-    Enter : Old One
+            I shall serve you as she did.    
 
     Old One
         Now you decide your fate.
@@ -564,14 +566,12 @@ define : summer-market-choose state
 
     Choose
         : step between merchant and child
-          ;; fight the merchant
           ,(summer-market-fight-the-merchant state)
         : attack the child
-          ;; fight the dryad-child
           ,(summer-market-fight-the-dryad-child state)
         : step back and leave the child to the merchant
-          ;; caused the dryads fury
           ,(summer-market-dryads-fury state)
+
 
 define : summer-market-fight-the-merchant state
     Enter : Becky Waly ;; the merchant
@@ -586,12 +586,12 @@ define : summer-market-fight-the-merchant state
 
     Becky Waly :points-the-crossbow-at-juli
         Out of the way!
-        
+    
     Old One
         The merchants finger twitches,
         do you step aside to avoid the bolt
         and risk that it hits the child
-        or do you try to grab the crossbow
+        or try to grab the crossbow
         and risk being hit yourself?
         
     Choose
@@ -599,8 +599,122 @@ define : summer-market-fight-the-merchant state
           The merchant fires.
           ,(summer-market-merchant-attacks-the-child state)
         : grab the crossbow
-          ,(to-be-continued state)
-    
+          ,(grab-the-crossbow state)
+
+define : dark-dryad-answers-to-being-saved state
+    ;; this returns the state to be used multiple times.
+    Enter : Old One
+            Becky Waly
+            Juli Finn :profile juli
+            Melter Lark :profile melter
+            Geb Namia :profile dark-dryad
+            Rooted Breeze
+    cond
+      : game-state-outcomes-contains? state outcome-killed-the-dryad
+        Geb Namia :whispers
+            I cannot forgive your murder
+            of one of my kind.
+            But I now carry a debt.
+            Call upon me and I will come
+            to save your life in turn.
+            Once.
+        set! state : game-state-outcomes-add! state dark-dryad-owes-juli-a-life-debt
+      : game-state-outcomes-contains? state angry-dryad-haunts-the-house
+        Geb Namia :whispers
+            As I promised, her curse is lifted.
+            I will share your house
+            as a friend.
+        Rooted Breeze :in-your-mind
+            You saved the life of the dark one.
+            I will move into the forest.
+            As a friend.
+        set! state : game-state-outcomes-remove! state angry-dryad-haunts-the-house
+        set! state : game-state-outcomes-add! state dark-house-dryad
+        set! state : game-state-outcomes-add! state dryad-left-the-groove-lives
+      : game-state-outcomes-contains? state outcome-dryad-abducted-melter
+        Geb Namia :whispers
+            As promised, I serve you.
+        Geb Namia :chuckles
+            You will see the darkness through my eyes,
+            but you may come to hate my gift.
+        Old One
+            The child touches Julis hand
+            and pain burns through her face.
+            Visions wack her mind
+            of skelletons in the marshlands
+            of fires burning in dead hands.
+            Darkness engulfs the child,
+            and while the village sees it disappear,
+            Juli watches its shadow deform
+            and move into the forest.
+        set! state : game-state-outcomes-add! state dark-dryad-lent-juli-the-dark-sight
+    . state
+
+
+define-outcome dryads-presence-exposed-to-the-village
+define-outcome dark-dryad-owes-juli-a-life-debt
+define-outcome dark-house-dryad
+define-outcome dark-dryad-lent-juli-the-dark-sight
+define : grab-the-crossbow state
+    set! state
+      state-profile-key-set! state 'becky-waly 'fight 12
+    let-values : : (succeeded effect-level state) : challenge state 'juli 'becky-waly 'fight 4
+        Enter : Old One
+                Becky Waly
+                Juli Finn :profile juli
+                Melter Lark :profile melter
+                Geb Namia :profile dark-dryad
+                Rooted Breeze
+        cond
+            : and succeeded {effect-level >= 3}
+              Old One
+                  The trigger creaks,
+                  the crossbow fires.
+                  Silence falls
+                  as Juli holds the bolt in her hand.
+              Becky Waly :faints
+                  Who are you?
+                  You sent us all into darkness.
+              Geb Namia :whispers
+                  You saved me!
+                  How can this be?
+              set! state : dark-dryad-answers-to-being-saved state
+              village-gathering state
+            succeeded
+              Old One
+                  Julis flicks her spear,
+                  breaks the merchants arm
+                  and sends the crossbow
+                  clattering over the ground.
+              Becky Waly
+                  What have you done?
+              Geb Namia :eyes-going-dark
+                  It is too late, hunter.
+              Old One
+                  The child raises a hand.
+                  Roots grow from the ground
+                  and bind the merchant.
+                  It turns to Juli.
+              set! state : dark-dryad-answers-to-being-saved state
+              village-gathering state
+            {effect-level < 3}
+              Old One
+                  The trigger creaks,
+                  the crossbow fires,
+                  the bolt pierces Julis arm.
+              Becky Waly :reloads-the-crossbow
+                  I will take that monster down!
+              summer-market-merchant-attacks-the-child state
+            else
+              Old One
+                  The bolt hits,
+                  pierces Julis chest.
+                  Frozen in place,
+                  nothing remains but to watch.
+              summer-market-merchant-attacks-the-child state
+
+
+
 
 define : summer-market-merchant-attacks-the-child state
     set! state
@@ -616,15 +730,15 @@ define : summer-market-merchant-attacks-the-child state
               Old One
                   The eyes of the child grow dark.
                   The bolt pierces its skin.
-              if : game-state-outcomes-contains? state 'killed-the-dryad
+              if : game-state-outcomes-contains? state outcome-killed-the-dryad
                   Geb Namia :whispering
                       You cannot atone in fear.
                       More of us will come.
                       Dark water is near.
                   Geb Namia :whispering
-                      You tried. She will know.
-              set! state : game-state-outcomes-add! state 'tried-to-defend-dark-dryad
-              set! state : game-state-outcomes-add! state 'merchant-killed-dark-dryad
+                      You wanted to aid me. She will know.
+              set! state : game-state-outcomes-add! state tried-to-defend-dark-dryad
+              set! state : game-state-outcomes-add! state merchant-killed-dark-dryad
               village-gathering state
             succeeded
               Old One
@@ -678,6 +792,11 @@ define : summer-market-dryads-fury state
     to-be-continued state
 
 define : village-gathering state
+    Enter : Old One
+    Old One
+        Quiet weeks pass,
+        then Juli and Melter are called
+        to the gathering of the village.
     to-be-continued state
 
 
@@ -723,11 +842,16 @@ define : test scene
   ;; load-game
   ;; welcome-menu ;; hack: use to jump directly to the part I’m working on right now. Also setup initial state to test here.
   ;; new-game state
-  set! state : game-state-outcomes-add! state 'killed-the-dryad
+  unless : equal? scene "to-be-continued"
+      set! to-be-continued
+          lambda (state)
+              Print
+                  to be continued ...
+  set! state : game-state-outcomes-add! state outcome-killed-the-dryad
   if scene
           (eval (string->symbol scene) %this-module ) state
           ;; second-dryad-the-child state
-          summer-market-choose state
+          grab-the-crossbow state
           ;; summer-market-merchant-attacks-the-child state
 
 
