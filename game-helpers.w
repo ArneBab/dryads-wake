@@ -49,7 +49,8 @@ false-if-exception
 define game-state-initial
     '
       profiles
-          juli (player-character) (explain . 9) (fast-talk . 12) (fight . 6)
+          juli (player-character) (explain . 9) (fast-talk . 12) (fight . 9)
+          melter (player-character) (explain . 12) (fight . 9)
           dryad (explain . 9) (fast-talk . 9) (fight . 18)
       things ()
       outcomes ()
