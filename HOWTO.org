@@ -1,0 +1,34 @@
+#+title: How to write dryads wake
+
+Notes from writing and for writing.
+
+* Competitive skill challenge template
+
+One character challenges another one. There are typically 4 relevant
+outcomes: Won conclusively, won, lost, lost conclusively.
+
+The state additionally tracks wounds, so they have an effect later on,
+but these do not need to be shown in every interaction.
+
+#+BEGIN_SRC wisp
+    ;; challenge state char1 char2 skill effect-threshold
+    let-values : : (succeeded effect-level state) : challenge state 'becky-waly 'dark-dryad 'fight 4
+        Enter : Old One
+        cond
+            : and succeeded {effect-level >= 3}
+              Old One
+                  You won conclusively.
+              to-be-continued state
+            succeeded
+              Old One
+                  You won.
+              to-be-continued state
+            {effect-level < 3}
+              Old One
+                  You lost.
+              to-be-continued state
+            else
+              Old One
+                  You suffered a terrible defeat.
+              to-be-continued state
+#+END_SRC

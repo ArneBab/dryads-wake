@@ -21,6 +21,8 @@ run `./dryads-wake.w --test` to start with specific scenes.
 To check your plot, use `./analyze-plot.w dryads-wake.w` to list the
 known, used, and unused outcomes.
 
+For useful patterns see <HOWTO.org>.
+
 
 Install from release
 --------------------
