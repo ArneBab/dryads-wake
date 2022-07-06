@@ -73,11 +73,13 @@ define : analyze files
     define known : known-outcomes files
     define used : used-outcomes files
     define count : count-outcomes used
+    define count-used : count-outcomes used
     define unused : lset-difference equal? known used
+    define count-unused : count-outcomes unused
     ` Outcomes:
         Known: ,@known
-        Used: ,@count
-        Unused: ,@unused
+        Used: ,@count-used
+        Unused: : ,@ map car count-unused
 
 
 define : help args
