@@ -601,8 +601,90 @@ define : summer-market-fight-the-merchant state
           The merchant fires.
           ,(summer-market-merchant-attacks-the-child state)
         : grab the crossbow
-          ,(to-be-continued state)
-    
+          ,(grab-the-crossbow state)
+
+define-outcome dryads-presence-exposed-to-the-village
+define-outcome dark-dryad-owes-juli-a-life-debt
+define-outcome dark-house-dryad
+define-outcome dark-dryad-lent-juli-the-dark-sight
+define : grab-the-crossbow state
+    set! state
+      state-profile-key-set! state 'becky-waly 'fight 12
+    let-values : : (succeeded effect-level state) : challenge state 'juli 'becky-waly 'fight 4
+        Enter : Old One
+                Becky Waly
+                Juli Finn :profile juli
+                Melter Lark :profile melter
+                Geb Namia :profile dark-dryad
+                Rooted Breeze
+        cond
+            : and succeeded {effect-level >= 3}
+              Old One
+                  The trigger creaks,
+                  the crossbow fires.
+                  Silence falls
+                  as Juli holds the bolt in her hand.
+              Becky Waly :faints
+                  Who are you?
+                  You sent us all into darkness.
+              Geb Namia :whispers
+                  You saved me!
+                  How can this be?
+              cond
+                : game-state-outcomes-contains? state outcome-killed-the-dryad
+                  Geb Namia :whispers
+                      I cannot forgive your murder
+                      of one of my kind.
+                      But I now carry a debt.
+                      Call upon me and I will come
+                      to save your life in turn.
+                      Once.
+                  set! state : game-state-outcomes-add! state dark-dryad-owes-juli-a-life-debt
+                : game-state-outcomes-contains? state angry-dryad-haunts-the-house
+                  Geb Namia :whispers
+                      As I promised, her curse is lifted.
+                      I will share your house
+                      as a friend.
+                  Rooted Breeze :in-your-mind
+                      You saved the life of the dark one.
+                      I will move into the forest.
+                      As a friend.
+                  set! state : game-state-outcomes-remove! state angry-dryad-haunts-the-house
+                  set! state : game-state-outcomes-add! state dark-house-dryad
+                  set! state : game-state-outcomes-add! state dryad-left-the-groove-lives
+                : game-state-outcomes-contains? state outcome-dryad-abducted-melter
+                  Geb Namia :whispers
+                      As promised, I serve you.
+                  Geb Namia :chuckles
+                      You will see the darkness through my eyes,
+                      but you may come to hate my gift.
+                  Old One
+                      The child touches Julis hand
+                      and pain burns through her face.
+                      Visions wack her mind
+                      of skelletons in the marshlands
+                      of fires burning in dead hands.
+                      Darknes engulfs the child,
+                      and while the village sees it disappear,
+                      Juli watches its shadow deform
+                      and move into the forest.
+                  set! state : game-state-outcomes-add! state dark-dryad-lent-juli-the-dark-sight
+              village-gathering state
+            succeeded
+              Old One
+                  You won.
+              to-be-continued state
+            {effect-level < 3}
+              Old One
+                  You lost.
+              to-be-continued state
+            else
+              Old One
+                  You suffered a terrible defeat.
+              to-be-continued state
+
+
+
 
 define-outcome merchant-injured-dark-dryad
 define-outcome dark-dryad-injured-merchant
@@ -800,7 +882,7 @@ define : test scene
   if scene
           (eval (string->symbol scene) %this-module ) state
           ;; second-dryad-the-child state
-          summer-market-choose state
+          grab-the-crossbow state
           ;; summer-market-merchant-attacks-the-child state
 
 
