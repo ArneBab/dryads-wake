@@ -33,7 +33,7 @@ import
     only (d6) roll check
     only (names) first-names last-names
     only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score make-profile state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
-
+    only (analyze-plot) analyze
 
 define version "0.0.0 just-do-it"
 
@@ -403,13 +403,14 @@ define : the-groove-lives state
     set! state : game-state-outcomes-add! state dryad-left-the-groove-lives
     summer-market state
 
+define-outcome angry-dryad-haunts-the-house
 define : haunted-house state
     Enter : Rooted Breeze :profile dryad
     Rooted Breeze
         No fire will take hold in this house,
         and you and your people will leave!
         ,(color 'yellow) The dryad disappears to haunt the house. ,(color #f)
-    set! state : game-state-outcomes-add! state 'angry-dryad-haunts-the-house
+    set! state : game-state-outcomes-add! state angry-dryad-haunts-the-house
     summer-market state
 
 define-outcome outcome-kindred-house-dryad
@@ -508,6 +509,7 @@ define-scene : summer-market state
 
     second-dryad-the-child state
 
+define-outcome dryads-presence-exposed-to-the-merchant
 define-scene : second-dryad-the-child state
     Enter : Becky Waly ;; the merchant
             Geb Namia ;; the child
@@ -716,6 +718,11 @@ define : grab-the-crossbow state
 
 
 
+define-outcome merchant-injured-dark-dryad
+define-outcome dark-dryad-injured-merchant
+define-outcome dark-dryad-killed-merchant
+define-outcome merchant-killed-dark-dryad
+define-outcome tried-to-defend-dark-dryad
 define : summer-market-merchant-attacks-the-child state
     set! state
       state-profile-key-set! state 'becky-waly 'fight 12
@@ -748,7 +755,7 @@ define : summer-market-merchant-attacks-the-child state
                   disappear into the ground.
               Geb Namia :whispering
                   You will suffer for this!
-              set! state : game-state-outcomes-add! state 'merchant-injured-dark-dryad
+              set! state : game-state-outcomes-add! state merchant-injured-dark-dryad
               summer-market-dryads-fury state
             {effect-level < 3}
               Old One
@@ -762,7 +769,7 @@ define : summer-market-merchant-attacks-the-child state
               Old One
                   The bolt rips through gras
                   where the dryad was.
-              set! state : game-state-outcomes-add! state 'dark-dryad-injured-merchant
+              set! state : game-state-outcomes-add! state dark-dryad-injured-merchant
               village-gathering state
             else
               Old One
@@ -772,7 +779,7 @@ define : summer-market-merchant-attacks-the-child state
                   I failed. You must stop her!
               Geb Namia
                   I will leave. Try to hinder me.
-              set! state : game-state-outcomes-add! state 'dark-dryad-killed-merchant
+              set! state : game-state-outcomes-add! state dark-dryad-killed-merchant
               Choose
                   : Attack the dryad child
                     ,(summer-market-fight-the-dryad-child state)
@@ -786,6 +793,59 @@ define : summer-market-fight-the-dryad-child state
     to-be-continued state
 
 define : summer-market-dryad-child-revenge state
+    Enter : Old One
+            Geb Namia
+            Juli Fin
+    Old One
+        The eyes of the child shimmer
+        like pools of water,
+        its fingers crack
+        like twigs under a boot,
+        then vines break though its skin,
+        roots spring from its feet,
+        lashing out.
+        Do you stand or run?
+        
+    Choose
+      : Stand your ground
+        ,(dryad-child-attacks-juli state)
+      : Turn and run
+        ,(escape-from-the-dryad-childs-revenge state)
+      : Explain and plead for mercy
+        ,(to-be-continued state)
+
+define : escape-from-the-dryad-childs-revenge state
+    Enter : Old One
+            Geb Namia
+    set! state
+      state-profile-key-set! state 'dark-dryad 'run 9
+    let-values : : (succeeded effect-level state) : challenge state 'juli-fin 'dark-dryad 'run 4
+      cond
+          : and succeeded {effect-level >= 3}
+            Old One
+                You turn and run like the wind.
+                Screams echo from the market.
+                The guards shout.
+                When you return, many guards are dead.
+                No trace is found of child or merchant.
+                set! state : game-state-outcomes-add! state dark-dryad-killed-merchant
+          succeeded
+            Old One
+                Vines pierce your cloth,
+                Roots hit your feet,
+                Then you tumble through guards.
+                They curse and attack the dryad.
+                It will take days for the merchant
+                to awake in the healers bed.
+                set! state : game-state-outcomes-add! state dark-dryad-injured-merchant
+          {effect-level < 3}
+            to-be-continued state
+          {effect-level < 3}
+            to-be-continued state
+          else
+            to-be-continued state
+   
+define : dryad-child-attacks-juli state
     to-be-continued state
 
 define : summer-market-dryads-fury state
@@ -836,6 +896,14 @@ define : help args
 define %this-module : current-module
 define : test scene
   define state : game-state-init!
+  ;; analyze the plot
+  define : module->filename mod
+      string-append
+          string-join : map symbol->string : module-name mod
+              . "/" 
+          . ".w"
+  pretty-print
+      analyze : list : module->filename %this-module
   set-speed-extremely-fast!
   doctests-testmod %this-module
   save-state state : game-state-id : game-state state
