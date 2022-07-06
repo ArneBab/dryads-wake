@@ -664,7 +664,7 @@ define : grab-the-crossbow state
                       Visions wack her mind
                       of skelletons in the marshlands
                       of fires burning in dead hands.
-                      Darknes engulfs the child,
+                      Darkness engulfs the child,
                       and while the village sees it disappear,
                       Juli watches its shadow deform
                       and move into the forest.
