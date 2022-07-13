@@ -762,7 +762,7 @@ define : summer-market-merchant-attacks-the-child state
                   Before the bolt moves,
                   the child twists,
                   vines sprout from its hands,
-                  theirs thorns rip the merchants skin,
+                  their thorns rip the merchants skin,
                   blood drips to the ground.
               Geb Namia
                   You will suffer for this in darkness.
