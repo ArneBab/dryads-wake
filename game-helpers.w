@@ -275,12 +275,19 @@ define : state-profile-key-set! state profile-name profile-key profile-value
               game-state-key
                   state-profile-key-set! '((profiles)) 'becky-waly 'fight 5 
                   . 'profiles
+    state-profile-mutate! state profile-name
+       . profile-key-set! profile-key profile-value
+
+define : state-profile-mutate! state profile-name proc . args
+    . "Mutate the profile using the given procedure. Returns the changed state.
+    
+    It is called as apply proc : cons profile args"
     define profiles : assoc-ref state 'profiles
     define profile
         or : state-profile state profile-name
              make-profile
     set! profile
-      profile-key-set! profile profile-key profile-value
+      apply proc : cons profile args
     game-state-key-set! state 'profiles
         assoc-set! profiles profile-name profile
     
@@ -312,6 +319,19 @@ define : profile-key-set! profile key value
             test-equal '((foo . bar))
                 profile-key-set! '() 'foo 'bar
     alist-cons key value profile
+
+define : profile-wounds-add profile wound-description
+    ##
+        tests
+            test-equal '((wounds "sprained leg"))
+              profile-wounds-add '() "sprained leg"
+    let : : wounds : profile-wounds profile
+        profile-key-set! profile 'wounds : cons wound-description wounds
+define : profile-wounds profile
+    cdr : or (assoc 'wounds profile) (list 'wounds)
+define : profile-wounds-cure profile count
+    define wounds : profile-wounds profile
+    profile-key-set! profile 'wounds : drop wounds : min count : length wounds
 
 define : increase-ability-probabilistic state profile ability
     . "Use the cost mechanic of 1d6 without actually tracking costs: if it costs 3 points to increase an ability, increase it with 33% probability."

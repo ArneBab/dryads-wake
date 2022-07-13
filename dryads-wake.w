@@ -657,6 +657,7 @@ define-outcome dryads-presence-exposed-to-the-village
 define-outcome dark-dryad-owes-juli-a-life-debt
 define-outcome dark-house-dryad
 define-outcome dark-dryad-lent-juli-the-dark-sight
+define-outcome merchant-injured-juli
 define : grab-the-crossbow state
     set! state
       state-profile-key-set! state 'becky-waly 'fight 12
@@ -706,6 +707,7 @@ define : grab-the-crossbow state
                   the bolt pierces Julis arm.
               Becky Waly :reloads-the-crossbow
                   I will take that monster down!
+              set! state : game-state-outcomes-add! state merchant-injured-juli
               summer-market-merchant-attacks-the-child state
             else
               Old One
@@ -713,6 +715,7 @@ define : grab-the-crossbow state
                   pierces Julis chest.
                   Frozen in place,
                   nothing remains but to watch.
+              set! state : game-state-outcomes-add! state merchant-injured-juli
               summer-market-merchant-attacks-the-child state
 
 
@@ -775,7 +778,7 @@ define : summer-market-merchant-attacks-the-child state
               Old One
                   The merchants gaze breaks,
                   The crossbow falls from dead hands.
-              Becky Waly
+              Becky Waly :with-dieing-breath
                   I failed. You must stop her!
               Geb Namia
                   I will leave. Try to hinder me.
