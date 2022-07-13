@@ -759,6 +759,7 @@ define : summer-market-merchant-attacks-the-child state
               Geb Namia :whispering
                   You will suffer for this!
               set! state : game-state-outcomes-add! state merchant-injured-dark-dryad
+              set! state : state-profile-wounds-add! state 'dark-dryad "pierced by a bolt"
               summer-market-dryads-fury state
             {effect-level < 3}
               Old One
@@ -767,6 +768,7 @@ define : summer-market-merchant-attacks-the-child state
                   vines sprout from its hands,
                   their thorns rip the merchants skin,
                   blood drips to the ground.
+              set! state : state-profile-wounds-add! state 'becky-waly "skin ripped by thorns"
               Geb Namia
                   You will suffer for this in darkness.
               Old One

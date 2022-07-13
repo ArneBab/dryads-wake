@@ -332,7 +332,12 @@ define : profile-wounds profile
 define : profile-wounds-cure profile count
     define wounds : profile-wounds profile
     profile-key-set! profile 'wounds : drop wounds : min count : length wounds
-
+define : state-profile-wounds state profile-name
+    profile-wounds : state-profile state profile-name
+define : state-profile-wounds-add! state profile-name wound-description
+    state-profile-mutate! state profile-name profile-wounds-add wound-description
+define : state-profile-wounds-cure! state profile-name count
+    state-profile-mutate! state profile-name profile-wounds-cure count
 define : increase-ability-probabilistic state profile ability
     . "Use the cost mechanic of 1d6 without actually tracking costs: if it costs 3 points to increase an ability, increase it with 33% probability."
     define score : profile-ability-score state profile ability
@@ -356,8 +361,20 @@ define : increase-ability-probabilistic state profile ability
                 say-lines : : ,(color 'yellow) the ,ability score of ,profile increased from ,score to ,(profile-ability-score state profile ability) ,(color #f)
     . state
 
-define : challenge state profile1 profile2 ability effect-threshold
-    . "Let profile1 challenge profile2 with the ability using the given effect-threshold (i.e. wound threshold, or 3).
+define : wounds-replace nwounds
+    . "The die face replacements at a given number of (untreated) wounds."
+    cond
+        {nwounds >= 2} : ' (2 . -10) (4 . -10)
+        {nwounds = 1}  : ' (2 . -10)
+        else '()
+
+define : challenge state profile1 profile2 ability effect-threshold 
+    . "Let profile1 challenge profile2 with the
+    ability using the given effect-threshold (i.e. wound
+    threshold, or 3).
+    
+    The first two wounds first curse 2 and 4 as die faces,
+    further wounds reduce all abilities by 3.
     
     Returns (won? effect-level new-state):
     
@@ -367,11 +384,13 @@ define : challenge state profile1 profile2 ability effect-threshold
     "
     set! state : increase-ability-probabilistic state profile1 ability
     set! state : increase-ability-probabilistic state profile2 ability
-    let
-      : score1 : profile-ability-score state profile1 ability
+    let*
+      : nwounds1 : length : state-profile-wounds state profile1
+        nwounds2 : length : state-profile-wounds state profile2
+        score1 : profile-ability-score state profile1 ability
         score2 : profile-ability-score state profile2 ability
       ;; TODO: roll for both, this currently treats score2 as target number
-      let-values : : (won? effect-level) : compete score1 score2 effect-threshold
+      let-values : : (won? effect-level) : compete score1 score2 effect-threshold #:replace1 (wounds-replace nwounds1) #:replace2 (wounds-replace nwounds2)
         values won? effect-level state
 
 

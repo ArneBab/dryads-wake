@@ -11,10 +11,29 @@ use-modules : srfi srfi-1
 
 ; basic d6 rules, implemented in guile
 
-define : roll
-    . "Roll one ± d6"
-    let* 
-        : eyes '(-5 -3 -1 2 4 6)
+define : replace-all vals replacements
+    . "replace elements in vals that match the car in
+    replacements by the cdr, in order."
+    define : replace val
+        if : equal? val (caar replacements)
+           cadr replacements
+           . val
+    cond
+        : null? replacements
+          . vals
+        : member (caar replacements) vals
+          replace-all
+            map replace vals
+            cdr replacements
+        else
+          replace-all vals : cdr replacements
+
+define* : roll #:key (replace '())
+    . "Roll one ± d6.
+    
+    replace is an alist with faces and replacements."
+    let*
+        : eyes : replace-all '(-5 -3 -1 2 4 6) replace
           d6 : lambda () : list-ref eyes : random 6 : random-state-from-platform
         let rolling : : rolled : cons (d6) '()
             cond
@@ -35,16 +54,21 @@ define : check skill target effect-threshold
             floor/ {result - target} effect-threshold
             . #f
 
-define : compete skill1 skill2 effect-threshold
+define* : compete skill1 skill2 effect-threshold #:key (replace1 '()) (replace2 '())
     . "Check whether a given skill-roll succeeds and provide a margin of success.
+    
+    Replace are die faces that have a different result. With one
+    untreated wound, 2 is replaced with -10.
     
     Returns two values: whether skill1 won (#t or #f) and the
     multiple of the effect-threshold reached (5 for threshold 3
     is 1, 1 for threshold 3 is 0, 6 for threshold 3 is 2)
     "
-    let
-        : result1 : + skill1 : roll
-          result2 : + skill2 : roll
+    let*
+        : face1 : roll #:replace replace1
+          face2 : roll #:replace replace2
+          result1 : + skill1 face1
+          result2 : + skill2 face2
         values : >= result1 result2
                  floor/ {result1 - result2} effect-threshold
 
