@@ -32,7 +32,7 @@ import
     enter
     only (d6) roll check
     only (names) first-names last-names
-    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score make-profile state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
+    only (game-helpers) game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score make-profile state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome state-profile-wounds-add! state-profile-wounds-cure! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
     only (analyze-plot) analyze
 
 define version "0.0.0 just-do-it"
@@ -733,7 +733,7 @@ define : summer-market-merchant-attacks-the-child state
       state-profile-key-set! state 'dark-dryad 'fight 15
     let-values : : (succeeded effect-level state) : challenge state 'becky-waly 'dark-dryad 'fight 4
         Enter : Becky Waly
-                Geb Namia
+                Geb Namia :profile dark-dryad
                 Old One
         cond
             : and succeeded {effect-level >= 3}
@@ -769,8 +769,9 @@ define : summer-market-merchant-attacks-the-child state
                   their thorns rip the merchants skin,
                   blood drips to the ground.
               set! state : state-profile-wounds-add! state 'becky-waly "skin ripped by thorns"
-              Geb Namia
-                  You will suffer for this in darkness.
+              Geb Namia :diappears-into-the-ground
+                  You will suffer for this
+                  when the dark waters rise.
               Old One
                   The bolt rips through gras
                   where the dryad was.
@@ -795,7 +796,71 @@ define : summer-market-merchant-attacks-the-child state
         
 
 define : summer-market-fight-the-dryad-child state
-    to-be-continued state
+    Enter : Old One
+            Geb Namia :profile dark-dryad
+            Juli Finn :profile juli
+            Melter Lark :profile melter
+    Old One
+        The Dryad shivers
+        as Juli twists her spear.
+        Cold darkness enfolds the place ;; erstickend
+        and dripping thorns like teeth
+        freeze out of fog. ;; erstickend
+    ;; TODO: Malus 3 for the Dryad for fighting against two
+    ;; TODO refactor: per person effect threshold
+    let-values : : (succeeded effect-level state) : challenge state 'juli-finn 'dark-dryad 'fight 4
+      cond
+          : and succeeded {effect-level >= 3}
+            Old One
+                Julis spear cuts the childs throat,
+                then the tip pierces its heart,
+                before it can even raise its voice.
+                As it shrivels,
+                a dark drop of blood
+                crystallizes on Julis spear.
+                ,(color 'red) gained dryad essence ,(color #f)
+            set! state : game-state-things-add-one! state 'dryad-essence
+            set! state : game-state-outcomes-add! state juli-killed-the-dark-dryad
+            village-gathering state
+          succeeded
+            Old One
+                Julis spear cuts the childs arm,
+                then the tip pierces its leg.
+                Roots from her limbs disappear
+                into the ground.
+            Geb Namia
+                You will suffer for this!
+            set! state : game-state-outcomes-add! state juli-injured-the-dark-dryad
+            set! state : state-profile-wounds-add! state 'dark-dryad "Arm cut and leg pierced by a spear"
+            village-gathering state
+          {effect-level < 3}
+            Old One
+                Vines connect the thorns
+                and they bite deep in Julis arm
+                before the spear reaches the child.
+            Geb Namia :disappears-into-the-ground
+                You chose your side.
+                I will remember.
+                The dark waters rise.
+                I will return.
+            set! state : state-profile-wounds-add! state 'juli-finn "Arm ripped by thorns"
+            village-gathering state
+          else
+            Old One
+                Shadow vines connect the thorns.
+                Like fangs they bite
+                in Julis flesh.
+                Black mist seeps into her wounds.
+            Geb Namia :whispers
+                You owe me your life.
+                I will come to collect it.
+            Geb Namia :walks-away
+                Your village will
+                pay me my dues.
+                See to it.
+            set! state : game-state-outcomes-add! state juli-owes-the-dark-dryad-a-life-debt
+            village-gathering state
+
 
 define : summer-market-dryad-child-revenge state
     Enter : Old One
