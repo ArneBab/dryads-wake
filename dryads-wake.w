@@ -794,7 +794,9 @@ define : summer-market-merchant-attacks-the-child state
                         I will remember.
                     village-gathering state
         
-
+define-outcome juli-killed-the-dark-dryad
+define-outcome juli-owes-the-dark-dryad-a-life-debt
+define-outcome juli-injured-the-dark-dryad
 define : summer-market-fight-the-dryad-child state
     Enter : Old One
             Geb Namia :profile dark-dryad
@@ -882,8 +884,12 @@ define : summer-market-dryad-child-revenge state
       : Turn and run
         ,(escape-from-the-dryad-childs-revenge state)
       : Explain and plead for mercy
-        ,(to-be-continued state)
+        ,(explain-killing-the-dryad-to-the-dryad-child state)
 
+define : explain-killing-the-dryad-to-the-dryad-child state
+    to-be-continued state
+
+define-outcome juli-carries-the-mark-of-thorns-on-arms-and-legs
 define : escape-from-the-dryad-childs-revenge state
     Enter : Old One
             Geb Namia
@@ -896,7 +902,7 @@ define : escape-from-the-dryad-childs-revenge state
                 You turn and run like the wind.
                 Screams echo from the market.
                 The guards shout.
-                When you return, many guards are dead.
+                When you return, dead guards lay on the ground.
                 No trace is found of child or merchant.
                 set! state : game-state-outcomes-add! state dark-dryad-killed-merchant
           succeeded
@@ -909,12 +915,39 @@ define : escape-from-the-dryad-childs-revenge state
                 to awake in the healers bed.
                 set! state : game-state-outcomes-add! state dark-dryad-injured-merchant
           {effect-level < 3}
-            to-be-continued state
-          {effect-level < 3}
-            to-be-continued state
+            Old One
+                As you turn
+                vines grab your arm.
+                Thorns circle your throat
+                and rip the skin.
+                As thick blood flows,
+                a guards spear
+                just misses the Dryad.
+            Geb Namia
+                This shall remind you,
+                never kill the deep ones,
+                not even those from the light.
+            set! state : state-profile-wounds-add! state 'juli-finn "Throat scarred by thorns"
+            village-gathering state
           else
-            to-be-continued state
-   
+            Old One
+                Vines grab Julis throat.
+            Geb Namia :whispering
+                Shall every day remind you
+                of the price for murder.
+            Old One
+                Vines break the skin,
+                grow through arms and legs
+                and thorns rip the skin from the inside
+            Geb Namia :walks-away
+                You will bear these
+                for the rest of your life.
+                When you feel blood every morning
+                remember what you did
+                to my sister from the light.
+            set! state : game-state-outcomes-add! state juli-carries-the-mark-of-thorns-on-arms-and-legs
+            village-gathering state
+    
 define : dryad-child-attacks-juli state
     to-be-continued state
 
