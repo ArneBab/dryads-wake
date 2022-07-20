@@ -886,9 +886,6 @@ define : summer-market-dryad-child-revenge state
       : Explain and plead for mercy
         ,(explain-killing-the-dryad-to-the-dryad-child state)
 
-define : explain-killing-the-dryad-to-the-dryad-child state
-    to-be-continued state
-
 define-outcome juli-carries-the-mark-of-thorns-on-arms-and-legs
 define : escape-from-the-dryad-childs-revenge state
     Enter : Old One
@@ -947,6 +944,9 @@ define : escape-from-the-dryad-childs-revenge state
                 to my sister from the light.
             set! state : game-state-outcomes-add! state juli-carries-the-mark-of-thorns-on-arms-and-legs
             village-gathering state
+
+define : explain-killing-the-dryad-to-the-dryad-child state
+    to-be-continued state
     
 define : dryad-child-attacks-juli state
     to-be-continued state
