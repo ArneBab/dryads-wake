@@ -286,12 +286,6 @@ define : show-save-state-and-secret state
         with the secret ,(game-state-secret state)
         Please write them down
         so you can load your game again later.
-        Repeat your save state and secret?
-    Choose
-       : repeat
-          ,(show-save-state-and-secret state)
-       : don’t repeat
-          ""
 
 
 define : new-game state
@@ -1074,6 +1068,9 @@ define : final-action? args
              λ :
                title-screen
                welcome-screen
+               Print
+                   ""
+                   Reload this website to play again.
              ;; to set your own static site instead of websocket.static-response add
              ;; . #:static-response "<the full text content of the static site>"
          . #t
