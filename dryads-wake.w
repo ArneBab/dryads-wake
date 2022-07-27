@@ -927,9 +927,9 @@ define : escape-from-the-dryad-childs-revenge state
                 Shall every day remind you
                 of the price for murder.
             Old One
-                Vines break the skin,
-                grow through arms and legs
-                and thorns rip the skin from the inside
+                Vines break the skin above Julis heart,
+                grow through her arms and back
+                and thorns rip her skin from the inside.
             Geb Namia :walks-away
                 You will bear these
                 for the rest of your life.
@@ -939,9 +939,96 @@ define : escape-from-the-dryad-childs-revenge state
             set! state : game-state-outcomes-add! state juli-carries-the-mark-of-thorns-on-arms-and-legs
             village-gathering state
 
+
+define-outcome dark-dryad-teaches-juli-in-the-woods
+define-outcome dark-dryad-absorbed-dryads-essence
 define : explain-killing-the-dryad-to-the-dryad-child state
-    to-be-continued state
-    
+    Enter : Juli Finn :profile juli
+            Geb Namia :profile dark-dryad
+    Juli Finn
+        We did not want to hurt her.
+        We were surprised
+        and tried to talk her into leaving.
+        But she attacked and we feared her.
+    let-values : : (succeeded effect-level state) : challenge state 'juli 'dark-dryad 'explain 4
+        Enter : Old One
+        cond
+            : and succeeded {effect-level >= 3}
+              Juli Finn
+                  Please forgive our inexperience with older beings.
+              Geb Namia
+                  We will have to live together.
+                  There are too many of your kind.
+                  I will teach you our ways
+                  and you will learn.
+                  Heed my call the woods every  week
+                  and we may find peace.
+              Old One
+                  The child leaves. From then on,
+                  once a week, Juli and Melter
+                  hear her call to the woods.
+              set! state : game-state-outcomes-add! state dark-dryad-teaches-juli-in-the-woods
+              village-gathering state
+            succeeded
+              Juli Finn
+                  Please forgive the suffering we brought.
+              Geb Namia
+                  You are but human,
+                  yet you have taken what no human may hold.
+              Old One
+                  The child raises its hand
+                  and the dryads essence
+                  flows into the dark pools of it eyes.
+                  ,(color 'red) lost dryad essence ,(color #f)
+              Geb Namia
+                  Her essence lives inside me
+                  and we will forgive you
+                  for hope of peace.
+              Old One
+                  As the word fade,
+                  the child dissolves into leaves
+                  flowing away in the wind.
+              set! state : game-state-things-remove-one! state 'dryad-essence
+              set! state : game-state-outcomes-add! state dark-dryad-absorbed-dryads-essence
+              village-gathering state
+            {effect-level < 3}
+              Juli Finn
+                  I am sorry.
+              Geb Namia
+                  And sorry you should be.
+                  I will take what you stole,
+                  and your life is mine.
+                  One day I will call
+                  and you will heed my need,
+                  whatever it may be.
+              Old One
+                  As it walks away,
+                  Juli feels fine vines
+                  touch her heart.
+                  A warning, yet no pain.
+              set! state : game-state-outcomes-add! state juli-owes-the-dark-dryad-a-life-debt            
+              village-gathering state
+            else
+              Juli Finn
+                  I am ...
+              Geb Namia
+                  Your words are hollow,
+                  your murder will not be forgiven.
+              Old One
+                  Vines grow from the childs fingers,
+                  break the skin above Julis heart,
+                  grow through her arms and back
+                  and thorns rip her skin from the inside.
+              Geb Namia :walks-away
+                  You will bear these
+                  for the rest of your life.
+                  When you feel blood every morning
+                  remember what you did
+                  to my sister from the light.
+              set! state : game-state-outcomes-add! state juli-carries-the-mark-of-thorns-on-arms-and-legs
+              village-gathering state
+
+
 define : dryad-child-attacks-juli state
     to-be-continued state
 
