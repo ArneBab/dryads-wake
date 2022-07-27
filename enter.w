@@ -562,6 +562,30 @@ define-syntax Respond6
       : _ (choices ...)
         #` begin #f
 
+define-syntax Respond7
+  lambda (x)
+    syntax-case x ()
+      : _ (a b c d e f choices ...)
+        #` Respond1 (choices ...)
+      : _ (choices ...)
+        #` begin #f
+
+define-syntax Respond8
+  lambda (x)
+    syntax-case x ()
+      : _ (a b c d e f g choices ...)
+        #` Respond1 (choices ...)
+      : _ (choices ...)
+        #` begin #f
+
+define-syntax Respond9
+  lambda (x)
+    syntax-case x ()
+      : _ (a b c d e f g h choices ...)
+        #` Respond1 (choices ...)
+      : _ (choices ...)
+        #` begin #f
+
 define-syntax-rule : Choose . choices
    . "Ask questions, apply consequences"
    begin
@@ -582,6 +606,12 @@ define-syntax-rule : Choose . choices
              Respond5 choices
            : equal? resp 6
              Respond6 choices
+           : equal? resp 7
+             Respond7 choices
+           : equal? resp 8
+             Respond8 choices
+           : equal? resp 9
+             Respond9 choices
            else
              . #f
          loop
