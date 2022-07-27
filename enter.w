@@ -20,6 +20,16 @@
 # License along with this library. If not, see
 # <http://www.gnu.org/licenses/>.
 
+# TODO: Add a frontend-independent command interface, that gets
+# re-interpreted dependent on the frontend. Example: Show an
+# image, show a warning, store or restore default user data,
+# change the background, play a sound. These need to be
+# implemented for each frontend and should be ignored if
+# unsupported. Existing examples: ,(color ...) ,(faster) - other
+# commands need a way to transfer arbitrary character-independent
+# information. Websockets can do that, but the current framework
+# does not support it.
+
 if ! guile --language=wisp -c '' 2>/dev/null; then
     guile -L $(dirname $(realpath "$0")) -c '(import (language wisp spec))' >/dev/null 2>&1
 fi
