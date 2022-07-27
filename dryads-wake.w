@@ -950,6 +950,9 @@ define : explain-killing-the-dryad-to-the-dryad-child state
         We were surprised
         and tried to talk her into leaving.
         But she attacked and we feared her.
+    set! state
+        state-profile-key-set! state 'dark-dryad 'explain 6
+
     let-values : : (succeeded effect-level state) : challenge state 'juli 'dark-dryad 'explain 4
         Enter : Old One
         cond
@@ -1103,7 +1106,7 @@ define : test scene
   if scene
           (eval (string->symbol scene) %this-module ) state
           ;; second-dryad-the-child state
-          grab-the-crossbow state
+          explain-killing-the-dryad-to-the-dryad-child state
           ;; summer-market-merchant-attacks-the-child state
 
 
