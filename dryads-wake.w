@@ -1038,6 +1038,8 @@ define-outcome house-protected-by-the-dark-dryads-blood
 define : dryad-child-attacks-juli state
     let-values : : (succeeded effect-level state) : challenge state 'dark-dryad 'juli 'fight 4
       Enter : Old One
+              Geb Namia :profile dark-dryad
+              Juli Finn :profile juli
       cond
           : and succeeded {effect-level >= 3}
             Old One
