@@ -567,7 +567,7 @@ define : summer-market-choose state
         : attack the child
           ,(summer-market-fight-the-dryad-child state)
         : step back and leave the child to the merchant
-          ,(summer-market-merchant-attacks-the-child-fury state)
+          ,(summer-market-merchant-attacks-the-child state)
 
 
 define : summer-market-fight-the-merchant state
