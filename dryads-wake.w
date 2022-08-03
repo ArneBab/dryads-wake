@@ -1104,9 +1104,9 @@ define : dryad-child-attacks-juli state
 
 define : melter-finds-juli-injured state
     Enter : Melter Lark :profile melter
-    Melter :finds-juli
+    Melter Lark :finds-juli
         What happened here?
-        I feared something would happen,
+        I feared for something,
         but nothing like this!
         I will get help!
     village-gathering state
