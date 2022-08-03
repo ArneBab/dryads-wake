@@ -753,7 +753,7 @@ define : summer-market-merchant-attacks-the-child state
                   You will suffer for this!
               set! state : game-state-outcomes-add! state merchant-injured-dark-dryad
               set! state : state-profile-wounds-add! state 'dark-dryad "pierced by a bolt"
-              summer-market-dryads-fury state
+              village-gathering state
             {effect-level < 3}
               Old One
                   Before the bolt moves,
