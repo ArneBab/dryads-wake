@@ -567,7 +567,7 @@ define : summer-market-choose state
         : attack the child
           ,(summer-market-fight-the-dryad-child state)
         : step back and leave the child to the merchant
-          ,(summer-market-dryads-fury state)
+          ,(summer-market-merchant-attacks-the-child state)
 
 
 define : summer-market-fight-the-merchant state
@@ -1100,9 +1100,6 @@ define : dryad-child-attacks-juli state
             village-gathering state
 
 
-define : summer-market-dryads-fury state
-    to-be-continued state
-
 define : melter-finds-juli-injured state
     Enter : Melter Lark :profile melter
     Melter :finds-juli
@@ -1112,7 +1109,7 @@ define : melter-finds-juli-injured state
         I will get help!
     village-gathering state
 
-define : village-gathering state
+define-scene : village-gathering state
     Enter : Old One
     Old One
         Quiet weeks pass,
