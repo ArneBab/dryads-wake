@@ -284,7 +284,7 @@ define : show-save-state-and-secret state
     Old One
         Your save state is ,(game-state-id state)
         with the secret ,(game-state-secret state)
-        Please write them down
+        Please write down both
         so you can load your game again later.
 
 
@@ -498,6 +498,7 @@ define-scene : summer-market state
         The day goes by,
         friends and neighbors join.
         They buy and talk.
+        Juli quietly walks from a group of guards.
         Then a child stumbles and falls
         and a foreign merchant raises a crossbow.
 
@@ -598,7 +599,7 @@ define : summer-market-fight-the-merchant state
           ,(grab-the-crossbow state)
 
 define : dark-dryad-answers-to-being-saved state
-    ;; this returns the state to be used multiple times.
+    . "This function returns the state to be used multiple times."
     Enter : Old One
             Becky Waly
             Juli Finn :profile juli
@@ -723,8 +724,6 @@ define-outcome tried-to-defend-dark-dryad
 define : summer-market-merchant-attacks-the-child state
     set! state
       state-profile-key-set! state 'becky-waly 'fight 12
-    set! state
-      state-profile-key-set! state 'dark-dryad 'fight 15
     let-values : : (succeeded effect-level state) : challenge state 'becky-waly 'dark-dryad 'fight 4
         Enter : Becky Waly
                 Geb Namia :profile dark-dryad
@@ -820,7 +819,7 @@ define : summer-market-fight-the-dryad-child state
             village-gathering state
           succeeded
             Old One
-                Julis spear cuts the childs arm,
+                Julis spear cuts into the childs arm,
                 then the tip pierces its leg.
                 Roots from her limbs disappear
                 into the ground.
@@ -840,7 +839,7 @@ define : summer-market-fight-the-dryad-child state
                 The dark waters rise.
                 I will return.
             set! state : state-profile-wounds-add! state 'juli-finn "Arm ripped by thorns"
-            village-gathering state
+            melter-finds-juli-injured state
           else
             Old One
                 Shadow vines connect the thorns.
@@ -855,7 +854,7 @@ define : summer-market-fight-the-dryad-child state
                 pay me my dues.
                 See to it.
             set! state : game-state-outcomes-add! state juli-owes-the-dark-dryad-a-life-debt
-            village-gathering state
+            melter-finds-juli-injured state
 
 
 define : summer-market-dryad-child-revenge state
@@ -864,13 +863,20 @@ define : summer-market-dryad-child-revenge state
             Juli Fin
     Old One
         The eyes of the child shimmer
-        like pools of water,
+        like dark pools of water,
         its fingers crack
         like twigs under a boot,
         then vines break though its skin,
         roots spring from its feet,
         lashing out.
-        Do you stand or run?
+        Juli is ,(describe-ability-score (game-state state) 'juli 'fight)
+            . at fighting,
+        and ,(describe-ability-score (game-state state) 'juli 'run)
+            . at running,
+        and ,(describe-ability-score (game-state state) 'juli 'explain)
+            . at explaining
+        The child walks slowly.
+        What do you choose?
         
     Choose
       : Stand your ground
@@ -880,12 +886,10 @@ define : summer-market-dryad-child-revenge state
       : Explain and plead for mercy
         ,(explain-killing-the-dryad-to-the-dryad-child state)
 
-define-outcome juli-carries-the-mark-of-thorns-on-arms-and-legs
+define-outcome juli-carries-the-mark-of-thorns-on-arms-and-back
 define : escape-from-the-dryad-childs-revenge state
     Enter : Old One
             Geb Namia
-    set! state
-      state-profile-key-set! state 'dark-dryad 'run 9
     let-values : : (succeeded effect-level state) : challenge state 'juli-fin 'dark-dryad 'run 4
       cond
           : and succeeded {effect-level >= 3}
@@ -919,7 +923,7 @@ define : escape-from-the-dryad-childs-revenge state
                 never kill the deep ones,
                 not even those from the light.
             set! state : state-profile-wounds-add! state 'juli-finn "Throat scarred by thorns"
-            village-gathering state
+            melter-finds-juli-injured state
           else
             Old One
                 Vines grab Julis throat.
@@ -936,8 +940,8 @@ define : escape-from-the-dryad-childs-revenge state
                 When you feel blood every morning
                 remember what you did
                 to my sister from the light.
-            set! state : game-state-outcomes-add! state juli-carries-the-mark-of-thorns-on-arms-and-legs
-            village-gathering state
+            set! state : game-state-outcomes-add! state juli-carries-the-mark-of-thorns-on-arms-and-back
+            melter-finds-juli-injured state
 
 
 define-outcome dark-dryad-teaches-juli-in-the-woods
@@ -950,8 +954,6 @@ define : explain-killing-the-dryad-to-the-dryad-child state
         We were surprised
         and tried to talk her into leaving.
         But she attacked and we feared her.
-    set! state
-        state-profile-key-set! state 'dark-dryad 'explain 6
 
     let-values : : (succeeded effect-level state) : challenge state 'juli 'dark-dryad 'explain 4
         Enter : Old One
@@ -964,7 +966,7 @@ define : explain-killing-the-dryad-to-the-dryad-child state
                   There are too many of your kind.
                   I will teach you our ways
                   and you will learn.
-                  Heed my call the woods every  week
+                  Heed my call from the woods every  week
                   and we may find peace.
               Old One
                   The child leaves. From then on,
@@ -1009,6 +1011,7 @@ define : explain-killing-the-dryad-to-the-dryad-child state
                   Juli feels fine vines
                   touch her heart.
                   A warning, yet no pain.
+              set! state : game-state-things-remove-one! state 'dryad-essence
               set! state : game-state-outcomes-add! state juli-owes-the-dark-dryad-a-life-debt            
               village-gathering state
             else
@@ -1028,15 +1031,86 @@ define : explain-killing-the-dryad-to-the-dryad-child state
                   When you feel blood every morning
                   remember what you did
                   to my sister from the light.
-              set! state : game-state-outcomes-add! state juli-carries-the-mark-of-thorns-on-arms-and-legs
-              village-gathering state
+              set! state : game-state-outcomes-add! state juli-carries-the-mark-of-thorns-on-arms-and-back
+              melter-finds-juli-injured state
 
-
+define-outcome house-protected-by-the-dark-dryads-blood
 define : dryad-child-attacks-juli state
-    to-be-continued state
+    let-values : : (succeeded effect-level state) : challenge state 'dark-dryad 'juli 'fight 4
+      Enter : Old One
+      cond
+          : and succeeded {effect-level >= 3}
+            Old One
+                Juli pulls up her spear,
+                but before she can move an arm
+                vines hit her shoulders and face.
+                they break the skin above Julis heart,
+                grow through her arms and back
+                and thorns rip her skin from the inside.
+            Geb Namia :walks-away
+                You will bear these
+                for the rest of your life.
+                When you feel blood every morning
+                remember what you did
+                to my sister from the light.
+            set! state : game-state-outcomes-add! state juli-carries-the-mark-of-thorns-on-arms-and-back
+            melter-finds-juli-injured state
+          succeeded
+            Old One
+                As Juli raises her spear,
+                vines with thorns like claws
+                cut into her forearms.
+                The spear falls to the ground
+                and Juli drops to her knees
+                while her blood soaks the grass.
+            Geb Namia :walks-away
+                I will not forget.
+                You will survive.
+                Different from my sister.
+            set! state : state-profile-wounds-add! state 'juli-finn "Forearms slashed by thorns"
+            melter-finds-juli-injured state
+          {effect-level < 3}
+            Old One
+                As vines reach towards her,
+                Juli steps forward,
+                her spear cuts through wood
+                that rips like flesh,
+                then bites deep into the childs skin.
+                Roots from its feet
+                disappear into the ground
+                as its body dissolves into dark soil.
+            Juli Finn :collects-the-soil
+                This should protect our house.
+            set! state : game-state-outcomes-add! state juli-injured-the-dark-dryad
+            set! state : game-state-outcomes-add! state house-protected-by-the-dark-dryads-blood
+            set! state : state-profile-wounds-add! state 'dark-dryad "Stomach pierced by a spear"
+            village-gathering state
+          else
+            Old One
+                Juli steps though the vines,
+                touched by none,
+                then her spear
+                touches the childs throat.
+            Juli Finn
+                Stop your rage.
+                You owe me your life.
+                I know you will keep that debt.
+                Now go.
+            set! state : game-state-outcomes-add! state dark-dryad-owes-juli-a-life-debt
+            village-gathering state
+
 
 define : summer-market-dryads-fury state
     to-be-continued state
+
+define : melter-finds-juli-injured state
+    Enter : Melter Lark :profile melter
+    Melter :finds-juli
+        What happened here?
+        I feared something would happen,
+        but nothing like this!
+        I will get help!
+    village-gathering state
 
 define : village-gathering state
     Enter : Old One
