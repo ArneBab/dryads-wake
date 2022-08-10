@@ -165,6 +165,14 @@ define : read-line
              apply string : reverse! chars
              loop : cons char chars
 
+define : read-news
+    Enter : 2022-08-03
+    2022-08-03
+        The second chapter is up: The Summer market.
+        If you have an existing save state,
+        just load it to continue in the new chapter.
+
+
 define : copyright
     Enter : Free Software Enthusiast
 
@@ -232,6 +240,8 @@ define : welcome-menu
               ,(new-game (game-state-init!))
             : show prologue
               ,(prologue) ,(welcome-screen)
+            : read news ("2022-08-03")
+              ,(read-news) ,(welcome-screen)
             : about & copyright
               ,(copyright) ,(welcome-screen)
             : choose language
@@ -247,6 +257,8 @@ define : welcome-menu
               ,(load-game)
             : show prologue
               ,(prologue) ,(welcome-screen)
+            : read news ("2022-08-03")
+              ,(read-news) ,(welcome-screen)
             : show copyright
               ,(copyright) ,(welcome-screen)
             : set speed
@@ -1109,6 +1121,7 @@ define : melter-finds-juli-injured state
         I feared for something,
         but nothing like this!
         I will get help!
+        ... ... ...
     village-gathering state
 
 define-scene : village-gathering state
@@ -1175,7 +1188,7 @@ define : test scene
           lambda (state)
               Print
                   to be continued ...
-  set! state : game-state-outcomes-add! state outcome-killed-the-dryad
+  ;; set! state : game-state-outcomes-add! state outcome-killed-the-dryad
   if scene
           (eval (string->symbol scene) %this-module ) state
           ;; second-dryad-the-child state
