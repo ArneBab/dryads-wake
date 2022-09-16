@@ -65,7 +65,8 @@ define game-state-initial
 ;; the game state is an alist, see game-state-initial for an example
 define : game-state . states
     if : or (null? states) (null? (car states))
-         . game-state-initial
+         ;; apply list makes the toplevel keys of the state mutable
+         apply list game-state-initial
          car states
 
 define* : game-state-init! #:optional initial-state
