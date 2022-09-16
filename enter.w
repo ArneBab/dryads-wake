@@ -107,6 +107,16 @@ define : speed-scaling
       speed
 
 
+define additional-wait-times-chars
+    '
+        #\. . 0.18
+        #\! . 0.18
+        #\? . 0.18
+        #\: . 0.09
+        #\; . 0.09
+        #\, . 0.09
+        
+
 define : show str
       let lp : : chars : string->list str
           cond
@@ -114,6 +124,11 @@ define : show str
               . #t
             else
               write-char : car chars
+              ;; increase wait time after punctuation, shamelessly inspired from Kandria
+              when : null? : cdr chars
+                  let : : wait-time : assoc-ref additional-wait-times-chars : car chars
+                    when wait-time
+                        sleep : * wait-time : speed-scaling
               sleep : * 0.06 : speed-scaling
               lp : cdr chars
 
@@ -187,7 +202,7 @@ define-syntax say-lines
                  say-lines ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
             : _ ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0  (() lines ...)
               #` begin
-                 usleep : inexact->exact : floor : * 200000 : speed-scaling
+                 usleep : inexact->exact : floor : * 100000 : speed-scaling
                  newline
                  say-lines (lines ...)
             ;; lines of form ,(...)
