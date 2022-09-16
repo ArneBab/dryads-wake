@@ -170,7 +170,8 @@ define : read-news
     2022-08-03
         The second chapter is up: The Summer market.
         If you have an existing save state,
-        just load it to continue in the new chapter.
+        just load it with its name and secret
+        to continue in the new chapter.
 
 
 define : copyright
@@ -294,7 +295,7 @@ define : welcome-screen
 define : show-save-state-and-secret state
     Enter : Old One
     Old One
-        Your save state is ,(game-state-id state)
+        Your save state name is ,(game-state-id state)
         with the secret ,(game-state-secret state)
         Please write down both
         so you can load your game again later.
