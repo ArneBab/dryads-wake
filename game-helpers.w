@@ -399,7 +399,7 @@ define : challenge state profile1 profile2 ability effect-threshold
 
 ;; replacement for the regular coloring to use span.
 define html-colortable
-    `
+    ` ;; FIXME: This is currently hardwired into answer-symbols in enter.w to allow using the symbol instead of the number.
       #f . ""
       black . ""
       blue . "~ "

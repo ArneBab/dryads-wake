@@ -474,6 +474,13 @@ define : list->textline L
          string-join : map ->string L
                      . " "
 
+define : string-car s
+    string-ref s 0
+define answer-symbols ;; FIXME: this is currently also hardwired into html-colortable in game-helpers.w to support symbol entry in web
+    map : λ(s n) (cons s n) 
+        map string-car '("~" "^" "!" "-" ":" "," "/" "=" "'")
+        map string-car : map number->string : map 1+ : iota 9
+
 define : ask choices
     ## ;; use via Choose
         example
@@ -512,6 +519,8 @@ define : ask choices
           cond
             : equal? #\newline : peek-char ;; skip newlines (might be old unintentional input)
               read-char ;; skip
+            : and (not (eof-object? (peek-char))) : assoc (peek-char) answer-symbols
+              set! input : cons (assoc-ref answer-symbols (read-char)) input
             : and (not (eof-object? (peek-char))) : char-set-contains? char-set:digit : peek-char ;; numbers are added
               set! input : cons (read-char) input
             else ;; anything else is discarded
