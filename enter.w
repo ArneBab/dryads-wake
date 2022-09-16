@@ -144,6 +144,9 @@ define colortable
       magenta . "\x1b[1;35m"
       green . "\x1b[1;32m"
       white . "\x1b[1;37m" ;; might not be visible
+      ;; non-bold follow, because we need at least 9 distinct colors to match all convenient questions
+      purple . "\x1b[35m"
+      brown . "\x1b[33m"
       
 
 define : color col
@@ -482,6 +485,7 @@ define : ask choices
                   There
     define questions : map list->textline choices
     define counter 0
+    define colors-without-false-and-black : map cdr : cdr : cdr colortable
     ;; FIXME: This is horrible, because it uses a plain string as content of a line
     say-lines
       :
@@ -492,7 +496,9 @@ define : ask choices
                  λ (x)
                    set! counter (+ 1 counter)
                    string-append
-                       cdr (list-ref colortable (modulo (+ 1 counter) (length colortable)))
+                       list-ref colors-without-false-and-black
+                           modulo (- counter 1)
+                               length colors-without-false-and-black
                        number->string counter
                        cdr (list-ref colortable 0)
                        . "  "
