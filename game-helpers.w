@@ -293,7 +293,7 @@ define : state-profile-mutate! state profile-name proc . args
       apply proc : cons profile args
     game-state-key-set! state 'profiles
         assoc-set! profiles profile-name profile
-    
+
 
 define : score->description score
        . "Give the descriptive label for the given SCORE: ... is <label> at …"
