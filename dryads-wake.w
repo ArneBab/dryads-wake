@@ -658,6 +658,40 @@ define : dark-dryad-answers-to-being-saved state
             Juli watches its shadow deform
             and move into the forest.
         set! state : game-state-outcomes-add! state dark-dryad-lent-juli-the-dark-sight
+      : game-state-outcomes-contains? state dryad-left-the-groove-lives
+        Geb Namia :whispers
+            I now carry a debt.
+            We will meet again.
+        set! state : game-state-outcomes-add! state dark-dryad-owes-juli-a-life-debt
+        Rooted Breeze :in-your-mind
+            You saved the life of the dark one.
+            I will accept her into the forest.
+        Geb Namia
+            I will teach you our ways
+            and you will learn.
+            Heed my call from the woods every  week
+            and we may find peace.
+        Old One
+            The child leaves. From then on,
+            once a week, Juli and Melter
+            hear her call to the woods.
+        set! state : game-state-outcomes-add! state dark-dryad-teaches-juli-in-the-woods
+      : game-state-outcomes-contains? state outcome-kindred-house-dryad
+        Geb Namia :whispers
+            I now carry a debt.
+            I will heed it.
+        set! state : game-state-outcomes-add! state dark-dryad-owes-juli-a-life-debt
+        Rooted Breeze :in-your-mind
+            Thank you for saving one of my kind.
+            You built a bond
+            and I will hold her to her promise.
+            She will not break her word,
+            but be wary: her words are not yours.
+      else
+        Geb Namia :whispers
+            I now carry a debt.
+            We will meet again.
+        set! state : game-state-outcomes-add! state dark-dryad-owes-juli-a-life-debt
     . state
 
 
