@@ -808,14 +808,14 @@ define : summer-market-fight-the-dryad-child state
             Juli Finn :profile juli
             Melter Lark :profile melter
     Old One
-        The Dryad shivers
+        The child shivers
         as Juli twists her spear.
         Cold darkness enfolds the place ;; erstickend
         and dripping thorns like teeth
         freeze out of fog. ;; erstickend
     ;; TODO: Malus 3 for the Dryad for fighting against two
     ;; TODO refactor: per person effect threshold
-    let-values : : (succeeded effect-level state) : challenge state 'juli-finn 'dark-dryad 'fight 4
+    let-values : : (succeeded effect-level state) : challenge state 'juli 'dark-dryad 'fight 4
       cond
           : and succeeded {effect-level >= 3}
             Old One
@@ -850,7 +850,7 @@ define : summer-market-fight-the-dryad-child state
                 I will remember.
                 The dark waters rise.
                 I will return.
-            set! state : state-profile-wounds-add! state 'juli-finn "Arm ripped by thorns"
+            set! state : state-profile-wounds-add! state 'juli "Arm ripped by thorns"
             melter-finds-juli-injured state
           else
             Old One
@@ -902,7 +902,7 @@ define-outcome juli-carries-the-mark-of-thorns-on-arms-and-back
 define : escape-from-the-dryad-childs-revenge state
     Enter : Old One
             Geb Namia
-    let-values : : (succeeded effect-level state) : challenge state 'juli-fin 'dark-dryad 'run 4
+    let-values : : (succeeded effect-level state) : challenge state 'juli 'dark-dryad 'run 4
       cond
           : and succeeded {effect-level >= 3}
             Old One
@@ -934,7 +934,7 @@ define : escape-from-the-dryad-childs-revenge state
                 This shall remind you,
                 never kill the deep ones,
                 not even those from the light.
-            set! state : state-profile-wounds-add! state 'juli-finn "Throat scarred by thorns"
+            set! state : state-profile-wounds-add! state 'juli "Throat scarred by thorns"
             melter-finds-juli-injured state
           else
             Old One
@@ -1081,7 +1081,7 @@ define : dryad-child-attacks-juli state
                 I will not forget.
                 You will survive.
                 Different from my sister.
-            set! state : state-profile-wounds-add! state 'juli-finn "Forearms slashed by thorns"
+            set! state : state-profile-wounds-add! state 'juli "Forearms slashed by thorns"
             melter-finds-juli-injured state
           {effect-level < 3}
             Old One
