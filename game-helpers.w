@@ -285,7 +285,8 @@ define : state-profile-mutate! state profile-name proc . args
     . "Mutate the profile using the given procedure. Returns the changed state.
     
     It is called as apply proc : cons profile args"
-    define profiles : assoc-ref state 'profiles
+    ;; apply ensures that the profiles are mutable
+    define profiles : apply list : assoc-ref state 'profiles
     define profile
         or : state-profile state profile-name
              make-profile
@@ -321,6 +322,10 @@ define : profile-key-set! profile key value
         tests
             test-equal '((foo . bar))
                 profile-key-set! '() 'foo 'bar
+            test-equal 'bar
+              cdr
+                assoc 'foo
+                  profile-key-set! '((foo mar)) 'foo 'bar
     alist-cons key value profile
 
 define : profile-wounds-add profile wound-description
