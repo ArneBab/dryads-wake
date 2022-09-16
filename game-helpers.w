@@ -411,7 +411,7 @@ define html-colortable
       white . "/ "
       ;; non-bold follow
       purple . "= "
-      brown . "' "
+      brown . "\" "
 
 ;; TODO: maybe add some compat code to release the fiber in enter? Maybe replace write and read?
 define* : as-webserver thunk #:key static-response

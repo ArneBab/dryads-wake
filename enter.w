@@ -478,7 +478,7 @@ define : string-car s
     string-ref s 0
 define answer-symbols ;; FIXME: this is currently also hardwired into html-colortable in game-helpers.w to support symbol entry in web
     map : λ(s n) (cons s n) 
-        map string-car '("~" "^" "!" "-" ":" "," "/" "=" "'")
+        map string-car '("~" "^" "!" "-" ":" "," "/" "=" "\"")
         map string-car : map number->string : map 1+ : iota 9
 
 define : ask choices
