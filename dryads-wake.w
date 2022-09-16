@@ -666,8 +666,6 @@ define-outcome dark-house-dryad
 define-outcome dark-dryad-lent-juli-the-dark-sight
 define-outcome merchant-injured-juli
 define : grab-the-crossbow state
-    set! state
-      state-profile-key-set! state 'becky-waly 'fight 12
     let-values : : (succeeded effect-level state) : challenge state 'juli 'becky-waly 'fight 4
         Enter : Old One
                 Becky Waly
@@ -734,8 +732,6 @@ define-outcome dark-dryad-killed-merchant
 define-outcome merchant-killed-dark-dryad
 define-outcome tried-to-defend-dark-dryad
 define : summer-market-merchant-attacks-the-child state
-    set! state
-      state-profile-key-set! state 'becky-waly 'fight 12
     let-values : : (succeeded effect-level state) : challenge state 'becky-waly 'dark-dryad 'fight 4
         Enter : Becky Waly
                 Geb Namia :profile dark-dryad

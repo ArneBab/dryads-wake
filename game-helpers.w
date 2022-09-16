@@ -54,6 +54,7 @@ define game-state-initial
           melter (player-character) (explain . 12) (fight . 9)
           dryad (explain . 9) (fast-talk . 9) (fight . 18)
           dark-dryad (run . 6) (explain . 6) (fight . 15)
+          becky-waly (fight . 12)
       things ()
       outcomes ()
       scene . first-encounter
