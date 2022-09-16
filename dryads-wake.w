@@ -559,7 +559,7 @@ define : summer-market-choose state
         set! state : game-state-outcomes-add! state dryads-presence-exposed-to-the-merchant
         Geb Namia :whispers
             If I survive today,
-            I will free you of her curse.
+            I will free you from her curse.
             Rooted Breeze is one of the light.
             You should not have sparked her anger.
       : game-state-outcomes-contains? state outcome-dryad-abducted-melter
