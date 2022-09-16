@@ -109,12 +109,12 @@ define : speed-scaling
 
 define additional-wait-times-chars
     '
-        #\. . 0.18
-        #\! . 0.18
-        #\? . 0.18
-        #\: . 0.09
-        #\; . 0.09
-        #\, . 0.09
+        #\. . 0.2
+        #\! . 0.2
+        #\? . 0.2
+        #\: . 0.1
+        #\; . 0.1
+        #\, . 0.1
         
 
 define : show str
@@ -129,7 +129,7 @@ define : show str
                   let : : wait-time : assoc-ref additional-wait-times-chars : car chars
                     when wait-time
                         sleep : * wait-time : speed-scaling
-              sleep : * 0.06 : speed-scaling
+              sleep : * 0.05 : speed-scaling
               lp : cdr chars
 
 
