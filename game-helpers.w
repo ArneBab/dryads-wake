@@ -410,7 +410,7 @@ define html-colortable
       green . ", "
       white . "/ "
       ;; non-bold follow
-      purple . "; "
+      purple . "= "
       brown . "' "
 
 ;; TODO: maybe add some compat code to release the fiber in enter? Maybe replace write and read?
