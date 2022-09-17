@@ -258,7 +258,7 @@ define : welcome-menu
               ,(load-game)
             : show prologue
               ,(prologue) ,(welcome-screen)
-            : read news ("2022-08-03")
+            : read news ("2022-09-17")
               ,(read-news) ,(welcome-screen)
             : show copyright
               ,(copyright) ,(welcome-screen)
