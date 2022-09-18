@@ -466,7 +466,7 @@ define : dryad-abducted-melter state
 define : change-speed-question state
     Enter : Old One
     Old One
-        Hello ,(game-state-name state)., on a word.
+        Hello ,(string-append (game-state-name state) ",") on a word.
         Do you want to change the text speed?
 
     Choose
