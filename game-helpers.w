@@ -326,7 +326,7 @@ define : profile-key-set! profile key value
               cdr
                 assoc 'foo
                   profile-key-set! '((foo mar)) 'foo 'bar
-    alist-cons key value profile
+    alist-cons key value : apply list profile
 
 define : profile-wounds-add profile wound-description
     ##
