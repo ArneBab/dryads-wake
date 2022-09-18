@@ -476,6 +476,7 @@ define : change-speed-question state
             ,(slower) Text speed was decreased
         : Keep the speed.
             Text speed wasn’t changed.
+    . state
 
 define-scene : summer-market state
     Enter : Juli Fin :profile juli
