@@ -463,6 +463,20 @@ define : dryad-abducted-melter state
     set! state : game-state-outcomes-add! state outcome-dryad-abducted-melter
     summer-market state
 
+define : change-speed-question state
+    Enter : Old One
+    Old One
+        Hello ,(game-state-name state)., on a word.
+        Do you want to change the text speed?
+
+    Choose
+        : Speak faster.
+            ,(faster) Text speed was increased
+        : Speak more slowly.
+            ,(slower) Text speed was decreased
+        : Keep the speed.
+            Text speed wasn’t changed.
+
 define-scene : summer-market state
     Enter : Juli Fin :profile juli
             Melter Lark :profile melter
@@ -482,6 +496,8 @@ define-scene : summer-market state
         filled with work.
         ... ,(begin (usleep 300000) #f) ... ,(begin (usleep 600000) #f) ... 
         ,(begin (usleep 333333) ".") ,(begin (usleep 333333) ".") ,(begin (usleep 333333) ".")
+
+    set! state : change-speed-question state
 
     Melter Lark
         Are you ready for the market?
