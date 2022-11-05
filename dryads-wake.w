@@ -119,7 +119,7 @@ define : load-game ;; TODO: extract to game-helpers as
             state-name
               begin
                Print
-                 Please enter your save state
+                 Please enter your save state name
                read-line
             state : and=> (and=> (member state-name states) car) load-state
           if : not state
