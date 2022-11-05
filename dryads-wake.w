@@ -1211,7 +1211,7 @@ define : to-be-continued state
         if saved-secret
             show-save-state-and-secret state
             Print
-                Your save state is ,(game-state-id (game-state state))
+                Your save state name is ,(game-state-id (game-state state))
 
     Old One
         Now remember that humans need water, too.
