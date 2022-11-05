@@ -167,6 +167,10 @@ define : read-line
 
 define : read-news
     Enter : 2022-09-17
+            2022-11-05
+    2022-11-02
+        The chapters now have chapter titles.
+        That gives me a clearer structure to write.
     2022-09-17
         The second chapter is written: The Summer market.
         If you have an existing save state,
@@ -241,7 +245,7 @@ define : welcome-menu
               ,(new-game (game-state-init!))
             : show prologue
               ,(prologue) ,(welcome-screen)
-            : read news ("2022-09-17")
+            : read news ("2022-11-05")
               ,(read-news) ,(welcome-screen)
             : about & copyright
               ,(copyright) ,(welcome-screen)
@@ -324,6 +328,10 @@ define : first-encounter state
             Rooted Breeze :profile dryad
             Old One
 
+    Print
+        ""
+        ,(slower)~~~ Chapter I: First Encounter ~~~ ,(faster)
+        ""      "~~~ ~~~~~~~ ~~ ~~~~~ ~~~~~~~~~ ~~~"
     Juli Fin
         Finally we have our own home!
 
@@ -482,6 +490,11 @@ define-scene : summer-market state
     Enter : Juli Fin :profile juli
             Melter Lark :profile melter
             Old One
+
+    Print
+        ""
+        ,(slower)~~~ Chapter II: Summer Market ~~~ ,(faster)
+        ""      "~~~ ~~~~~~~ ~~~ ~~~~~~ ~~~~~~ ~~~"
 
     when : game-state-outcomes-contains? state outcome-dryad-abducted-melter
         Old One
