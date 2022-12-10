@@ -47,6 +47,14 @@ Also see
 
     make help
 
+Publish on a server
+-------------------
+
+see [doc/setup.org](doc/setup.org).
+
+An example is <https://dryads-wake.1w6.org>
+
+
 Install with Guix
 -----------------
 
