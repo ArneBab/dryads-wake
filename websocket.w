@@ -1,6 +1,7 @@
 ;; Adapted from https://git.dthompson.us/guile-websocket.git/tree/web/socket/server.scm
 ;;; Copyright © 2015 David Thompson <davet@gnu.org>
 ;;; Copyright © 2021 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
+;;; Copyright © 2022 Arne Babenhauserheide <arne_bab@web.de>
 ;;;
 ;;; This file is part of guile-websocket.
 ;;;

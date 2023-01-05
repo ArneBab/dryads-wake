@@ -88,7 +88,9 @@ it with a way to access the source. See COPYING.AGPLv3
 
 The source is located at https://hg.sr.ht/~arnebab/dryads-wake
 
-enter.w is licensed under the LGPLv3 or later.
+enter.w and other library files are licensed under the LGPLv3 or
+later. Those have explicit license headers declaring the LGPL as
+license. Any file without license header is AGPLv3 or later.
 
 Game engine
 -----------

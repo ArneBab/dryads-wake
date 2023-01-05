@@ -2,9 +2,9 @@
 # -*- wisp -*-
 # enter.w --- support for writing the storypart of games with wisp
 
-# Copyright (C) 2019 Arne Babenhauserheide <babenhauserheide@dev113>
+# Copyright (C) 2019--2023 Arne Babenhauserheide <arne_bab@web.de>
 
-# Author: Arne Babenhauserheide <babenhauserheide@dev113>
+# Author: Arne Babenhauserheide <arne_bab@web.de>
 
 # This library is free software; you can redistribute it and/or
 # modify it under the terms of the GNU Lesser General Public
