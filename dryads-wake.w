@@ -157,7 +157,7 @@ define : load-game ;; TODO: extract to game-helpers as
                              ,(first-encounter state)
 
 
-ndefine : read-line
+define : read-line
     sanitize-string
       let loop : : chars '()
           define char : read-char
