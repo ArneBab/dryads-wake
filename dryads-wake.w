@@ -384,7 +384,8 @@ define : fast-talk-the-dryad state
            the-groove-lives state
         else
            Old One
-               ,(color 'red) You failed. You now face her anger and will have to fight. ,(color #f)
+               ,(color 'red) You failed. You now face her anger
+               and must fight. ,(color #f)
            fight-the-dryad state
 
 
