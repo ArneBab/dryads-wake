@@ -308,12 +308,15 @@ define : show-save-state-and-secret state
 define : new-game state
     Print
         Please choose your name
-    let
+    let loop
       : name : read-line
         secret : make-secret
-      map (λ(x) (write-char x (current-error-port))) : string->list name
-      set! state : game-state-name-set! state name
-      set! state : game-state-secret-set! state secret
+      if : string-null? name
+        loop (read-line) (make-secret)
+        let :
+          map (λ(x) (write-char x (current-error-port))) : string->list name
+          set! state : game-state-name-set! state name
+          set! state : game-state-secret-set! state secret
     set! state : game-state-id-set! state : uniquify-id : name->id : game-state-name state
     set! state : game-state-scene-set! state first-encounter
     save-state state : game-state-id state
