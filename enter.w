@@ -83,7 +83,7 @@ define : ->string x
 define : set-output-speed! speed
     set-port-revealed! (current-output-port) speed
 define speed-normal 12
-define (set-speed-very-slow!) : set-output-speed! 6
+define (set-speed-very-slow!) : set-output-speed! 4
 define (set-speed-slow!) : set-output-speed! 8
 define (set-speed-normal!) : set-output-speed! speed-normal
 define (set-speed-fast!) : set-output-speed! 18
@@ -499,6 +499,7 @@ define : ask choices
     define counter 0
     define colors-without-false-and-black : map cdr : cdr : cdr colortable
     ;; FIXME: This is horrible, because it uses a plain string as content of a line
+    
     say-lines
       :
         :
@@ -522,11 +523,16 @@ define : ask choices
       ;; drain all user input, most importantly the linebreak after the answer
       while : or (null? input) : char-ready?
           cond
-            : equal? #\newline : peek-char ;; skip newlines (might be old unintentional input)
+            ;; skip newlines (might be old unintentional input)
+            : equal? #\newline : peek-char
               read-char ;; skip
+              ;; accept empty input if there is only a single choice
+              when : and (= 1 (length choices)) (not (char-ready?)) (null? input)
+                  set! input : list #\1
             : and (not (eof-object? (peek-char))) : assoc (peek-char) answer-symbols
               set! input : cons (assoc-ref answer-symbols (read-char)) input
-            : and (not (eof-object? (peek-char))) : char-set-contains? char-set:digit : peek-char ;; numbers are added
+            ;; numbers are concatenated
+            : and (not (eof-object? (peek-char))) : char-set-contains? char-set:digit : peek-char
               set! input : cons (read-char) input
             else ;; anything else is discarded
               read-char
@@ -560,6 +566,17 @@ define-syntax Ask
 define-syntax Respond1
   lambda (x)
     syntax-case x ()
+      ;; when getting a single alist as consequence, return it. It is a game state.
+      : _ ((question ((key value ...))) choices ...)
+        #` begin ;; return the state as data
+           ` key value ...
+      ;; If there are several lines with the last line a state,
+      ;; respond with the lines, then return the state.
+      : _ ((question line lines ... ((key value ...))) choices ...)
+        #` begin ;; return the state as data
+           Respond1 ((question line lines ...) choices ...)
+           Respond1 ((question ((key value ...))))
+      ;; respond with the consequences of the first choice (a question-consequences pairing)
       : _ ((question consequences ...) choices ...)
         #` begin
            respond consequences ...
@@ -569,6 +586,7 @@ define-syntax Respond1
 define-syntax Respond2
   lambda (x)
     syntax-case x ()
+      ;; skip first
       : _ (choice choices ...)
         #` begin
            Respond1 (choices ...)
@@ -578,6 +596,7 @@ define-syntax Respond2
 define-syntax Respond3
   lambda (x)
     syntax-case x ()
+      ;; skip first two
       : _ (a b choices ...)
         #` Respond1 (choices ...)
       : _ (choices ...)
