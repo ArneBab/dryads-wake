@@ -36,7 +36,7 @@ fi
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 
 define-module : game-helpers
-    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene make-profile profile-ability-score describe-ability-score state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome state-profile-wounds-add! state-profile-wounds-cure! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
+    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-scene-exits game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene make-profile profile-ability-score describe-ability-score state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states load-saved-game game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome state-profile-wounds-add! state-profile-wounds-cure! as-webserver make-secret game-state-secret game-state-secret-set! read-input-line sanitize-string
     . #:declarative? #f
 
 import
@@ -83,6 +83,15 @@ define game-state-initial
       ;; id . "…"
       ;; name . "…"
 
+
+define : read-input-line
+    sanitize-string
+      let loop : : chars '()
+          define char : read-char
+          if : and (not (null? chars)) (equal? #\newline char)
+             apply string : reverse! chars
+             loop : cons char chars
+
 ;; the game state is an alist, see game-state-initial for an example
 define : game-state . states
     if : or (null? states) (null? (car states))
@@ -92,14 +101,14 @@ define : game-state . states
 
 define* : game-state-init! #:optional initial-state
     . "Create a game-state, used when starting a new game."
-    set! *random-state*
-        random-state-from-platform
     game-state-id-set! : game-state
-        name->id
-            string-append
-                list-ref first-names : random : length first-names
-                . "-"
-                list-ref last-names : random : length last-names
+        uniquify-id : name->id : random-name
+
+define : random-name
+    set! *random-state*
+          random-state-from-platform
+    list-ref first-names : random : length first-names
+    
 
 define : game-state-scene state . states
     . "get the last saved scene. The game should continue from this scene after loading."
@@ -112,6 +121,21 @@ define : game-state-scene state . states
         assoc 'scene : car states
 define : game-state-scene-set! state scene
     alist-cons 'scene (procedure-name scene) : game-state state
+
+define : game-state-scene-exits state . states
+    . "get the arguments of the last saved scene.
+    
+They MUST be procedures available under their name in
+the module that loads the scene."
+    ##
+        tests
+            test-equal '()
+                cdr : game-state-scene-exits game-state-initial
+    if : null? states
+        assoc 'scene-exits : game-state state
+        assoc 'scene-exits : car states
+define : game-state-scene-exits-set! state exits
+    alist-cons 'scene-exits exits : game-state state
 
 define : game-state-key state key
     . "An arbitrary alist entry in the game state, used to keep decisions and outcomes."
@@ -229,12 +253,18 @@ define : name->id name
     string-downcase : string-filter char-set:letter+digit : sanitize-string name
         
 
-define-syntax-rule : define-scene (scene-name state) body ...
-    . "A scene that saves its state. Loading the game again will start at the last entered scene."
-    define : scene-name state
+define-syntax-rule : define-scene (scene-name state . args) body ...
+    . "A scene that saves its state. Loading the game again will start at the last entered scene.
+
+The args MUST be procedures available under the same name (as usable by primitive-eval!) in the module loading the scene.
+
+The SCENE-NAME and the names of the ARGS are used in savegames, so they MUST remain valid after publication. If you have to rename, create scenes with the old SCENE-NAME and ARGS that just call the new scene.
+"
+    define : scene-name state . args
         ;; use define _ for Guile 2.2 compat
         define _ : set! state : game-state-scene-set! state scene-name
-        define __ : save-state state : game-state-id : game-state state
+        define __ : set! state : game-state-scene-exits-set! state 'args
+        define ___ : save-state state : game-state-id : game-state state
         define : scene state ;; defining an inner procedure to allow setting properties
             . body ...
         let : : name : procedure-property scene-name 'name
@@ -367,8 +397,27 @@ define : state-profile-wounds-add! state profile-name wound-description
     state-profile-mutate! state profile-name profile-wounds-add wound-description
 define : state-profile-wounds-cure! state profile-name count
     state-profile-mutate! state profile-name profile-wounds-cure count
-define : increase-ability-probabilistic state profile ability
+define* : increase-ability-probabilistic state profile ability #:optional (count 1)
     . "Use the cost mechanic of 1d6 without actually tracking costs: if it costs 3 points to increase an ability, increase it with 33% probability."
+    define increased? #f
+    define score : profile-ability-score state profile ability
+    define new-state
+      let step : (state state) (count count)
+          if {count <= 0}
+            . state
+            let-values : : (state increased-step?) : increase-ability-probabilistic-once state profile ability
+                set! increased? : or increased? increased-step?
+                step state {count - 1}
+    define profiles : cdr : assoc 'profiles state
+    define profile-value : cdr : assoc profile profiles
+    when : and increased? : assoc 'player-character profile-value
+        if : equal? profile 'you
+            say-lines : : ,(color 'yellow) your ,ability score increased from ,score to ,(profile-ability-score new-state profile ability) ,(color #f)
+            say-lines : : ,(color 'yellow) the ,ability score of ,profile increased from ,score to ,(profile-ability-score new-state profile ability) ,(color #f)
+    . new-state
+
+define : increase-ability-probabilistic-once state profile ability
+    . "Do a single improvement check. Return (values state increased?)."
     define score : profile-ability-score state profile ability
     define cost : max 1 : floor/ {score - 6} 3
     define increment
@@ -376,7 +425,8 @@ define : increase-ability-probabilistic state profile ability
             {score < 9} {9 - score}
             {score = 9} 2
             else 1
-    when : = 0 : random cost
+    if : not : = 0 : random cost
+        values state #f
         let*
             : profiles : cdr : assoc 'profiles state
               profile-value : cdr : assoc profile profiles
@@ -386,9 +436,9 @@ define : increase-ability-probabilistic state profile ability
                 alist-cons profile profile-value profiles
             set! state
                 alist-cons 'profiles profiles state
-            when : assoc 'player-character profile-value
-                say-lines : : ,(color 'yellow) the ,ability score of ,profile increased from ,score to ,(profile-ability-score state profile ability) ,(color #f)
-    . state
+            values : alist-cons 'profiles profiles state
+                   . #t
+            values state #t
 
 define : wounds-replace nwounds
     . "The die face replacements at a given number of (untreated) wounds."
@@ -423,6 +473,102 @@ define : challenge state profile1 profile2 ability effect-threshold
         values won? effect-level state
 
 
+define : load-saved-game new-game-thunk first-scene-fallback resolve running-as-webserver
+    . "Choose and load a game state.
+
+If there are no game states, use the new-game-thunk.
+
+If the loaded state has no scene, start the first-scene-fallback.
+
+Resolve accepts a symbol (scene-name) and returns the matching procedure from the correct module.
+"
+    define states
+        remove : λ (x) : string-prefix? "." x
+            game-states
+    cond
+      : null? states
+        Print
+            No save games found. Starting new game.
+            ,(new-game-thunk)
+      : not running-as-webserver
+        Print
+          Choose your save state ,(faster)
+        let* ;; when running locally, select the game state by number
+          :
+            answer
+              ask
+                    map : λ (filename) `(,filename)
+                        . states
+            index : string->number answer
+            state-name : list-ref states : 1- index
+            state : load-state state-name
+            scene : game-state-scene state
+            exits
+                or
+                    and=> (game-state-scene-exits state) cdr
+                    . '()
+          cond
+            scene
+              Print
+                Loaded ,(string-append state-name ".") ,(slower)
+              apply (resolve (cdr scene)) state
+                               map resolve exits
+            else
+              Print
+                No save point found. Starting from the beginning. ,(slower)
+              first-scene-fallback state
+      else
+        let*
+          :
+            state-name
+              begin
+               Print
+                 ""
+                 Please enter your save state name
+               read-input-line
+            state : and=> (and=> (member state-name states) car) load-state
+          if : not state
+            begin
+              Print
+                Unknown State.
+              Choose
+                : Start a new game
+                  ,(new-game-thunk)
+                : Try again
+                  ,(load-saved-game new-game-thunk first-scene-fallback resolve running-as-webserver)
+            let : : saved-secret : game-state-secret state
+              when saved-secret
+                Print
+                  Please enter your secret to load your game.
+              let read-secret : : secret : and saved-secret : read-input-line
+                if : and saved-secret : not : equal? secret saved-secret
+                   begin
+                     Print
+                       Incorrect secret.
+                     Choose
+                       : Start a new game
+                         ,(new-game-thunk)
+                       : Try again
+                         Please enter your secret to load your game.
+                         ,(read-secret (read-input-line))
+                   let
+                     : scene : game-state-scene state
+                       exits
+                         or
+                             and=> (game-state-scene-exits state) cdr
+                             . '()
+                     when saved-secret
+                       Print
+                         Loaded your game.
+                     if scene
+                         apply (resolve (cdr scene)) state
+                               map resolve exits
+                         Print
+                             No save point found. Starting from the beginning.
+                             ,(first-scene-fallback state)
+
+
+
 ;;; experimental dryads-wake via websocket
 
 ;; replacement for the regular coloring to use span.
@@ -442,10 +588,9 @@ define html-colortable
       brown . "\" "
 
 ;; TODO: maybe add some compat code to release the fiber in enter? Maybe replace write and read?
-define* : as-webserver thunk #:key static-response
+define* : as-webserver thunk #:key static-response (port 9423)
     . "serve dryads wake over a server port. This REQUIRES guile-websocket installed."
     ;; TODO: Currently this is called on websocket.send()
-    define port 9423
     define done : make-channel
     define : handler client-socket write-frame make-text-frame input-channel
         define stdout : current-output-port
@@ -453,10 +598,14 @@ define* : as-webserver thunk #:key static-response
         ;; hack to rewire stdin and stdout with a websocket and fibers (must avoid soft ports)
         define in-socket : socketpair PF_UNIX SOCK_STREAM 0
         define out-socket : socketpair PF_UNIX SOCK_STREAM 0
+        define pipe-of-ports ;; ordered by input from server to game and game output to server
+            list (cdr in-socket) (car in-socket) (car out-socket) (cdr out-socket)
         ;; propagate port-revealed (abused for speed scaling)
         set-port-revealed! (car out-socket) : port-revealed stdout
+        ;; set required port option for all ports
         map : λ (socket) (fcntl socket F_SETFL (logior O_NONBLOCK (fcntl socket F_GETFL)))
-            list (car in-socket) (cdr in-socket) (car out-socket) (cdr out-socket)
+            . pipe-of-ports
+        ;; wire the game logic from stdout and stdin into the sockets (ports)
         spawn-fiber
           λ ()
             with-input-from-port : car in-socket
@@ -485,11 +634,27 @@ define* : as-webserver thunk #:key static-response
                       
                       ;; write-frame : make-text-frame message
                       ;;   . client-socket
+                      ;; empty (ping-) messages are not forwarded (they are automated)
+                      ;; TODO: define ping as specific message, so an empty message can be sent
+                      ;;       to select the first entry if there is only one (to say "continue").
                       map (λ (x) (write-char x (cdr in-socket)))
                           if message (string->list message) '()
                       sleep 0.01
           . #:parallel? #t
-        ;; provide all data from socketpair as output via the websocket
+        ;; propagate closing of sockets
+        spawn-fiber
+          λ ()
+            while #t
+                ;; free resources when the server socket is closed
+                when : port-closed? client-socket
+                    ;; leave one additional second for potential cleanup
+                    sleep 1.0
+                    put-message done #t
+                    break
+                sleep 1.0
+            . #:parallel? #t
+        ;; provide all data from socketpair as reply to the server via the websocket
+        ;; and propagate closing of sockets
         spawn-fiber
           λ ()
             let : : sock : cdr out-socket
@@ -499,22 +664,32 @@ define* : as-webserver thunk #:key static-response
                   ;; FIXME: sometimes this gets stuck after the first character even though further characters are put in
                   when
                     not
+                      ;; actually write the character to the websocket.
                       write-frame : make-text-frame : string char
                                   . client-socket
-                    close sock
+                    pretty-print "websocket closed: done"
+                    ;; free resources and kill the game if still running
+                    for-each close pipe-of-ports
                     break
             . #:parallel? #t
-        ;; wait for completion
+        ;; wait for completion: either the game ended or the server closed the connection
         get-message done
+        ;; free resources and kill the game if still running
+        for-each close pipe-of-ports
     format #t "Running on http://localhost:~a" port
-    module-set! (resolve-module '(enter)) 'colortable html-colortable
-    if : websocket-available?
+    let : : mod : resolve-module '(enter)
+        module-set! mod 'colortable html-colortable
+    cond
+      : websocket-available?
         if static-response
           run-server handler
               make-server-socket #:port port #:host "::"
               . static-response
           run-server handler
               make-server-socket #:port port #:host "::"
+      else
+        format (current-error-port) "ERROR: No websocket support available. Please install ~a\n"
+          . "guile-websocket"
         . #f
 
 
