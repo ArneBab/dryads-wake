@@ -174,10 +174,10 @@ define : title-screen
     Print
         Willkommen bei
         ""
-        ~~~ Erwachen Mystischer Wesen ~~~
+        ~~~ Erwachen der Wälder ~~~
         ""
-        Ein Spiel voll unsicherer
-        Entscheidungen & Dialoge
+        Ein Spiel unsicherer
+        Beschlüsse & Dialoge
 
         ,(faster),(color 'red) Unfertige Übersetzung! Sie ist in Arbeit. ,(color #f),(slower)
 
