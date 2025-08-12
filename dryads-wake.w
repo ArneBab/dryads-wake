@@ -1,14 +1,25 @@
 #!/usr/bin/env bash
 # -*- wisp -*-
-# ensure that (language wisp) is pre-compiled
-if ! guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -c '' 2>/dev/null; then
-    guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) -c '(import (language wisp spec))' >/dev/null 2>&1
+GUILE=${GUILE:-$(command -v guile || command -v guile3.0)}
+
+if [ -z "$GUILE" ]; then
+	echo "Missing guile executable."
+	exit 1
 fi
+
+PARENT="$(dirname $(realpath "$0"))"
+
+# ensure that (language wisp) is pre-compiled
+if ! ${GUILE} -L "$PARENT" -C "$PARENT" --language=wisp -c '' 2>/dev/null; then
+    ${GUILE} -L "$PARENT" -C "$PARENT" -c '(import (language wisp spec))' >/dev/null 2>&1
+fi
+# ensure that fibers and websockets are pre-compiled
+${GUILE} -L "$PARENT" -C "$PARENT" -c '(import (web socket server) (fibers))' # >/dev/null 2>&1
 # run dryads-wake as module to ensure it is used pre-compiled
 if [[ "$1" == "--server" ]]; then
-    exec -a "$0" guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}"
+    exec -a "$0" ${GUILE} -L "$PARENT" -C "$PARENT" --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}"
 else
-    exec -a "$0" guile -L $(dirname $(realpath "$0")) -C $(dirname $(realpath "$0")) --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}" # 2>/dev/null
+    exec -a "$0" ${GUILE} -L "$PARENT" -C "$PARENT" --language=wisp -x .w -e '(dryads-wake)' -c '' "${@}" # 2>/dev/null
 fi
 ; !#
 
