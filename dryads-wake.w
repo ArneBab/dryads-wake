@@ -241,11 +241,15 @@ define : welcome-screen
 
 define : show-save-state-and-secret state
     Enter : Old One
-    Old One
-        Your save state name is ,(game-state-id state)
-        with the secret ,(game-state-secret state)
-        Please write down both
-        so you can load your game again later.
+    if running-as-webserver
+        Old One
+            Your save state name is ,(game-state-id state)
+            with the secret ,(game-state-secret state)
+            Please write down both
+            so you can load your game again later.
+        Old One
+            Your save state name is ,(game-state-id state)
+        
 
 
 define : new-game state
