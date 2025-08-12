@@ -43,7 +43,7 @@ import
     enter
     only (d6) roll check
     only (names) first-names last-names
-    only (game-helpers) game-state game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score make-profile state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome state-profile-wounds-add! state-profile-wounds-cure! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
+    only (game-helpers) game-state game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score make-profile state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state load-saved-game game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome state-profile-wounds-add! state-profile-wounds-cure! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
     only (analyze-plot) analyze
 
 define version "0.0.0 just-do-it"
@@ -89,84 +89,16 @@ define : choose-language
 ;; are we running as webserver?
 define running-as-webserver #f
 
-define : load-game ;; TODO: extract to game-helpers as
-                   ;; : load-game new-game-thunk first-scene
-                   ;; with new-game-thunk: (λ()(new game (game-state)))
-                   ;; and first-scene a scene taking
-                   ;; state as first argument.
-    define states
-        remove : λ (x) : string-prefix? "." x
-            game-states
-    cond
-      : null? states
-        Print
-            No save games found. Starting new game.
-            ,(new-game (game-state))
-      : not running-as-webserver
-        Print
-          Choose your save state ,(faster)
-        let* ;; when running locally, select the game state by number
-          :
-            answer
-              ask
-                    map : λ (filename) `(,filename)
-                        . states
-            index : string->number answer
-            state-name : list-ref states : 1- index
-            state : load-state state-name
-            scene : game-state-scene state
-          cond
-            scene
-              Print
-                Loaded ,state-name .. ,(slower)
-              (module-ref (resolve-module '(dryads-wake)) (cdr scene)) state
-            else
-              Print
-                No save point found. Starting from the beginning. ,(slower)
-              first-encounter state
-      else
-        let*
-          :
-            state-name
-              begin
-               Print
-                 Please enter your save state name
-               read-line
-            state : and=> (and=> (member state-name states) car) load-state
-          if : not state
-            begin
-              Print
-                Unknown State.
-              Choose
-                : Start a new game
-                  ,(new-game (game-state))
-                : Try again
-                  ,(load-game)
-            let : : saved-secret : game-state-secret state
-              when saved-secret
-                Print
-                  Please enter your secret to load your game.
-              let read-secret : : secret : and saved-secret : read-line
-                if : and saved-secret : not : equal? secret saved-secret
-                   begin
-                     Print
-                       Incorrect secret.
-                     Choose
-                       : Start a new game
-                         ,(new-game (game-state))
-                       : Try again
-                         Please enter your secret to load your game.
-                         ,(read-secret (read-line))
-                   let : : scene : game-state-scene state
-                     when saved-secret
-                       Print
-                         Loaded your game.
-                     if scene
-                         (module-ref (resolve-module '(dryads-wake)) (cdr scene)) state
-                         Print
-                             No save point found. Starting from the beginning.
-                             ,(first-encounter state)
+define : resolve name
+  . "Resolve a symbol from the current module; usually a procedure (scene)."
+  module-ref (resolve-module '(dryads-wake)) name
 
+define : load-game
+    load-saved-game
+        λ _ : new-game : game-state
+        . first-encounter
+        . resolve
+        . running-as-webserver
 
 define : read-line
     sanitize-string
