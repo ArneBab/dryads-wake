@@ -1010,7 +1010,7 @@ define : explain-killing-the-dryad-to-the-dryad-child state
                   and we will forgive you
                   for hope of peace.
               Old One
-                  As the word fade,
+                  As the words fade,
                   the child dissolves into leaves
                   flowing away in the wind.
               set! state : game-state-things-remove-one! state 'dryad-essence
