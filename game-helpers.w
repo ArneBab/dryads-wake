@@ -590,9 +590,9 @@ define html-colortable
 ;; TODO: maybe add some compat code to release the fiber in enter? Maybe replace write and read?
 define* : as-webserver thunk #:key static-response (port 9423)
     . "serve dryads wake over a server port. This REQUIRES guile-websocket installed."
-    ;; TODO: Currently this is called on websocket.send()
-    define done : make-channel
     define : handler client-socket write-frame make-text-frame input-channel
+        ;; TODO: Currently this is called on websocket.send()
+        define done : make-channel
         define stdout : current-output-port
         define ready-channel : make-channel
         ;; hack to rewire stdin and stdout with a websocket and fibers (must avoid soft ports)
