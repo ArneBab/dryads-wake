@@ -1304,6 +1304,10 @@ define-scene : happy-birthday state
 
 
 define : final-action? args
+   define port
+       string->number
+           or : and=> (member "--port" args) second
+              . "9423"
    ;; abuse revealed-count for speed scaling
    set-speed-normal!
    if {(length args) > 1}
@@ -1327,6 +1331,7 @@ define : final-action? args
                Print
                    ""
                    Reload this website to play again.
+             . #:port port
              ;; to set your own static site instead of websocket.static-response add
              ;; . #:static-response "<the full text content of the static site>"
          . #t
