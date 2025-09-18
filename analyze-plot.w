@@ -45,11 +45,11 @@ define : known-outcomes files
             map wisp-scheme-read-file files
     let loop : : code code
         match code
-            ;; raw outcomes by valu
+            ;; raw outcomes by value
             : 'game-state-outcomes-add! 'state ('quote name)
               list name
             ;; defined outcomes
-            : 'game-state-outcomes-add! 'state name
+            : 'define-outcome name
               list name
             : (a ...) b ...
               append
