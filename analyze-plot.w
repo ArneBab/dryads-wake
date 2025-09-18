@@ -37,6 +37,7 @@ import : ice-9 pretty-print
          ice-9 match
          only (language wisp) wisp-scheme-read-file
          only (srfi :1) lset-intersection lset-difference fold
+         only (srfi :26) cut
 
 define : known-outcomes files
     define code
@@ -45,10 +46,10 @@ define : known-outcomes files
     let loop : : code code
         match code
             ;; raw outcomes by valu
-            : 'game-state-outcomes-add! state ('quote name)
+            : 'game-state-outcomes-add! 'state ('quote name)
               list name
             ;; defined outcomes
-            : 'game-state-outcomes-add! state name
+            : 'game-state-outcomes-add! 'state name
               list name
             : (a ...) b ...
               append
@@ -66,10 +67,10 @@ define : used-outcomes files
     let loop : : code code
         match code
             ;; raw outcomes by value
-            : 'game-state-outcomes-contains? state ('quote name)
+            : 'game-state-outcomes-contains? 'state ('quote name)
               list name
             ;; defined outcomes
-            : 'game-state-outcomes-contains? state name
+            : 'game-state-outcomes-contains? 'state name
               list name           
             : (a ...) b ...
               append
@@ -89,6 +90,83 @@ define : count-outcomes outcome-list
             make-hash-table
             . outcome-list
 
+define : defined-plot-parts files
+    define code
+        apply append
+            map wisp-scheme-read-file files
+    define all-parts
+      let loop : : code code
+          match code
+              ;; defined parts
+              : 'define (name 'state args ...) body ...
+                list name
+              ;; defined scenes
+              : 'define-scene (name 'state args ...) body ...
+                list name
+              : (a ...) b ...
+                append
+                    loop a
+                    loop b
+              : a b ...
+                loop b
+              else
+                list
+    define : code-contains? name code
+      define : starts-with-name? code
+        and (not (null? code)) : equal? name : car code
+      let loop : : code code
+          match code
+              ;; defined parts
+              : and (name 'state args ...) (? starts-with-name? (name 'state args ...))
+                . #t
+              : (a ...) b ...
+                or
+                    loop a
+                    loop b
+              : a b ...
+                loop b
+              else
+                . #f
+        
+    let loop : : code code
+          match code
+              ;; defined parts
+              : 'define (name 'state args ...) body ...
+                list
+                    cons name
+                        filter (cut code-contains? <> body) all-parts
+              ;; defined scenes
+              : 'define-scene (name 'state args ...) body ...
+                list
+                    cons name
+                        filter (cut code-contains? <> body) all-parts
+              : (a ...) b ...
+                append
+                    loop a
+                    loop b
+              : a b ...
+                loop b
+              else
+                list
+
+define : defined-scenes files
+    define code
+        apply append
+            map wisp-scheme-read-file files
+    let loop : : code code
+        match code
+            ;; defined scenes
+            : 'define-scene (name 'state args ...) body ...
+              list name
+            : (a ...) b ...
+              append
+                  loop a
+                  loop b
+            : a b ...
+              loop b
+            else
+              list
+
 define : analyze files
     define known : known-outcomes files
     define used : used-outcomes files
@@ -96,11 +174,16 @@ define : analyze files
     define count-used : count-outcomes used
     define unused : lset-difference equal? known used
     define count-unused : count-outcomes unused
-    ` Outcomes:
+    define plot-parts : defined-plot-parts files
+    define scenes : defined-scenes files
+    `   Plot:
+        Plot-parts: ,@plot-parts
+        Scenes: ,@scenes
+        . Outcomes:
         Known: ,@known
         Used: ,@count-used
         Unused: : ,@ map car count-unused
-
+        
 
 define : help args
     format #t "usage: ~a [game-file.w ...]\n\n"
