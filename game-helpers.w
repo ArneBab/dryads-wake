@@ -36,7 +36,7 @@ fi
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 
 define-module : game-helpers
-    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-scene-exits game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene make-profile profile-ability-score describe-ability-score state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states load-saved-game game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome state-profile-wounds-add! state-profile-wounds-cure! as-webserver make-secret game-state-secret game-state-secret-set! read-input-line sanitize-string
+    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-scene-exits game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene make-profile profile-ability-score describe-ability-score state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states load-saved-game game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome state-profile-wounds-add! state-profile-wounds-cure! as-webserver make-secret game-state-secret game-state-secret-set! read-input-line sanitize-string random-name
     . #:declarative? #f
 
 import
@@ -101,8 +101,11 @@ define : game-state . states
 
 define* : game-state-init! #:optional initial-state
     . "Create a game-state, used when starting a new game."
-    game-state-id-set! : game-state
-        uniquify-id : name->id : random-name
+    define name : random-name
+    define state
+        game-state-id-set! : game-state
+            uniquify-id : name->id name
+    game-state-name-set! state name
 
 define : random-name
     set! *random-state*
