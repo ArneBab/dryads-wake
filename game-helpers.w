@@ -180,7 +180,7 @@ define : game-state-outcomes-remove! state outcome
     define outcomes : game-state-outcomes state
     define removed #f
     set! outcomes : delete outcome outcomes
-    values : alist-cons : game-state-outcomes state
+    values : alist-cons 'outcomes outcomes : game-state state
            . removed
 
 
