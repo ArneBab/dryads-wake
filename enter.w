@@ -168,6 +168,7 @@ define-syntax say-words
         syntax-case x ()
             : _ word word2 words ...
               #` begin
+                 ;; quasiquote word to be able to use ,(...)
                  let : : w `word
                    cond
                      : equal? w #f
@@ -184,6 +185,7 @@ define-syntax say-words
                  say-words word2 words ...
             : _ last-word words ...
               #` begin
+                 ;; quasiquote word to be able to use ,(...)
                  let : : w `last-word
                    cond
                      : equal? w #f
