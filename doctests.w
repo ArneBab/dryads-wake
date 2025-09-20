@@ -1,26 +1,6 @@
 #!/usr/bin/env bash
 # -*- wisp -*-
-# doctests.w --- support for writing doctests for wisp and scheme
-
-# Copyright (C) 2017--2023 Arne Babenhauserheide <arne_bab@web.de>
-
-# Author: Arne Babenhauserheide <arne_bab@web.de>
-
-# This library is free software; you can redistribute it and/or
-# modify it under the terms of the GNU Lesser General Public
-# License as published by the Free Software Foundation; either
-# version 3 of the License, or (at your option) any later version.
-
-# This library is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-# Lesser General Public License for more details.
-
-# You should have received a copy of the GNU Lesser General Public
-# License along with this library. If not, see
-# <http://www.gnu.org/licenses/>.
-
-guile -L $(dirname $(realpath "$0")) -c '(import (language wisp spec))'
+guile -L $(dirname $(dirname $(realpath "$0"))) -c '(import (language wisp spec))'
 exec -a "$0" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(doctests)' -c '' "$@"
 ; !#
 
@@ -59,67 +39,26 @@ exec -a "$0" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(doc
 ;;     #((tests (test-eqv 'A (A))))
 ;;     #f)
 
-;; With wisp, you currently need to use the literal #((tests (...)))
-;; TODO: add array parsing to wisp following quoting with ':
-;;       # a b → #(a b) and # : a b c → #((a b))
+;; With wisp, you currently need to use the literal
+;; ##
+;;    tests
+;;        test-equal ...
 
 
 define-module : doctests
-              . #:export : doctests-testmod main
+   . #:export : doctests-testmod main
+
 
 import : ice-9 optargs
          ice-9 rdelim
          ice-9 match
-         ice-9 pretty-print
          oop goops
          texinfo reflection
 
-; define basic dir
-define* (dir #:key (all? #f))
-   if all?
-      map (λ (x) (cons (module-name x)
-                        (module-map (λ (sym var) sym) (resolve-interface (module-name x)))))
-           cons (current-module) : module-uses (current-module)
-      module-map (λ (sym var) sym) (current-module)
-; add support for giving the module as argument
-define-generic dir
-define-method (dir (all? <boolean>)) (dir #:all? all?)
-define-method (dir (m <list>)) (module-map (λ (sym var) sym) (resolve-interface m))
-; add support for using modules directly (interfaces are also modules, so this catches both)
-define-method (dir (m <module>)) (module-map (λ (sym var) sym) m)
-
-define : string-index s fragment
-       . "return the index of the first character of the FRAGMENT in string S."
-       let loop : (s s) (i 0)
-           if : = 0 : string-length s
-              . #f
-              if : string-prefix? fragment s
-                 . i
-                 loop (string-drop s 1) (+ i 1)
-
-define : doctests-extract-from-string s
-       . "Extract all test calls from a given string."
-       let lp
-           : str s
-             tests : list
-           if : string-null? str
-              reverse tests
-              let : : idx : string-index str "(test"
-                  if : not idx
-                      reverse tests
-                      let : : sub : substring str idx
-                          lp ; recurse with the rest of the string
-                             with-input-from-string sub
-                                 λ () (read) (read-string)
-                             cons
-                                 with-input-from-string sub
-                                     λ () : read
-                                 . tests
 
 define : subtract a b
     . "Subtract B from A."
-    ##
-      tests : test-eqv 3 (subtract 5 2)
+    ## : tests : test-eqv 3 (subtract 5 2)
     - a b
 
 define : doctests-testmod mod
@@ -148,8 +87,6 @@ define : doctests-testmod mod
            let loop
                : names names
                  doctests doctests
-               ;; pretty-print doctests
-               ;; newline
                when : pair? doctests
                    let*
                        : name : car names
@@ -157,8 +94,6 @@ define : doctests-testmod mod
                        let loop-tests
                           : doctest doctest
                           when : and (pair? doctest) (car doctest) : pair? : car doctest
-                             ;; pretty-print : car doctest
-                             ;; newline
                              let*
                                :
                                  testid
@@ -166,11 +101,11 @@ define : doctests-testmod mod
                                       : (('quote id) tests ...) moretests ...
                                         string-join
                                             list filename 
-                                                string-join (string-split (symbol->string name) #\/) "--" ;; escape / in paths
+                                                string-join (string-split (symbol->string name) (car (string->list "/"))) "--" ;; escape / in paths
                                                 symbol->string id
                                             . "--"
                                       : tests ...
-                                        string-join : list filename : string-join (string-split (symbol->string name) #\/) "--" ;; escape / in paths
+                                        string-join : list filename : string-join (string-split (symbol->string name) (car (string->list "/"))) "--" ;; escape / in paths
                                                      . "--"
                                  body
                                      match doctest
@@ -186,10 +121,6 @@ define : doctests-testmod mod
                                                     append
                                                         . body
                                                         list : list 'test-end : or testid ""
-                               ;; pretty-print testid
-                               ;; pretty-print body
-                               ;; pretty-print cleaned
-                               ;; newline
                                when cleaned
                                    let :
                                        eval cleaned mod
@@ -209,6 +140,10 @@ define : hello who
                        hello "World"
     format #f "Hello ~a!\n"
                    . who
+
+define : tested-proc
+  ## : tests : test-eqv #f : tested-proc
+  . #f
 
 define %this-module : current-module
 define : main args
