@@ -12,7 +12,7 @@ nobase_bin_SCRIPTS = dryads-wake
 siteschemedir = $(datarootdir)/guile/site/$(GUILE_EFFECTIVE_VERSION)
 nobase_sitescheme_DATA = language/wisp.scm language/wisp/spec.scm
 sitewispdir = $(datarootdir)/guile/site/$(GUILE_EFFECTIVE_VERSION)
-nobase_sitewisp_DATA = d6.w doctests.w dryads-wake.w game-helpers.w erwachen-mystischer-wesen.w ypp.w enter.w names.w websocket.w analyze-plot.w
+nobase_sitewisp_DATA = d6.w doctests.w dryads-wake.w game-helpers.w erwachen-mystischer-wesen.w ypp.w enter.w names.w websocket.w analyze-plot.w $(wildcard chapter/*.w)
 
 GOSCMBJECTS = $(nobase_sitescheme_DATA:%.scm=%.go)
 nobase_goscm_DATA = $(GOSCMBJECTS)
@@ -39,19 +39,23 @@ DISTCLEANFILES =
 AM_DISTCHECK_CONFIGURE_FLAGS="--quiet"
 
 # precompile all scheme files
+.w.scm:
+	wisp2lisp "$<" > "$@"
 .scm.go:
 	$(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ $(GUILE_WARNINGS) -o "$@" "$<"
 .w.go:
-	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
+	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
 ## dryads wake needs cached files from dependencies that do not get created by guild, so we import from guile once
-dryads-wake.go : dryads-wake.w enter.go doctests.go game-helpers.go Makefile.am
-	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ --language=wisp -x .w -c 'import : dryads-wake' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
-erwachen-mystischer-wesen.go : erwachen-mystischer-wesen.w enter.go doctests.go game-helpers.go Makefile.am
-	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ --language=wisp -x .w -c 'import : dryads-wake' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
+dryads-wake.go : dryads-wake.w enter.scm doctests.scm game-helpers.scm analyze-plot.scm analyze-plot.go enter.go doctests.go game-helpers.go  chapter/01-first-encounter.scm chapter/02-summer-market.scm chapter/03-village-gathering.scm chapter/zz-ends.scm Makefile.am
+	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ --language=wisp -x .w -c 'import : dryads-wake' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
+d6.go : d6.w doctests.go Makefile.am
+	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ --language=wisp -x .w -c 'import : d6' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
+erwachen-mystischer-wesen.go : erwachen-mystischer-wesen.w dryads-wake.go enter.go doctests.go game-helpers.go Makefile.am
+	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ --language=wisp -x .w -c 'import : dryads-wake' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
 ypp.go : ypp.w enter.go doctests.go
-	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ --language=wisp -x .w -c 'import : dryads-wake' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
-game-helpers.go : game-helpers.w enter.w doctests.go
-	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ --language=wisp -x .w -c 'import : dryads-wake' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
+	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ --language=wisp -x .w -c 'import : dryads-wake' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
+game-helpers.go : game-helpers.w websocket.scm names.scm d6.scm enter.scm websocket.go names.go d6.go enter.go doctests.go
+	$(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -c '(import (language wisp spec))' && $(GUILE) -L @abs_top_builddir@ -L @abs_top_srcdir@ -x .w --language=wisp -c 'import : dryads-wake' && $(GUILE_TOOLS) compile -L @abs_top_builddir@ -L @abs_top_srcdir@ -f wisp $(GUILE_WARNINGS) -o "$@" "$<"
 enter.go : enter.w doctests.go
 language/wisp/spec.go: language/wisp/spec.scm language/wisp.go 
 

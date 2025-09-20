@@ -27,8 +27,10 @@ exec -a "$0" guile -L $(dirname $(realpath "$0")) --language=wisp -x .w -e '(d6)
 define-module : d6
    . #:export : roll check compete main
 
-use-modules : srfi srfi-1
-    doctests
+
+import : srfi srfi-1
+         except (doctests) main
+
 
 ; basic d6 rules, implemented in guile
 
