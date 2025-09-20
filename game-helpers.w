@@ -446,8 +446,8 @@ define : increase-ability-probabilistic-once state profile ability
 define : wounds-replace nwounds
     . "The die face replacements at a given number of (untreated) wounds."
     cond
-        {nwounds >= 2} : ' (2 . -10) (4 . -10)
-        {nwounds = 1}  : ' (2 . -10)
+        {nwounds >= 2} ' : (2 . -10) (4 . -10)
+        {nwounds = 1}  ' : (2 . -10)
         else '()
 
 define : challenge state profile1 profile2 ability effect-threshold 
