@@ -1,21 +1,32 @@
-#!/usr/bin/env guile
+#!/usr/bin/env bash
 ; !#
 
 (define-module (enter)
     #:export
     (introduced-names ->string list->textline 
-        show colortable color 
+        show colortable color
+        set-speed-normal! set-speed-fast! set-speed-slow! 
+        set-speed-extremely-fast! set-speed-very-fast! set-speed-very-slow! faster slower
         say-lines say-name say Speak Speak-indirect
         print-lines Print
         Ask Choose ask respond
-        Enter Scene Call
-        main ))
+        Enter Call
+        main )
+    #:declarative? #f)
 
 (use-modules (ice-9 optargs)
               (srfi srfi-1)
               (system syntax)
               (ice-9 rdelim)
               (ice-9 pretty-print))
+
+(import (fibers))
+
+;; fibers 1.0 and 1.1 compat
+(false-if-exception
+    (import (fibers internal)))
+(false-if-exception
+    (import (fibers scheduler)))
 
 (define introduced-names '())
 
@@ -30,39 +41,87 @@
          (else
            (format #f "~A" x))))
 
+(define (set-output-speed! speed)
+    (set-port-revealed! (current-output-port) speed))
+(define speed-normal 12)
+(define (set-speed-very-slow!) (set-output-speed! 4))
+(define (set-speed-slow!) (set-output-speed! 8))
+(define (set-speed-normal!) (set-output-speed! speed-normal))
+(define (set-speed-fast!) (set-output-speed! 18))
+(define (set-speed-very-fast!) (set-output-speed! 24))
+(define (set-speed-extremely-fast!) (set-output-speed! 36))
+(define (speed) (port-revealed (current-output-port)))
+(define (slower)
+    "Function for writing/styling text."
+    (when (even? (speed))
+        (set-output-speed! (max 2 {(speed) / 2})))
+    "")
+(define (faster)
+    "Function for writing/styling text."
+    (set-output-speed! {(speed) * 2})
+    "")
+(define (speed-scaling)
+    ;; abuse port-revealed count for speed scaling
+    (when {(speed) = 1} ;; not set!
+        (set-speed-normal!))
+    (/ speed-normal
+      (speed)))
+
+
+(define additional-wait-times-chars
+    '(
+        (#\. . 0.2)
+        (#\! . 0.2)
+        (#\? . 0.2)
+        (#\: . 0.1)
+        (#\;\REALCOMMENTHERE . 0.1)
+        (#\, . 0.1)))
+        
 
 (define (show str)
       (let lp ((chars (string->list str)))
-          (cond 
+          (cond
             ((null? chars)
               #t)
             (else
-              (display (car chars))
-              (usleep 60000)
+              (write-char (car chars))
+              ;; increase wait time after punctuation, shamelessly inspired from Kandria
+              (when (null? (cdr chars))
+                  (let ((wait-time (assoc-ref additional-wait-times-chars (car chars))))
+                    (when wait-time
+                        (sleep (* wait-time (speed-scaling))))))
+              (sleep (* 0.05 (speed-scaling)))
               (lp (cdr chars))))))
 
 
 (define colortable
     `(
       (#f . "\x1b[0m")
-      (black . "\x1b[1;30m")
+      (black . "\x1b[1;30m" );; might not be visible
       (blue . "\x1b[1;34m")
       (yellow . "\x1b[1;33m")
       (red . "\x1b[1;31m")
       (cyan . "\x1b[1;36m")
       (magenta . "\x1b[1;35m")
       (green . "\x1b[1;32m")
-      (white . "\x1b[1;37m")))
+      (white . "\x1b[1;37m" );; might not be visible
+      ;; non-bold follow, because we need at least 9 distinct colors to match all convenient questions
+      (purple . "\x1b[35m")
+      (brown . "\x1b[33m")))
       
 
 (define (color col)
        "helper function to colorize the input"
        (cond
          ((assoc col colortable)
-           (format #t (assoc-ref colortable col))
+           (map write-char
+             (string->list
+               (format #f (assoc-ref colortable col))))
            #f)
          (else
-           (format #t (assoc-ref colortable #f))
+           (map write-char
+             (string->list
+               (format #f (assoc-ref colortable #f))))
            #f)))
 
 (define-syntax say-words
@@ -70,6 +129,7 @@
         (syntax-case x ()
             ((_ word word2 words ...)
               #`(begin
+                 ;; quasiquote word to be able to use ,(...)
                  (let ((w `word))
                    (cond
                      ((equal? w #f)
@@ -77,18 +137,24 @@
                      ((equal? w '..)
                        (show ".")
                        (show " "))
+                     ((equal? w '.,)
+                       (show ",")
+                       (show " "))
                      (else
                        (show (->string w))
                        (show " "))))
                  (say-words word2 words ...)))
             ((_ last-word words ...)
               #`(begin
+                 ;; quasiquote word to be able to use ,(...)
                  (let ((w `last-word))
                    (cond
                      ((equal? w #f)
                        #f)
                      ((equal? w '..)
                        (show "."))
+                     ((equal? w '.,)
+                       (show ","))
                      (else
                        (show (->string w)))))
                  (say-words words ...)))
@@ -107,7 +173,7 @@
                  (say-lines ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...))))
             ((_ ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0  (() lines ...))
               #`(begin
-                 (usleep 200000)
+                 (usleep (inexact->exact (floor (* 100000 (speed-scaling)))))
                  (newline)
                  (say-lines (lines ...))))
             ;; lines of form ,(...)
@@ -176,7 +242,7 @@
                  (print-lines ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...))))
             ((_ ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0  (() lines ...))
               #`(begin
-                 (usleep 200000)
+                 (sleep (* 0.1 (speed-scaling)))
                  (newline)
                  (print-lines (lines ...))))
             ;; lines of form ,(...)
@@ -227,7 +293,7 @@
             ((pair? (first name))
               (loop (cdr name) pure-name))
             ((string-prefix? ":" (symbol->string (first name)))
-              (when (< (length name) 2)
+              (when {(length name) < 2}
                 (error 
                   (format #f "Name ~A contains keyword without value ~A"
                     nameparts (first name))))
@@ -246,8 +312,10 @@
               (error 
                 (format #f "Tried to use ~A who did not Enter. Introduced names: ~A" 
                   pure-name introduced-names)))
-         (format #t "\n~A\n"
-           (string-join (map symbol->string described-name)))))
+         (map write-char
+           (string->list
+             (format #f "\n~A\n"
+               (string-join (map symbol->string described-name)))))))
 
 
 (define-syntax say
@@ -357,22 +425,29 @@
      #'(begin #t)))))
 
 
-(define-syntax Scene
-  (lambda (x)
-    (syntax-case x ()
-      ((_ thisscene args ...)
-        (with-syntax ((c (datum->syntax x (module-name (current-module)))))
-          #`(begin ; FIXME: this currently requires the Scene identifier to be a valid symbol -> cannot use "Scene 1"
-             (module-re-export! (current-module)
-               (module-map (λ (x y) x)
-                  (module-import-interface (current-module) 'Scene ))); ensure that all symbols remain available
-             (define-module (scene thisscene))
-             (import c)
-             #t))))))
+;; define-syntax Scene
+;;   lambda (x)
+;;     syntax-case x ()
+;;       : _ thisscene args ...
+;;         with-syntax ((c (datum->syntax x (module-name (current-module)))))
+;;           #` begin ; FIXME: this currently requires the Scene identifier to be a valid symbol -> cannot use "Scene 1"
+;;              module-re-export! (current-module)
+;;                module-map (λ (x y) x)
+;;                   module-import-interface (current-module) 'Scene ; ensure that all symbols remain available
+;;              define-module (scene thisscene)
+;;              import c
+;;              . #t
 
 (define (list->textline L)
          (string-join (map ->string L)
                      " "))
+
+(define (string-car s)
+    (string-ref s 0))
+(define answer-symbols ;; FIXME: this is currently also hardwired into html-colortable in game-helpers.w to support symbol entry in web
+    (map (λ(s n) (cons s n) )
+        (map string-car '("~" "^" "!" "-" ":" "," "/" "=" "\""))
+        (map string-car (map number->string (map 1+ (iota 9))))))
 
 (define (ask choices)
     #(;; use via Choose
@@ -385,7 +460,9 @@
                   (There)))))
     (define questions (map list->textline choices))
     (define counter 0)
+    (define colors-without-false-and-black (map cdr (cdr (cdr colortable))))
     ;; FIXME: This is horrible, because it uses a plain string as content of a line
+    
     (say-lines
       (
         (
@@ -395,7 +472,9 @@
                  (λ (x)
                    (set! counter (+ 1 counter))
                    (string-append
-                       (cdr (list-ref colortable (modulo (+ 1 counter) (length colortable))))
+                       (list-ref colors-without-false-and-black
+                           (modulo (- counter 1)
+                               (length colors-without-false-and-black)))
                        (number->string counter)
                        (cdr (list-ref colortable 0))
                        "  "
@@ -403,11 +482,24 @@
                  questions)
               "\n  ")))))
     (let*
-      ((input (format #f "~a" (peek-char))))
+      ((input (list )))
       ;; drain all user input, most importantly the linebreak after the answer
-      (while (char-ready? (current-input-port))
-          (read-char (current-input-port)))
-      input))
+      (while (or (null? input) (char-ready?))
+          (cond
+            ;; skip newlines (might be old unintentional input)
+            ((equal? #\newline (peek-char))
+              (read-char );; skip
+              ;; accept empty input if there is only a single choice
+              (when (and (= 1 (length choices)) (not (char-ready?)) (null? input))
+                  (set! input (list #\1))))
+            ((and (not (eof-object? (peek-char))) (assoc (peek-char) answer-symbols))
+              (set! input (cons (assoc-ref answer-symbols (read-char)) input)))
+            ;; numbers are concatenated
+            ((and (not (eof-object? (peek-char))) (char-set-contains? char-set:digit (peek-char)))
+              (set! input (cons (read-char) input)))
+            (else ;; anything else is discarded
+              (read-char))))
+      (apply string (reverse! input))))
       
 (define-syntax-rule (respond line lines ...)
     (say-lines (line lines ...)))
@@ -437,6 +529,17 @@
 (define-syntax Respond1
   (lambda (x)
     (syntax-case x ()
+      ;; when getting a single alist as consequence, return it. It is a game state.
+      ((_ ((question ((key value ...))) choices ...))
+        #`(begin ;; return the state as data
+           `(key value ...)))
+      ;; If there are several lines with the last line a state,
+      ;; respond with the lines, then return the state.
+      ((_ ((question line lines ... ((key value ...))) choices ...))
+        #`(begin ;; return the state as data
+           (Respond1 ((question line lines ...) choices ...))
+           (Respond1 ((question ((key value ...)))))))
+      ;; respond with the consequences of the first choice (a question-consequences pairing)
       ((_ ((question consequences ...) choices ...))
         #`(begin
            (respond consequences ...)))
@@ -446,6 +549,7 @@
 (define-syntax Respond2
   (lambda (x)
     (syntax-case x ()
+      ;; skip first
       ((_ (choice choices ...))
         #`(begin
            (Respond1 (choices ...))))
@@ -455,6 +559,7 @@
 (define-syntax Respond3
   (lambda (x)
     (syntax-case x ()
+      ;; skip first two
       ((_ (a b choices ...))
         #`(Respond1 (choices ...)))
       ((_ (choices ...))
@@ -484,9 +589,33 @@
       ((_ (choices ...))
         #`(begin #f)))))
 
+(define-syntax Respond7
+  (lambda (x)
+    (syntax-case x ()
+      ((_ (a b c d e f choices ...))
+        #`(Respond1 (choices ...)))
+      ((_ (choices ...))
+        #`(begin #f)))))
+
+(define-syntax Respond8
+  (lambda (x)
+    (syntax-case x ()
+      ((_ (a b c d e f g choices ...))
+        #`(Respond1 (choices ...)))
+      ((_ (choices ...))
+        #`(begin #f)))))
+
+(define-syntax Respond9
+  (lambda (x)
+    (syntax-case x ()
+      ((_ (a b c d e f g h choices ...))
+        #`(Respond1 (choices ...)))
+      ((_ (choices ...))
+        #`(begin #f)))))
+
 (define-syntax-rule (Choose . choices)
    "Ask questions, apply consequences"
-   (begin 
+   (begin
      (say-lines (("") ));; newline before choose, because it might not be asked by the previous speaker.
      (let loop ()
        (define resp (string->number (Ask choices)))
@@ -504,6 +633,12 @@
              (Respond5 choices))
            ((equal? resp 6)
              (Respond6 choices))
+           ((equal? resp 7)
+             (Respond7 choices))
+           ((equal? resp 8)
+             (Respond8 choices))
+           ((equal? resp 9)
+             (Respond9 choices))
            (else
              #f))
          (loop)))))
@@ -516,7 +651,7 @@
 
   (First Witch
       (When shall we three meet again)
-      (In ,(color 'cyan) thunder, ,(color #f) ,(color 'white) lightning, ,(color #f) or in ,(color 'blue) rain? ,(color #f)))
+      (In ,(color 'cyan) thunder, ,(color #f) ,(color 'yellow) lightning, ,(color #f) or in ,(color 'blue) rain? ,(color #f)))
   
   (Second Witch :resolute
       (When the hurlyburly's done, (we ,(+ 1 2)) ); inline-code is allowed!
