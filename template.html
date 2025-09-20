@@ -111,7 +111,7 @@
       var form = document.getElementById('dryads-wake-form');
       var inp = document.getElementById('dryads-wake-input');
       var clear = document.getElementById('dryads-wake-input-clear');
-      form.onsubmit = () => {
+      form.onsubmit = (evt) => {
         ws.send(inp.value);
         // write the sent value for the screenreader
         if (inp.value !== '') {
@@ -121,6 +121,8 @@
           document.getElementById('dryads-wake-aria-content').appendChild(el);
         }
         inp.value = '';
+        inp.focus();
+        evt.preventDefault(); // else inp loses the focus again
         return false };
       clear.onclick = (evt) => {
         inp.value = '';
