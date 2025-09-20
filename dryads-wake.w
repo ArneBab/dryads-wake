@@ -27,7 +27,7 @@ fi
 eval-when (expand) : false-if-exception : user-modules-declarative? #f
 
 define-module : dryads-wake
-    . #:export : main
+    . #:export : main welcome-screen show-save-state-and-secret
     . #:declarative? #f
 
 import
