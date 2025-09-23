@@ -365,7 +365,7 @@ define : summer-market-merchant-attacks-the-child state
               village-gathering state
             {effect-level < 3}
               Old One
-                  Before the new bolt moves,
+                  Before the bolt moves,
                   the child twists,
                   vines sprout from its hands,
                   their thorns rip the merchants skin,
