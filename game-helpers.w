@@ -36,7 +36,7 @@ fi
 ;; for emacs (progn (defun test-this-file () (interactive) (save-current-buffer) (async-shell-command (concat (buffer-file-name (current-buffer)) " --test"))) (local-set-key (kbd "<f9>") 'test-this-file))
 
 define-module : game-helpers
-    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-scene-exits game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene make-profile profile-ability-score describe-ability-score state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states load-saved-game game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome state-profile-wounds-add! state-profile-wounds-cure! as-webserver make-secret game-state-secret game-state-secret-set! read-input-line sanitize-string random-name
+    . #:export : main game-state game-state-initial game-state-scene game-state-scene-set! game-state-scene-exits game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! uniquify-id game-state-name game-state-name-set! name->id define-scene make-profile profile-ability-score describe-ability-score state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state game-states load-saved-game game-state-outcomes-contains? game-state-outcomes-contains/pending? game-state-outcomes-add! game-state-outcomes-remove! define-outcome state-profile-wounds-add! state-profile-wounds-cure! as-webserver make-secret game-state-secret game-state-secret-set! read-input-line sanitize-string random-name
     . #:declarative? #f
 
 import
@@ -168,10 +168,20 @@ define : game-state-outcomes state
         and things
             cdr things
         . '()
-define-syntax-rule : define-outcome outcome-name
-    define outcome-name : quote outcome-name
+;; define an outcome to use later. Can have an optional description (that’s currently ignored)
+define-syntax define-outcome
+  syntax-rules ()
+    : define-outcome outcome-name description
+      define outcome-name : quote outcome-name
+    : define-outcome outcome-name
+      define outcome-name : quote outcome-name
 define : game-state-outcomes-contains? state outcome
     . "#f iff the outcomes do not contain the outcome, otherwise not #f"
+    member outcome : game-state-outcomes state
+define : game-state-outcomes-contains/pending? state outcome
+    . "Same as game-state-outcomes-contains?, but tracked as unfinished in analysis.
+
+Please add a TODO comment to know when to transition to plain *-contains?"
     member outcome : game-state-outcomes state
 define : game-state-outcomes-add! state outcome
     . "Add the given outcome by its key"

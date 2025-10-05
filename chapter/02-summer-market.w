@@ -15,7 +15,7 @@ import
     enter
     only (d6) roll check
     only (names) first-names last-names
-    only (game-helpers) game-state game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score make-profile state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state load-saved-game game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome state-profile-wounds-add! state-profile-wounds-cure! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
+    only (game-helpers) game-state game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score make-profile state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state load-saved-game game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-contains/pending? game-state-outcomes-add! game-state-outcomes-remove! define-outcome state-profile-wounds-add! state-profile-wounds-cure! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
     only (chapter 03-village-gathering) village-gathering
     only (chapter zz-ends) to-be-continued
     ;; outcomes
@@ -383,8 +383,15 @@ define : summer-market-merchant-attacks-the-child state
               Old One
                   The merchants gaze breaks,
                   The crossbow falls from dead hands.
+              ; TODO: integrate merchant’s knowledge into the other trees
+              if : game-state-outcomes-contains/pending? state dryads-presence-exposed-to-the-merchant
+                  Becky Waly :with-dieing-breath
+                      I heard her whisper.
+                      There is another.
+                      Others will find you …
+                      You will never be safe …
               Becky Waly :with-dieing-breath
-                  I failed. You must stop her!
+                      I failed. You must stop her!
               Geb Namia
                   I will leave. Try to hinder me.
               set! state : game-state-outcomes-add! state dark-dryad-killed-merchant
@@ -495,7 +502,7 @@ define : summer-market-dryad-child-revenge state
       : Explain and plead for mercy
         ,(explain-killing-the-dryad-to-the-dryad-child state)
 
-define-outcome juli-carries-the-mark-of-thorns-on-arms-and-back
+define-outcome juli-carries-the-mark-of-thorns-on-arms-and-back "on arms and back"
 define : escape-from-the-dryad-childs-revenge state
     Enter : Old One
             Geb Namia

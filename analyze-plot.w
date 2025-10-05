@@ -52,6 +52,8 @@ define : known-outcomes files
             ;; defined outcomes
             : 'define-outcome name
               list name
+            : 'define-outcome name desc
+              list name
             : (a ...) b ...
               append
                   loop a
@@ -72,7 +74,7 @@ define : used-outcomes files
               list name
             ;; defined outcomes
             : 'game-state-outcomes-contains? 'state name
-              list name           
+              list name
             : (a ...) b ...
               append
                   loop a
@@ -114,6 +116,27 @@ define : code-sets-outcome? name code
       match code
           ;; defined parts
           : and ('game-state-outcomes-add! args ...) (? sets-outcome? ('game-state-outcomes-add! args ...))
+            . #t
+          : (a ...) b ...
+            or
+                loop a
+                loop b
+          : a ... (b ...)
+            or
+                loop a
+                loop b
+          : a b ...
+            loop b
+          else
+            . #f
+
+define : code-pending-outcome? name code
+  define : checks-outcome? code
+    and (not (null? code)) : equal? name : third code
+  let loop : : code code
+      match code
+          ;; defined parts
+          : and ('game-state-outcomes-contains/pending? args ...) (? checks-outcome? ('game-state-outcomes-contains/pending? args ...))
             . #t
           : (a ...) b ...
             or
@@ -219,6 +242,36 @@ define : unused-by-plotpart files
               else
                 list
 
+
+define : pending-by-plotpart files
+    define code
+        apply append
+            map wisp-scheme-read-file files
+    define known : known-outcomes files
+    let loop : : code code
+          match code
+              ;; defined parts
+              : 'define (name 'state args ...) body ...
+                let : : outcomes : filter (cut code-pending-outcome? <> body) known
+                  if : null? outcomes
+                     . '()
+                     list : cons name outcomes
+                        
+              ;; defined scenes
+              : 'define-scene (name 'state args ...) body ...
+                let : : outcomes : filter (cut code-pending-outcome? <> body) known
+                  if : null? outcomes
+                     . '()
+                     list : cons name outcomes
+              : (a ...) b ...
+                append
+                    loop a
+                    loop b
+              : a b ...
+                loop b
+              else
+                list
+
 define* : analyze files #:key (format 'plain)
     define known : known-outcomes files
     define used : used-outcomes files
@@ -229,47 +282,62 @@ define* : analyze files #:key (format 'plain)
     define plot-parts : defined-plot-parts files
     define scenes : defined-scenes files
     define unused-by-part : unused-by-plotpart files
+    define pending-by-part : pending-by-plotpart files
     define : pp->plantuml pp
       define parts : map symbol->string pp
       define scene-strings : map symbol->string scenes
+      define with-unused : map symbol->string : map car unused-by-part
       define cur : car parts
       string-join
         append
-          map : λ (x) : string-append "component [" x "] #cornsilk"
-            . scene-strings
-          map : λ (x) : string-append "[" cur "] --> [" x "]"
-            cdr parts
+          map : λ (x) : string-append "class \"" x "\" #cornsilk"
+              . scene-strings
+          map : λ (x) : string-append "class \"" (symbol->string (car x)) "\" #moccasin"
+              . unused-by-part
+          map : λ (x) : string-append "\"" cur "\" --> \"" x "\""
+              cdr parts
         . "\n"
     define : unused->plantuml ubp
       . "turn the unused-by-part into plantuml"
       define cur : symbol->string : car ubp
       define out : map symbol->string : cdr ubp
       string-join
-        map : λ (x) : string-append "[" cur "] . \"" x "\""
+        map : λ (x) : string-append "\"" cur "\" : " x
+            . out
+        . "\n"
+    define : pending->plantuml ubp
+      . "turn the unused-by-part into plantuml"
+      define cur : symbol->string : car ubp
+      define out : map symbol->string : cdr ubp
+      string-join
+        map : λ (x) : string-append "\"" cur "\" : {method} " x
             . out
         . "\n"
     define plantuml-prelude
       '   "@startuml"
         . "skinparam componentStyle rectangle"
+        . "hide empty members"
+        . "hide circle"
+        . "class \"example-part\"
+\"example-part\" : unused outcomes
+\"example-part\" : {method} pending outcomes\\n(partially used)"
+        . "class \"example-scene\" #cornsilk"
     match format
       'plain
         `   Plot:
-            Plot-parts: ,@plot-parts
+            ; Plot-parts: ,@plot-parts
             Scenes: ,@scenes
-            . Outcomes:
-            Known: ,@known
-            Used: ,@count-used
-            Unused: : ,@ map car count-unused
-            Unused-by-part: : ,@unused-by-part
-      'plantuml-plot
-        let : : pp : map pp->plantuml plot-parts
-            string-join : append plantuml-prelude pp  '("@enduml") 
-              . "\n"
-      'plantuml-unused
-        let
+            Outcomes:
+                Known: ,@known
+                Used: ,@count-used
+                Unused: : ,@ map car count-unused
+                ; Unused-by-part: : ,@unused-by-part
+      'plantuml
+        let 
             : pp : map pp->plantuml plot-parts
               ubp : map unused->plantuml unused-by-part
-            string-join : append plantuml-prelude '("left to right direction") pp ubp '("@enduml") 
+              pbp : map pending->plantuml pending-by-part
+            string-join : append plantuml-prelude pp ubp pbp '("@enduml") 
               . "\n"
         
         
@@ -289,11 +357,7 @@ Analyze all files in folder chapter/:
 
 Visualize the plot via plantuml output:
 
-  ./analyze-plot.w *.w --format plantuml-plot | plantuml -pipe > plot.png
-
-Visualize unused outcomes via plantuml output:
-
-  ./analyze-plot.w *.w --format plantuml-unused | plantuml -pipe > plot.png
+  ./analyze-plot.w *.w --format plantuml | plantuml -pipe > plot.png
 "
 
 define : main args

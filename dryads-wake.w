@@ -40,6 +40,7 @@ import
     only (srfi srfi-1) first second third alist-cons assoc lset<= lset-intersection lset-difference remove drop
     only (ice-9 ftw) scandir
     doctests
+    only (ice-9 popen) open-input-output-pipe ;; for plantuml to plot
     enter
     only (d6) roll check
     only (names) first-names last-names
@@ -293,6 +294,15 @@ define : test scene
           string-join : map symbol->string : module-name mod
               . "/" 
           . ".w"
+  define plantuml
+      analyze
+          list : module->filename %this-module
+                 module->filename : resolve-module ' : chapter 01-first-encounter
+                 module->filename : resolve-module ' : chapter 02-summer-market
+                 module->filename : resolve-module ' : chapter 03-village-gathering
+                 module->filename : resolve-module ' : chapter zz-ends
+          . #:format 'plantuml
+  ;; TODO: open-input-output-pipe  ./analyze-plot.w chapter/*.w --format plantuml | plantuml -pipe > plot.png
   pretty-print
       analyze
           list : module->filename %this-module
