@@ -320,7 +320,7 @@ define* : analyze files #:key (format 'plain)
         . "hide circle"
         . "class \"example-part\"
 \"example-part\" : unused outcomes
-\"example-part\" : {method} pending outcomes\\n(partially used)"
+\"example-part\" : {method} pending outcomes\\n(partial usage)"
         . "class \"example-scene\" #cornsilk"
     match format
       'plain
