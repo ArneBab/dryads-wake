@@ -337,7 +337,7 @@ define* : analyze files #:key (format 'plain)
             : pp : map pp->plantuml plot-parts
               ubp : map unused->plantuml unused-by-part
               pbp : map pending->plantuml pending-by-part
-            string-join : append plantuml-prelude pp ubp pbp '("@enduml") 
+            string-join : append plantuml-prelude pp ubp pbp '("@enduml" "") ;; "" for linebreak
               . "\n"
         
         

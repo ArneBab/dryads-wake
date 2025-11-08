@@ -37,10 +37,12 @@ import
     only (srfi srfi-11) let-values
     only (ice-9 pretty-print) pretty-print
     only (ice-9 format) format
+    only (ice-9 binary-ports) get-bytevector-all put-bytevector get-bytevector-some get-bytevector-n
+    only (rnrs bytevectors) string->utf8
     only (srfi srfi-1) first second third alist-cons assoc lset<= lset-intersection lset-difference remove drop
     only (ice-9 ftw) scandir
     doctests
-    only (ice-9 popen) open-input-output-pipe ;; for plantuml to plot
+    only (ice-9 popen) open-output-pipe ;; for plantuml to plot
     enter
     only (d6) roll check
     only (names) first-names last-names
@@ -296,16 +298,19 @@ define : test scene
           . ".w"
   define plantuml
       analyze
-          list : module->filename %this-module
-                 module->filename : resolve-module ' : chapter 01-first-encounter
+          list : module->filename : resolve-module ' : chapter 01-first-encounter
                  module->filename : resolve-module ' : chapter 02-summer-market
                  module->filename : resolve-module ' : chapter 03-village-gathering
                  module->filename : resolve-module ' : chapter zz-ends
           . #:format 'plantuml
-  ;; TODO: open-input-output-pipe  ./analyze-plot.w chapter/*.w --format plantuml | plantuml -pipe > plot.png
+  let*
+    : port : open-output-pipe "plantuml -pipe > plot.png"
+    put-bytevector port : string->utf8 plantuml
+    display port
+    close port
   pretty-print
       analyze
-          list : module->filename %this-module
+          list ;: module->filename %this-module
                  module->filename : resolve-module ' : chapter 01-first-encounter
                  module->filename : resolve-module ' : chapter 02-summer-market
                  module->filename : resolve-module ' : chapter 03-village-gathering
