@@ -36,8 +36,8 @@ server {
     # dsgvo allowed logging
     access_log /var/log/nginx/dryads-wake-access.log anonymized;
 
-    listen [::]:443 ssl ipv6only=on; # managed by Certbot
-    listen 443 ssl; # managed by Certbot
+    listen [::]:443 ssl ipv6only=on reuseport http2; # managed by Certbot
+    listen 443 ssl reuseport http2; # managed by Certbot
     ssl_certificate /etc/letsencrypt/live/dryads-wake.1w6.org/fullchain.pem; # managed by Certbot
     ssl_certificate_key /etc/letsencrypt/live/dryads-wake.1w6.org/privkey.pem; # managed by Certbot
     include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
@@ -50,8 +50,8 @@ server {
     } # managed by Certbot
 
 
-	listen 80 default_server;
-	listen [::]:80 default_server;
+	listen [::]:80 default_server reuseport;
+	listen 80 default_server reuseport;
 
 	server_name dryads-wake.1w6.org;
     return 404; # managed by Certbot
