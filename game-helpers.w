@@ -608,7 +608,9 @@ define* : as-webserver thunk #:key static-response (port 9423)
         define done : make-channel
         define stdout : current-output-port
         define ready-channel : make-channel
-        ;; hack to rewire stdin and stdout with a websocket and fibers (must avoid soft ports)
+        ;; hack to rewire stdin and stdout with a websocket and fibers
+        ;; (must avoid soft ports: they do not interact well with
+        ;; fibers).
         define in-socket : socketpair PF_UNIX SOCK_STREAM 0
         define out-socket : socketpair PF_UNIX SOCK_STREAM 0
         define pipe-of-ports ;; ordered by input from server to game and game output to server
@@ -643,15 +645,12 @@ define* : as-webserver thunk #:key static-response (port 9423)
               put-message ready-channel #t
               while #t
                   let : : message : get-message input-channel
-                      ;; yield-current-fiber
-                      
-                      ;; write-frame : make-text-frame message
-                      ;;   . client-socket
                       ;; empty (ping-) messages are not forwarded (they are automated)
                       ;; TODO: define ping as specific message, so an empty message can be sent
                       ;;       to select the first entry if there is only one (to say "continue").
                       map (λ (x) (write-char x (cdr in-socket)))
                           if message (string->list message) '()
+                      ;; yield-current-fiber
                       sleep 0.01
           . #:parallel? #t
         ;; propagate closing of sockets
@@ -673,7 +672,7 @@ define* : as-webserver thunk #:key static-response (port 9423)
             let : : sock : cdr out-socket
               put-message ready-channel #t
               while #t
-                let : : char  : read-char sock
+                let : : char : read-char sock
                   ;; FIXME: sometimes this gets stuck after the first character even though further characters are put in
                   when
                     not
