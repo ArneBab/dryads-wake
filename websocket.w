@@ -29,6 +29,7 @@ define-module : websocket
     . #:export : run-server websocket-available? make-server-socket
 
 import
+    statprof
     ice-9 match
     ice-9 rdelim
     rnrs bytevectors
@@ -165,6 +166,19 @@ If the request is not a websocket request, STATIC-RESPONSE is written into the c
            close client-socket
            put-message channel #f
          else
+          ;; keepalive: ping regularly
+          spawn-fiber
+              λ :
+                  while : not : port-closed? client-socket
+                      sleep 20 ;; requirement is: less than a minute,
+                               ;; during play we send 5-20 letters per
+                               ;; second, so one frame every 20s is
+                               ;; cheap.
+                      write-frame-maybe
+                        make-ping-frame : make-bytevector 0
+                        . client-socket
+              . #:parallel? #t
+          ;; handle responses
           let loop : (fragments '()) (type #f)
             show-symbol 'reading
             sleep 0.001 ;; yield to another fiber
@@ -177,16 +191,6 @@ If the request is not a websocket request, STATIC-RESPONSE is written into the c
                  close-port client-socket
                ;; Per section 5.4, control frames may appear interspersed
                ;; along with a fragmented message.
-               : close-frame? frame
-                 show-symbol 'close-frame
-                 ;; Per section 5.5.1, echo the close frame back to the
-                 ;; client before closing the socket.  The client may no
-                 ;; longer be listening.
-                 false-if-exception
-                   write-frame-maybe
-                     make-close-frame : frame-data frame
-                     . client-socket
-                 close-port client-socket
                : ping-frame? frame
                  show-symbol 'ping-frame
                  ;; Per section 5.5.3, a pong frame must include the exact
@@ -198,6 +202,10 @@ If the request is not a websocket request, STATIC-RESPONSE is written into the c
                : pong-frame? frame ; silently ignore pongs
                  show-symbol 'pong-frame
                  loop fragments type
+               : data-frame? frame ; unfragmented data frame
+                 show-symbol 'data-frame
+                 handle-data-frame (frame-type frame) (frame-data frame)
+                 loop '() #f
                : first-fragment-frame? frame ; begin accumulating fragments
                  show-symbol 'first-fragment-frame
                  loop (list frame) (frame-type frame)
@@ -208,10 +216,18 @@ If the request is not a websocket request, STATIC-RESPONSE is written into the c
                : fragment-frame? frame ; add a fragment
                  show-symbol 'fragment-frame
                  loop (cons frame fragments) type
-               : data-frame? frame ; unfragmented data frame
-                 show-symbol 'data-frame
-                 handle-data-frame (frame-type frame) (frame-data frame)
-                 loop '() #f
+               ;; check for close at the end for performance reasons
+               ;; (only needed once per connection)
+               : close-frame? frame
+                 show-symbol 'close-frame
+                 ;; Per section 5.5.1, echo the close frame back to the
+                 ;; client before closing the socket.  The client may no
+                 ;; longer be listening.
+                 false-if-exception
+                   write-frame-maybe
+                     make-close-frame : frame-data frame
+                     . client-socket
+                 close-port client-socket
      ;; stop waiting for input channel on errors
      put-message channel #f
 
@@ -228,26 +244,30 @@ define* : run-server handler #:optional (server-socket (make-server-socket)) (st
     fcntl server-socket F_SETFL (logior O_NONBLOCK (fcntl server-socket F_GETFL))
     sigaction SIGPIPE SIG_IGN
     run-fibers
-        λ :
+       λ :
           let loop :
             define client-socket : accept-new-client server-socket
             if : not client-socket
               sleep 0.001 ;; yield to another fiber
               with-exception-handler
-               λ _ #f
-               λ :
-                 let : : input-channel : make-channel
-                   ;; forward all server-messages to the input-channel of the websocket
-                   spawn-fiber
-                       λ ()
-                           serve-client client-socket input-channel static-response
-                       . #:parallel? #t
-                   ;; if this is a websocket, run the game handler
-                   when : get-message input-channel ;; returns #f if not a websocket
-                     spawn-fiber
-                         λ ()
-                             handler client-socket write-frame-maybe make-text-frame input-channel
-                         . #:parallel? #t
-               . #:unwind? #t
-            ;; format #t "loop\n"
+                   λ () #f
+                   λ :
+                     let : : input-channel : make-channel
+                       ;; forward all server-messages to the input-channel of the websocket
+                       spawn-fiber
+                           λ :
+                             ; format #t "fiber for input client->server with client-socket: ~a\n" client-socket
+                             serve-client client-socket input-channel static-response
+                           . #:parallel? #t
+                       ;; if this is a websocket, run the game handler
+                       when : get-message input-channel ;; returns #f if not a websocket
+                         spawn-fiber
+                             λ :
+                               ; format #t "fiber handler for server->client messages input fiber with client-socket: ~a\n" client-socket
+                               handler client-socket write-frame-maybe make-text-frame input-channel
+                             . #:parallel? #t
+                   . #:unwind? #t
             loop
+       ;; use only a single core, otherwise our large number of sleeps cause a lot of epoll traffic.
+       . #:parallelism 1
+
