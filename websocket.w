@@ -46,57 +46,58 @@ false-if-exception
     import : fibers scheduler
 
 ; false-if-exception
-import
-        web socket frame
-        web socket utils
+import : web socket frame
+         web socket utils
 define : websocket-available?
     . #t ;; defined? 'write-frame
 
 
 ;; See section 4.2 for explanation of the handshake.
-. (define (read-handshake-request client-socket)
-  "Read HTTP request from CLIENT-SOCKET that should contain the
+define : read-handshake-request client-socket
+  . "Read HTTP request from CLIENT-SOCKET that should contain the
 headers required for a WebSocket handshake."
   ;; See section 4.2.1.
-  (and (not (port-eof? client-socket))
-      (with-exception-handler (λ(exn) #f)
-      (λ _ (read-request client-socket))
-      #:unwind? #t)))
+  and : not : port-eof? client-socket
+      with-exception-handler : λ (exn) #f
+        λ _ : read-request client-socket
+        . #:unwind? #t
 
-. (define (make-handshake-response client-key)
-  "Return an HTTP response object for upgrading to a WebSocket
+define : make-handshake-response client-key
+  . "Return an HTTP response object for upgrading to a WebSocket
 connection for the client whose key is CLIENT-KEY, a base64 encoded
 string."
   ;; See section 4.2.2.
-  (if (not client-key)
-      (build-response #:code 200)
-      (let ((accept-key (make-accept-key (string-trim-both client-key))))
-          (build-response #:code 101
-              #:headers `((upgrade . ("websocket"))
+  if : not client-key
+     build-response #:code 200
+     let : : accept-key : make-accept-key : string-trim-both client-key
+         build-response
+            . #:code 101
+            . #:headers `((upgrade . ("websocket"))
                           (connection . (upgrade))
-                          (sec-websocket-accept . ,accept-key))))))
+                          (sec-websocket-accept . ,accept-key))
 
-. (define* (make-server-socket #:key
-                             (host #f)
-                             (family AF_INET6)
-                             (addr (inet-pton family (if host host 0)))
-                             (port 8080))
-  (let ((sock (socket AF_INET6 SOCK_STREAM 0)))
-    (setsockopt sock SOL_SOCKET SO_REUSEADDR 1)
-    (setsockopt sock 41 26 0) ;; IPPROTO_IPV6 IPV6_V6ONLY off
-    (bind sock AF_INET6 addr port)
-    sock))
+define*
+  make-server-socket #:key
+                       host #f
+                       family AF_INET6
+                       addr : inet-pton family : if host host 0
+                       port 8080
+  let : : sock : socket AF_INET6 SOCK_STREAM 0
+      setsockopt sock SOL_SOCKET SO_REUSEADDR 1
+      setsockopt sock 41 26 0 ;; IPPROTO_IPV6 IPV6_V6ONLY off
+      bind sock AF_INET6 addr port
+      . sock
 
-. (define (accept-new-client server-socket)
-  (match (accept server-socket SOCK_NONBLOCK)
-    ((client-socket . _) client-socket)))
+define : accept-new-client server-socket
+ match : accept server-socket SOCK_NONBLOCK
+    (client-socket . _) client-socket
 
 define : write-frame-maybe frame socket
   and : not : port-closed? socket
     with-exception-handler
-        λ(. args)
-            format (current-error-port) "Writing to websocket failed ~A\n" args
-            . #f
+        λ : . args
+          format (current-error-port) "Writing to websocket failed ~A\n" args
+          . #f
         λ() : write-frame frame socket
         . #:unwind? #t
 
@@ -106,114 +107,123 @@ define static-response ;; use with (format #f ... host port)
       close port
       . res
 
-. (define (serve-client client-socket channel static-response)
-  "Serve client connected via CLIENT-SOCKET by performing the HTTP
-handshake and listening for control and data frames.  HANDLER is
-called for each complete message that is received."
+define : serve-client client-socket channel static-response
+  . "Serve client connected via CLIENT-SOCKET by performing the HTTP
+handshake and listening for control and data frames.
+Complete messages received from the CLIENT-SOCKET are written into the CHANNEL.
+If the request is not a websocket request, STATIC-RESPONSE is written into the client-socket."
   ;; create delimited contituation to get a co-routine where the handler can jump back here when it needs input.
-  (define (show-symbol x)
+  define : show-symbol x
     ;; (map write-char (string->list (symbol->string x))))
-    #f)
-  (define (handle-data-frame type data)
-    (show-symbol 'handling-data-frame)
-    (sleep 0.001)
-    (let ((message
-      (match type
-        ('text   (let ((msg (utf8->string data)))
-            ;; if the message is not empty, add a linebreak (that’s swallowed by the websocket)
-            (if (string-null? msg) msg (string-append msg "\n"))))
-        ('binary data))))
-       (show-symbol 'put-websocket-message)
-       (when (not ready) (set! ready #t) (put-message channel 'first-data-frame-handled))
-       (sleep 0)
-       (put-message channel message))
-   (show-symbol 'handled-data-frame))
+    . #f
+  define : handle-data-frame type data
+    define message
+         match type
+           'binary data
+           'text
+             let : : msg : utf8->string data
+               ;; if the message is not empty, add a linebreak (that’s swallowed by the websocket)
+               if : string-null? msg
+                  . msg
+                  string-append msg "\n"
+    show-symbol 'handling-data-frame
+    sleep 0.001 ;; yield to another fiber
+    show-symbol 'put-websocket-message
+    when : not ready
+      set! ready #t
+      put-message channel 'first-data-frame-handled
+    sleep 0
+    put-message channel message
+    show-symbol 'handled-data-frame
 
-  (define (read-frame-maybe)
-    (catch #t
-        (λ() (and (not (port-eof? client-socket))
-          (read-frame client-socket)))
-        (λ (. args)
-          (format (current-error-port) "Reading from websocket failed ~A\n" args)
-          #f)))
+  define : read-frame-maybe
+    catch #t
+        λ :
+          and : not : port-eof? client-socket
+                read-frame client-socket
+        λ (. args)
+          format (current-error-port)
+               . "Reading from websocket failed ~A\n" args
+          . #f
 
-  (define ready #f)
+  define ready #f
 
   ;; Perform the HTTP handshake and upgrade to WebSocket protocol.
-  (define request (read-handshake-request client-socket))
-  (when request
-   (let* ((client-key (assoc-ref (request-headers request) 'sec-websocket-key))
-          (response (make-handshake-response client-key)))
-    (when (false-if-exception (write-response response client-socket))
-     (if (not client-key) ;; not a websocket request: serve static content
-      (begin
-          (catch #t
-            (λ() (let ((host (assoc-ref (request-headers request) 'host))
-                       (ws "wss"))
-                   (map (λ(x) (write-char x client-socket))
-                      (string->list static-response))))
-            (λ(. args) #f))
-          (close client-socket)
-          (put-message channel #f))
-      (begin
-       (let loop ((fragments '())
-                 (type #f))
-        (show-symbol 'reading)
-        (sleep 0.001) ;; yield to another fiber
-
-        (let ((frame (read-frame-maybe)))
-          (show-symbol 'read)
-          (cond
-           ;; EOF - port is closed.
-           ((not frame)
-            (show-symbol 'not-frame)
-            (close-port client-socket))
-           ;; Per section 5.4, control frames may appear interspersed
-           ;; along with a fragmented message.
-           ((close-frame? frame)
-            (show-symbol 'close-frame)
-            ;; Per section 5.5.1, echo the close frame back to the
-            ;; client before closing the socket.  The client may no
-            ;; longer be listening.
-            (false-if-exception
-             (write-frame-maybe (make-close-frame (frame-data frame)) client-socket))
-            (close-port client-socket))
-           ((ping-frame? frame)
-            (show-symbol 'ping-frame)
-            ;; Per section 5.5.3, a pong frame must include the exact
-            ;; same data as the ping frame.
-            (write-frame-maybe (make-pong-frame (frame-data frame)) client-socket)
-            (loop fragments type))
-           ((pong-frame? frame) ; silently ignore pongs
-            (show-symbol 'pong-frame)
-            (loop fragments type))
-           ((first-fragment-frame? frame) ; begin accumulating fragments
-            (show-symbol 'first-fragment-frame)
-            (loop (list frame) (frame-type frame)))
-           ((final-fragment-frame? frame) ; concatenate all fragments
-            (show-symbol 'final-fragment-frame)
-            (handle-data-frame type (frame-concatenate (reverse fragments)))
-            (loop '() #f))
-           ((fragment-frame? frame) ; add a fragment
-            (show-symbol 'fragment-frame)
-            (loop (cons frame fragments) type))
-           ((data-frame? frame) ; unfragmented data frame
-            (show-symbol 'data-frame)
-            (handle-data-frame (frame-type frame) (frame-data frame))
-            (loop '() #f))))))))))
-    ;; stop waiting for input channel on errors
-    (put-message channel #f))
+  define request : read-handshake-request client-socket
+  when request
+   let* 
+     : client-key : assoc-ref (request-headers request) 'sec-websocket-key
+       response : make-handshake-response client-key
+     when : false-if-exception : write-response response client-socket
+       cond
+         : not client-key ;; not a websocket request: serve static content
+           catch #t
+             λ()
+               map : λ (x) : write-char x client-socket
+                     string->list static-response 
+             λ(. args) #f
+           close client-socket
+           put-message channel #f
+         else
+          let loop : (fragments '()) (type #f)
+            show-symbol 'reading
+            sleep 0.001 ;; yield to another fiber
+            let : : frame : read-frame-maybe
+              show-symbol 'read
+              cond
+               ;; EOF - port is closed.
+               : not frame
+                 show-symbol 'not-frame
+                 close-port client-socket
+               ;; Per section 5.4, control frames may appear interspersed
+               ;; along with a fragmented message.
+               : close-frame? frame
+                 show-symbol 'close-frame
+                 ;; Per section 5.5.1, echo the close frame back to the
+                 ;; client before closing the socket.  The client may no
+                 ;; longer be listening.
+                 false-if-exception
+                   write-frame-maybe
+                     make-close-frame : frame-data frame
+                     . client-socket
+                 close-port client-socket
+               : ping-frame? frame
+                 show-symbol 'ping-frame
+                 ;; Per section 5.5.3, a pong frame must include the exact
+                 ;; same data as the ping frame.
+                 write-frame-maybe
+                   make-pong-frame : frame-data frame
+                   . client-socket
+                 loop fragments type
+               : pong-frame? frame ; silently ignore pongs
+                 show-symbol 'pong-frame
+                 loop fragments type
+               : first-fragment-frame? frame ; begin accumulating fragments
+                 show-symbol 'first-fragment-frame
+                 loop (list frame) (frame-type frame)
+               : final-fragment-frame? frame ; concatenate all fragments
+                 show-symbol 'final-fragment-frame
+                 handle-data-frame type : frame-concatenate : reverse fragments
+                 loop '() #f
+               : fragment-frame? frame ; add a fragment
+                 show-symbol 'fragment-frame
+                 loop (cons frame fragments) type
+               : data-frame? frame ; unfragmented data frame
+                 show-symbol 'data-frame
+                 handle-data-frame (frame-type frame) (frame-data frame)
+                 loop '() #f
+     ;; stop waiting for input channel on errors
+     put-message channel #f
 
 
 define* : run-server handler #:optional (server-socket (make-server-socket)) (static-response static-response)
-    . "Run WebSocket server on SERVER-SOCKET.  HANDLER, a procedure that
-accepts a single argument, is called for each complete message that
-the server receives from a client.  When the message is in text
-format, HANDLER is passed a string.  When the message is in binary
-format, HANDLER is passed a bytevector.  HANDLER must return either a
-string, bytevector, or #f.  Strings and bytevectors are sent to the
-client in response to their message, and #f indicates that nothing
-should be sent back."
+    . "Run WebSocket server on SERVER-SOCKET. Forward websocket data from the client into the handler via an input channel. The handler receives the arguments: 
+    
+- client-socket: the actual client socket.
+- write-frame-maybe frame socket: A procedure that writes to the socket and logs and returns #f on failure
+- make-text-frame s: turn the string s into a text-frame
+- input-channel: A channel that receives all the complete messages from the client. These can be retrieved blocking with (get-message input-channel).
+"
     listen server-socket 1
     fcntl server-socket F_SETFL (logior O_NONBLOCK (fcntl server-socket F_GETFL))
     sigaction SIGPIPE SIG_IGN
@@ -222,17 +232,18 @@ should be sent back."
           let loop :
             define client-socket : accept-new-client server-socket
             if : not client-socket
-              sleep 0.001
+              sleep 0.001 ;; yield to another fiber
               with-exception-handler
                λ _ #f
                λ :
                  let : : input-channel : make-channel
+                   ;; forward all server-messages to the input-channel of the websocket
                    spawn-fiber
                        λ ()
                            serve-client client-socket input-channel static-response
                        . #:parallel? #t
-                   ;; if we open a websocket, run the game handler
-                   when : get-message input-channel
+                   ;; if this is a websocket, run the game handler
+                   when : get-message input-channel ;; returns #f if not a websocket
                      spawn-fiber
                          λ ()
                              handler client-socket write-frame-maybe make-text-frame input-channel
