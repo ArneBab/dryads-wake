@@ -306,7 +306,6 @@ define : test scene
   let*
     : port : open-output-pipe "plantuml -pipe > plot.png"
     put-bytevector port : string->utf8 plantuml
-    display port
     close port
   pretty-print
       analyze
