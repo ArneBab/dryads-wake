@@ -590,7 +590,7 @@ define-syntax Respond2
   lambda (x)
     syntax-case x ()
       ;; skip first
-      : _ (choice choices ...)
+      : _ (a choices ...)
         #` begin
            Respond1 (choices ...)
       : _ (choices ...)
