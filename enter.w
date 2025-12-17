@@ -213,7 +213,7 @@ define-syntax say-lines
                  say-lines ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0 (() lines ...)
             : _ ((())) fdb6c10f-f8bf-4bb5-82c5-d3a5cd37b7c0  (() lines ...)
               #` begin
-                 usleep : inexact->exact : floor : * 100000 : speed-scaling
+                 sleep : * 0.1 : speed-scaling
                  newline
                  say-lines (lines ...)
             ;; lines of form ,(...)
