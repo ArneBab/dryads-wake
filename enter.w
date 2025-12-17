@@ -540,7 +540,34 @@ define : ask choices
             else ;; anything else is discarded
               read-char
       apply string : reverse! input
-      
+
+;; TODO: allow using defined names and functions and unquote:
+;; Enter : Moo
+;; Choose
+;;   : foo
+;;     Moo
+;;      goo
+;;     display 'foo
+;;     ,(gruh)
+;; First try (does not work)
+;; define-syntax respond
+;;   lambda (x)
+;;     syntax-case x ()
+;;       : _ ('unquote (line lines ...)) more ...
+;;         #` begin
+;;           respond more ...
+;;       : _ (per pers ... (line lines ...)) more ...
+;;         if (bound-identifier=? #'per 'unquote)
+;;           #` begin
+;;             say-lines : per pers ... (line lines ...)
+;;             respond more ...
+;;           #` begin
+;;             say-lines : per pers ... (line lines ...)
+;;             ; per pers ... (line lines ...)
+;;             respond more ...
+;;       : _ line lines ...
+;;         #` say-lines : line lines ...
+
 define-syntax-rule : respond line lines ...
     say-lines : line lines ...
 
@@ -653,6 +680,7 @@ define-syntax Respond9
       : _ (choices ...)
         #` begin #f
 
+;; TODO: do not quasiquote the reply, so no ,(...) is necessary to call functions. See the note at respond.
 define-syntax-rule : Choose . choices
    . "Ask questions, apply consequences"
    begin
