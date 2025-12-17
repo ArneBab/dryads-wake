@@ -89,7 +89,7 @@ define (set-speed-slow!) : set-output-speed! 8
 define (set-speed-normal!) : set-output-speed! speed-normal
 define (set-speed-fast!) : set-output-speed! 18
 define (set-speed-very-fast!) : set-output-speed! 24
-define (set-speed-extremely-fast!) : set-output-speed! 36
+define (set-speed-extremely-fast!) : set-output-speed! 48
 define (speed) : port-revealed : current-output-port
 define : slower
     . "Function for writing/styling text."
