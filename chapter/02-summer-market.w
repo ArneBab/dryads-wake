@@ -1,5 +1,5 @@
 define-module : chapter 02-summer-market
-    . #:export : summer-market explain-killing-the-dryad-to-the-dryad-child
+    . #:export : summer-market explain-killing-the-dryad-to-the-dryad-child dryads-presence-exposed-to-the-merchant dryads-presence-exposed-to-the-village dark-dryad-owes-juli-a-life-debt dark-house-dryad dark-dryad-lent-juli-the-dark-sight merchant-injured-juli merchant-injured-dark-dryad dark-dryad-injured-merchant dark-dryad-killed-merchant merchant-killed-dark-dryad tried-to-defend-dark-dryad juli-killed-the-dark-dryad juli-owes-the-dark-dryad-a-life-debt juli-injured-the-dark-dryad dark-dryad-injured-juli juli-carries-the-mark-of-thorns-on-arms-and-back dark-dryad-teaches-juli-in-the-woods dark-dryad-absorbed-dryads-essence house-protected-by-the-dark-dryads-blood
     . #:declarative? #f
 
 import
@@ -406,6 +406,7 @@ define : summer-market-merchant-attacks-the-child state
 define-outcome juli-killed-the-dark-dryad
 define-outcome juli-owes-the-dark-dryad-a-life-debt
 define-outcome juli-injured-the-dark-dryad
+define-outcome dark-dryad-injured-juli
 define : summer-market-fight-the-dryad-child state
     Enter : Old One
             Geb Namia :profile dark-dryad
@@ -454,6 +455,7 @@ define : summer-market-fight-the-dryad-child state
                 I will remember.
                 The dark waters rise.
                 I will return.
+            set! state : game-state-outcomes-add! state dark-dryad-injured-juli
             set! state : state-profile-wounds-add! state 'juli "Arm ripped by thorns"
             melter-finds-juli-injured state
           else
@@ -538,6 +540,7 @@ define : escape-from-the-dryad-childs-revenge state
                 This shall remind you,
                 never kill the deep ones,
                 not even those from the light.
+            set! state : game-state-outcomes-add! state dark-dryad-injured-juli
             set! state : state-profile-wounds-add! state 'juli "Throat scarred by thorns"
             melter-finds-juli-injured state
           else
@@ -685,6 +688,7 @@ define : dryad-child-attacks-juli state
                 I will not forget.
                 You will survive.
                 Different from my sister.
+            set! state : game-state-outcomes-add! state dark-dryad-injured-juli
             set! state : state-profile-wounds-add! state 'juli "Forearms slashed by thorns"
             melter-finds-juli-injured state
           {effect-level < 3}
