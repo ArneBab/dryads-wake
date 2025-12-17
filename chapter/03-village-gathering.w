@@ -15,7 +15,7 @@ import
     enter
     only (d6) roll check
     only (names) first-names last-names
-    only (game-helpers) game-state game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score make-profile state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state load-saved-game game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-add! game-state-outcomes-remove! define-outcome state-profile-wounds-add! state-profile-wounds-cure! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
+    only (game-helpers) game-state game-state-scene game-state-scene-set! game-state-init! game-state-key game-state-key-set! game-state-key-equal? game-state-things game-state-things-contains? game-state-things-add-one! game-state-things-remove-one! game-state-id game-state-id-set! game-state-name game-state-name-set! name->id define-scene profile-ability-score describe-ability-score make-profile state-profile state-profile-key-set! score->description increase-ability-probabilistic challenge save-state load-state load-saved-game game-states uniquify-id game-state-outcomes-contains? game-state-outcomes-contains/pending? game-state-outcomes-add! game-state-outcomes-remove! define-outcome state-profile-wounds-add! state-profile-wounds-cure! as-webserver make-secret game-state-secret game-state-secret-set! sanitize-string
     only (chapter zz-ends) to-be-continued
      ;; outcomes
     only (chapter 01-first-encounter) outcome-dryad-abducted-melter change-speed-question angry-dryad-haunts-the-house outcome-killed-the-dryad outcome-kindred-house-dryad dryad-left-the-groove-lives
@@ -39,8 +39,8 @@ define-scene : village-gathering state
         The commune asked me
         to help you settle in.
     when
-        or : game-state-outcomes-contains? state juli-carries-the-mark-of-thorns-on-arms-and-back
-             game-state-outcomes-contains? state dark-dryad-injured-juli
+        or : game-state-outcomes-contains/pending? state juli-carries-the-mark-of-thorns-on-arms-and-back
+             game-state-outcomes-contains/pending? state dark-dryad-injured-juli
              . #t
         Old One
             How do you deal with your mark?
@@ -50,6 +50,7 @@ define-scene : village-gathering state
             : Let it show proudly
               ,(comment-on-showing-the-mark state)
     Daria Reed
+        But we cannot dawdle.
         Come on, in.
         
     to-be-continued state
@@ -61,12 +62,13 @@ define : comment-on-hiding-the-mark state
         That child you met on the market,
         everyone was talking about it.
         About what that was.
+        I wonder, too.
 
 
 define : comment-on-showing-the-mark state
     Enter : Old One
             Daria Reed ;; greets them and comments; fears 
-    if : game-state-outcomes-contains? state juli-carries-the-mark-of-thorns-on-arms-and-back
+    if : game-state-outcomes-contains/pending? state juli-carries-the-mark-of-thorns-on-arms-and-back
       Daria Reed :inquisitive
           These lines in your skin,
           they look frightening.
